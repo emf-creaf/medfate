@@ -3,6 +3,7 @@
 * Bug correction: soil energy balance for the bottom layer
 * Bug correction: watershed_runner and accumulate() in communication structures
 * Bug correction: Snags with NA values
+* Bug correction: Water balance with high water tables and runon processing in non-soil cells
 
 # medfate 5.2.0
 * Revision of leaf phenology and primary growth determinacy
