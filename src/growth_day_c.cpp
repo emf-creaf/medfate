@@ -1580,13 +1580,14 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
             double b_st = log(x.paramsMortalityRegeneration.RecrTreeDensity[j]/x.paramsMortalityRegeneration.IngrowthTreeDensity[j])/log(x.paramsMortalityRegeneration.RecrTreeDBH[j]/x.paramsMortalityRegeneration.IngrowthTreeDBH[j]);
             double a_st = x.paramsMortalityRegeneration.IngrowthTreeDensity[j]/pow(x.paramsMortalityRegeneration.IngrowthTreeDBH[j], b_st);
             double N_st = a_st*pow(DBH[j], b_st);
-            double N_dead_selfthinning = N[j] - std::min(N[j], N_st);
+            double N_dead_selfthinning = std::min(N[j] - std::min(N[j], N_st), 0.01*N[j]); //A maximum of 1% per day, to avoid massive self-thinning
             // Rcout<< b_st<< " "<< a_st<< " "<< N_st<< " "<< N_dead_selfthinning<<"\n";
             Ndead_day = Ndead_day + N_dead_selfthinning;
           }
         }
         x.internalMortality.N_resprouting_stumps[j] = x.internalMortality.N_resprouting_stumps[j] + N_resprouting_stump_day;
         // Rcout << j << " Ndead_day "<< Ndead_day << " Cdead_day " << Cdead_day <<"\n";
+        double LAI_senescence = LAI_expanded[j]*(Ndead_day/N[j]);
         N[j] = N[j] - Ndead_day;
         x.internalMortality.N_dead[j] = x.internalMortality.N_dead[j] + Ndead_day;
         if(ctype[j]=="shrub") {
@@ -1607,7 +1608,6 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
 
 
         //Update LAI live, LAI dead and LAI expanded as a result of density decrease and foliage burn
-        double LAI_senescence = LAI_expanded[j]*Ndead_day/10000.0;
         double LAI_senescence_burned = LAI_senescence*burnRatioLeaves;
         double LAI_senescence_notburned = LAI_senescence*(1.0 - burnRatioLeaves);
         double LAI_live_burned = (LAI_expanded[j] - LAI_senescence) * burnRatioLeaves;

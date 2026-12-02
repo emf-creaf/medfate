@@ -126,14 +126,14 @@
     emptyTrees <- (forest$treeData$N < control$minimumTreeCohortDensity)
     if(control$keepCohortsWithObsID) { # Exclude from removal if cohort has non-missing ObsID
       if("ObsID" %in% names(forest$treeData)) {
-        emptyTrees[!is.na(forest$treeData)] <- FALSE
+        emptyTrees[!is.na(forest$treeData$ObsID)] <- FALSE
       }
     }
     if(control$shrubDynamics) {
       emptyShrubs <- (forest$shrubData$Cover < control$minimumShrubCohortCover)
       if(control$keepCohortsWithObsID) { # Exclude from removal if cohort has non-missing ObsID
         if("ObsID" %in% names(forest$shrubData)) {
-          emptyShrubs[!is.na(forest$shrubData)] <- FALSE
+          emptyShrubs[!is.na(forest$shrubData$ObsID)] <- FALSE
         }
       }
     }

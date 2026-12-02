@@ -436,17 +436,30 @@ regeneration_resprouting <- function(forest, internalMortality, SpParams, contro
   }
   
   # Copy forest to inherit species and belowground information
-  resp_forest <- forest 
-  resp_forest$treeData$N <- pmin(control$recrTreeDensity, N_resprouting) #Truncates maximum density to control variable
-  
+  resp_forest <- emptyforest()
+  resp_forest$treeData <- forest$treeData
+  resp_forest$treeData$N <- N_resprouting
   resp_forest$treeData$DBH <- species_parameter(resp_forest$treeData$Species, SpParams, "RecrTreeDBH")
   resp_forest$treeData$DBH[is.na(resp_forest$treeData$DBH)] <- control$recrTreeDBH
   resp_forest$treeData$Height <- species_parameter(resp_forest$treeData$Species, SpParams, "RecrTreeHeight")
   resp_forest$treeData$Height[is.na(resp_forest$treeData$Height)] <- control$recrTreeHeight
-  
+  if("Age" %in% names(resp_forest$treeData)) {
+    if(nrow(resp_forest$treeData)>0) resp_forest$treeData$Age <-0
+  }
+  if("ObsID" %in% names(resp_forest$treeData)) {
+    if(nrow(resp_forest$treeData)>0) resp_forest$treeData$ObsID <- NA
+  }
+
+  resp_forest$shrubData <- forest$shrubData
   resp_forest$shrubData$Cover <- Cover_resprouting
   resp_forest$shrubData$Height <- species_parameter(resp_forest$shrubData$Species, SpParams, "RecrShrubHeight")
   resp_forest$shrubData$Height[is.na(resp_forest$shrubData$Height)] <- control$recrShrubHeight
+  if("Age" %in% names(resp_forest$shrubData)) {
+    if(nrow(resp_forest$shrubData)>0) resp_forest$shrubData$Age <-0
+  }
+  if("ObsID" %in% names(resp_forest$shrubData)) {
+    if(nrow(resp_forest$shrubData)>0) resp_forest$shrubData$ObsID <- NA
+  }
   
   # print(resp_forest)
   # Trim species with no resprouting
@@ -455,10 +468,21 @@ regeneration_resprouting <- function(forest, internalMortality, SpParams, contro
   resp_forest$treeData <- resp_forest$treeData[resp_forest$treeData$N > 0, , drop = FALSE]
   resp_forest$shrubData <- resp_forest$shrubData[resp_forest$shrubData$Cover > 0, , drop = FALSE]
   
-  if("herbData" %in% names(resp_forest)) resp_forest$herbData <- NULL
-  if("herbCover" %in% names(resp_forest)) resp_forest$herbCover <- NULL
-  if("herbHeight" %in% names(resp_forest)) resp_forest$herbHeight <- NULL
-  if("seedBank" %in% names(resp_forest)) resp_forest$seedBank <- NULL
-  if("litterData" %in% names(resp_forest)) resp_forest$litterData <- NULL
+  # If cohorts are dynamically merged, then merge resprouts
+  if(control$dynamicallyMergeCohorts) {
+    resp_forest <- forest_mergeTrees(resp_forest, byDBHclass = TRUE)
+    resp_forest <- forest_mergeShrubs(resp_forest, byHeightclass = TRUE)
+  }
+  
+  RecrTreeDensity <- species_parameter(resp_forest$treeData$Species, SpParams, "RecrTreeDensity")
+  RecrTreeDensity[is.na(RecrTreeDensity)] <- control$recrTreeDensity
+  resp_forest$treeData$N <- pmin(RecrTreeDensity, resp_forest$treeData$N) #Truncates maximum tree density 
+
+  RecrShrubCover <- species_parameter(resp_forest$shrubData$Species, SpParams, "RecrShrubCover")
+  RecrShrubCover[is.na(RecrShrubCover)] <- control$recrShrubCover
+  resp_forest$shrubData$Cover <- pmin(RecrShrubCover, resp_forest$shrubData$Cover) #Truncates maximum shrub cover 
+  
+  # print(resp_forest)
+
   return(resp_forest)
 }
