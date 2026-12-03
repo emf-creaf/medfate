@@ -101,7 +101,7 @@ void update_capacitances_c(SureauNetwork &network) {
     RWC_LSym_prime = -1.0*PiFullTurgor_Leaf / pow(Psi_LSym, 2.0);// # FP derivative of Pi0/Psi
   }
   //# Compute the leaf capacitance (mmol/MPa/m2_sol)
-  if (LAI==0){
+  if (LAI==0.0){
     network.C_LSym = 0.0;
   } else {
     network.C_LSym = Q_LSym_sat_mmol_perLeafArea * RWC_LSym_prime;
@@ -831,6 +831,10 @@ void innerSureau_c(ModelInput& x,
           double Elim = network_n.Elim;
           if(std::isnan(Elim_SL)) Elim_SL = Elim * (LAI_SL(c,n)/LAI);
           if(std::isnan(Elim_SH)) Elim_SH = Elim * (LAI_SH(c,n)/LAI);
+          if(LAI==0.0) {
+            Elim_SL = 0.0;
+            Elim_SH = 0.0;
+          }
           if(!sunlitShade) Elim_SH = Elim_SL;
 
           //Avoid overestimation due to small LAI
@@ -862,6 +866,7 @@ void innerSureau_c(ModelInput& x,
           double Emin_L_SL = Emin_c(gmin_SL, gBL, gCR, VPD_SL(c,n), Patm)*f_dry; //Add f_dry to decrease transpiration in rainy days
           double Emin_L_SH = Emin_c(gmin_SH, gBL, gCR, VPD_SH(c,n), Patm)*f_dry;
           double Emin_L = ((Emin_L_SL*LAI_SL(c,n)) + (Emin_L_SH*LAI_SH(c,n)))/LAI;
+          if(LAI == 0.0) Emin_L = 0.0;
           network_n.Emin_L = Emin_L;
 
           //Compute stem cuticular transpiration
@@ -943,6 +948,7 @@ void innerSureau_c(ModelInput& x,
           network_n.Elim_SL = Elim_SL;
           network_n.Elim_SH = Elim_SH;
           Elim = ((Elim_SL*LAI_SL(c,n)) + (Elim_SH*LAI_SH(c,n)))/LAI;
+          if(LAI==0.0) Elim = 0.0;
           network_n.Elim = Elim;
           // Rcout<< "  Elim_SL "<< Elim_SL<<"  Elim_SH "<< Elim_SH<<"  Elim "<< Elim<<"\n";
 
@@ -954,6 +960,10 @@ void innerSureau_c(ModelInput& x,
             Emist_SH = network_n.Emist_SH;
             if(std::isnan(Emist_SL)) Emist_SL = Emist * (LAI_SL(c,n)/LAI);
             if(std::isnan(Emist_SH)) Emist_SH = Emist * (LAI_SH(c,n)/LAI);
+            if(LAI==0.0) {
+              Emist_SL = 0.0;
+              Emist_SH = 0.0;
+            }
             //Mistletoe sunlit/shade leaf temperature
             double Temp_SL_mist = leafTemperature2_c(SWR_SL(c,n)/LAI_SL(c,n), LWR_SL(c,n)/LAI_SL(c,n),
                                                      Tair[input.iLayerSunlit[c]], zWind[input.iLayerSunlit[c]],
@@ -1010,6 +1020,7 @@ void innerSureau_c(ModelInput& x,
           network_n.Einst_SL = Elim_SL + Emin_L_SL; //For sunlit photosynthesis/transpiration
           network_n.Einst_SH = Elim_SH + Emin_L_SH; //For shade photosynthesis/transpiration
           network_n.Emist = (Emist_SL*LAI_SL(c,n) + Emist_SH*LAI_SH(c,n))/LAI; // For mistletoe transpiration
+          if(LAI==0.0) network_n.Emist = 0.0;
 
           //Effects on water potentials and flows
           // Rcout<< "Entering semi-implicit\n";

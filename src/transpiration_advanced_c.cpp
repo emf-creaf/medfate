@@ -833,7 +833,8 @@ void transpirationAdvanced_c(AdvancedTranspiration_RESULT& ATres, AdvancedTransp
       double sumLAIme_c = std::accumulate(LAIme.col(c).begin(), LAIme.col(c).end(), 0.0);
       for(int i=(ncanlayers-1);i>=0.0;i--) {
         //Effect of nitrogen concentration decay through the canopy (Improvement: see 10.5194/bg-7-1833-2010)
-        double fn = exp(-0.713*(sn+LAIme(i,c)/2.0)/sumLAIme_c);
+        double fn = 0.0;
+        if(sumLAIme_c>0.0) fn = exp(-0.713*(sn+LAIme(i,c)/2.0)/sumLAIme_c);
         // if(LAIme(i,c) > 0.0) Rcout<< n << " c "<< c << " l "<<i<<" fsunlit: "<< fsunlit[i]<<" lai: "<< LAIme(i,c)<<" fn: "<< fn <<"\n";
         sn+=LAIme(i,c);
         SLarealayer[i] = LAIme(i,c)*fsunlit[i];
