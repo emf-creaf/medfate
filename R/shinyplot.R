@@ -120,6 +120,7 @@
   cohort_choices = cohorts_out
   names(cohort_choices) = cohorts_sp_out
   
+  weather_plot_choices = .getWeatherPlotTypes()
   wb_plot_choices = .getWaterBalancePlotTypes(type_out)
   stand_plot_choices = .getStandPlotTypes(type_out)
   soil_plot_choices = .getSoilPlotTypes(type_out) 
@@ -136,7 +137,7 @@
     fire_hazard_plot_choices = .getFireHazardPlotTypes()
   }
   
-  plot_main_choices <- c("Water balance", "Soil")
+  plot_main_choices <- c("Weather","Water balance", "Soil")
   if(type_out!= "aspwb") {
     plot_main_choices <- c(plot_main_choices, "Stand", "Plants")
     if(transpirationMode %in% c("Sperry","Sureau")) {
@@ -185,8 +186,8 @@
                                      selectInput(
                                        inputId = "plot_type",
                                        label = "Plot type", 
-                                       choices = wb_plot_choices,
-                                       selected = wb_plot_choices[1]
+                                       choices = weather_plot_choices,
+                                       selected = weather_plot_choices[1]
                                      ),
                                      sliderInput(
                                        inputId = "date_range",
@@ -327,7 +328,8 @@
     })
     observe({
       main_plot <- input$plot_main_type
-      if(main_plot=="Water balance") sub_choices = wb_plot_choices
+      if(main_plot=="Weather") sub_choices = weather_plot_choices
+      else if(main_plot=="Water balance") sub_choices = wb_plot_choices
       else if(main_plot=="Stand") sub_choices = stand_plot_choices
       else if(main_plot=="Plants") sub_choices = plant_plot_choices
       else if(main_plot=="Sunlit/Shade") sub_choices = sunlitshade_plot_choices

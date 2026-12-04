@@ -21,6 +21,11 @@
 #' @details 
 #' The following plots are currently available for \code{\link{spwb}} (most of them also for \code{\link{pwb}}):
 #' \itemize{
+#'   \item{\code{"Temperature"}: Daily range of temperature (in Celsius).}
+#'   \item{\code{"RelativeHumidity"}: Daily range of relative humidity (in %).}
+#'   \item{\code{"Radiation"}: Solar radiation (in MJ/m2/day).}
+#'   \item{\code{"WindSpeed"}: Above-canopy wind speed (in m/s).}
+#'   \item{\code{"Precipitation"}: Precipitation (in mm).}
 #'   \item{\code{"PET_Precipitation"}: Potential evapotranspiration and Precipitation.}
 #'   \item{\code{"PET_NetRain"}: Potential evapotranspiration and Net rainfall.}
 #'   \item{\code{"Snow"}: Snow precipitation and snowpack dynamics.}
@@ -51,7 +56,7 @@
 #'     \item{\code{"FPAR"}: Fraction of PAR at the canopy level of each plant cohort.}
 #'     \item{\code{"AbsorbedSWRFraction"}: Fraction of SWR absorbed by each plant cohort.}
 #'   }
-#' The following plots are available for \code{\link{spwb}} and \code{\link{pwb}} \emph{only if} \code{transpirationMode = "Sperry"}:
+#' The following plots are available for \code{\link{spwb}} and \code{\link{pwb}} \emph{only if} \code{transpirationMode = "Sperry"} or \code{transpirationMode = "Sureau"}:
 #'   \itemize{
 #'     \item{\code{"SoilPlantConductance"}: Average instantaneous overall soil plant conductance (calculated as the derivative of the supply function).}
 #'     \item{\code{"LeafPsiMin"}:  Midday leaf water potential.}
@@ -78,6 +83,8 @@
 #'     \item{\code{"AbsorbedSWRPerLeaf"}:  Plant cohort absorbed short wave radiation per leaf area.}
 #'     \item{\code{"PlantNetLWR"}:  Plant cohort net long wave radiation.}
 #'     \item{\code{"NetLWRPerLeaf"}:  Plant cohort net long wave radiation per leaf area.}
+#'     \item{\code{"TemperatureLayers"}: Mean daily above-canopy, inside-canopy and soil temperatures.}
+#'     \item{\code{"TemperatureLayersRange"}: Above-canopy, inside-canopy and soil temperature ranges.}
 #'     \item{\code{"AirTemperature"}:  Minimum/maximum/mean daily temperatures above canopy.}
 #'     \item{\code{"CanopyTemperature"}:  Minimum/maximum/mean daily temperatures inside canopy.}
 #'     \item{\code{"SoilTemperature"}:  Minimum/maximum/mean daily temperatures inside the first soil layer.}
@@ -178,7 +185,13 @@ plot.spwb<-function(x, type="PET_Precipitation", cohorts = NULL, bySpecies = FAL
   
   type = match.arg(type,TYPES)  
   if(is.null(xlab)) xlab = ""
-  if(type %in% c("PET_Precipitation", "PET_NetRain", "Evapotranspiration", "Snow", "Export")) {
+  if(type %in% .getWeatherPlotTypes()) {
+    return(.plot_weather(weather = x$weather, 
+                    type = type, dates = dates, 
+                    xlim = xlim, ylim=ylim, xlab=xlab, ylab=ylab, 
+                    summary.freq = summary.freq, ...))
+  } 
+  else if(type %in% c("PET_Precipitation", "PET_NetRain", "Evapotranspiration", "Snow", "Export")) {
     return(.plot_wb(WaterBalance = x$WaterBalance, Soil = x$Soil, Snow = x$Snow, input_soil = input$soil, 
                     type = type, dates = dates, 
                     xlim = xlim, ylim=ylim, xlab=xlab, ylab=ylab, 
@@ -206,7 +219,13 @@ plot.aspwb<-function(x, type="PET_Precipitation",
   
   type = match.arg(type,TYPES)  
   if(is.null(xlab)) xlab = ""
-  if(type %in% c("PET_Precipitation", "Evapotranspiration", "Snow", "Export")) {
+  if(type %in% .getWeatherPlotTypes()) {
+    return(.plot_weather(weather = x$weather, 
+                         type = type, dates = dates, 
+                         xlim = xlim, ylim=ylim, xlab=xlab, ylab=ylab, 
+                         summary.freq = summary.freq, ...))
+  } 
+  else if(type %in% c("PET_Precipitation", "Evapotranspiration", "Snow", "Export")) {
     return(.plot_wb(WaterBalance = x$WaterBalance, Soil = x$Soil, Snow = x$Snow, input_soil = input$soil, 
                     type = type, dates = dates, 
                     xlim = xlim, ylim=ylim, xlab=xlab, ylab=ylab, 
@@ -362,7 +381,7 @@ plot.pwb<-function(x, type="PlantTranspiration", cohorts = NULL, bySpecies = FAL
                           xlim = xlim, ylim=ylim, xlab=xlab, ylab=ylab, 
                           summary.freq = summary.freq, ...))
   } 
-  else if(type %in% c("Temperature","TemperatureRange", "AirTemperature",
+  else if(type %in% c("TemperatureLayers","TemperatureLayersRange", "AirTemperature",
                       "CanopyTemperature", "SoilTemperature")) {
     return(.plot_temperature(x$Temperature, type,  
                              dates = dates, 
@@ -495,7 +514,13 @@ plot.fordyn<-function(x, type="StandBasalArea",
     spnames = as.character(x$GrowthResults[[1]]$growthInput$cohorts[cohorts,"Name"])
     input_soil = x$GrowthResults[[1]]$growthInput$soil
     
-    if(type %in% c("PET_Precipitation", "PET_NetRain", "Evapotranspiration" ,"Snow", "Export")) {
+    if(type %in% .getWeatherPlotTypes()) {
+      return(.plot_weather(weather = x$weather, 
+                           type = type, dates = dates, 
+                           xlim = xlim, ylim=ylim, xlab=xlab, ylab=ylab, 
+                           summary.freq = summary.freq, ...))
+    } 
+    else if(type %in% c("PET_Precipitation", "PET_NetRain", "Evapotranspiration" ,"Snow", "Export")) {
       input_soil = x$GrowthResults[[1]]$growthInput$soil
       WaterBalance = summary(x, freq = "days", output = "WaterBalance")
       Snow = summary(x, freq = "days", output = "Snow")
@@ -611,7 +636,7 @@ plot.fordyn<-function(x, type="StandBasalArea",
                             xlim = xlim, ylim=ylim, xlab=xlab, ylab=ylab, 
                             summary.freq = summary.freq, ...))
     } 
-    else if(type %in% c("Temperature","TemperatureRange", "AirTemperature",
+    else if(type %in% c("TemperatureLayers","TemperatureLayersRange", "AirTemperature",
                         "CanopyTemperature", "SoilTemperature")) {
       OM = summary(x, freq = "days", output = "Temperature")
       return(.plot_temperature(OM, type,  

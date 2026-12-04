@@ -1,16 +1,24 @@
+.getWeatherPlotTypes <-function() {
+  TYPES <- c("Temperature" = "Temperature",
+             "Radiation" = "Radiation",
+             "Relative humidity" = "RelativeHumidity",
+             "Wind speed" = "WindSpeed",
+             "Precipitation" = "Precipitation")
+  return(TYPES)
+}
 .getWaterBalancePlotTypes<-function(model = "pwb") {
   TYPES <- character(0)
   if(model == "aspwb") {
     TYPES = c("PET & Precipitation" = "PET_Precipitation",
-              "Snow" = "Snow",
+              "Evapotranspiration" = "Evapotranspiration",
               "Water exported" = "Export",
-              "Evapotranspiration" = "Evapotranspiration")
+              "Snowpack" = "Snow")
   } else {
     TYPES = c("PET & Precipitation" = "PET_Precipitation",
-              "PET and Net rain" = "PET_NetRain",
-              "Snow" = "Snow",
+              "PET & Net rain" = "PET_NetRain",
+              "Evapotranspiration" = "Evapotranspiration",
               "Water exported" = "Export",
-              "Evapotranspiration" = "Evapotranspiration")
+              "Snowpack" = "Snow")
   }
   return(TYPES)
 }
@@ -116,8 +124,8 @@
   TYPES = character(0)
   if(transpirationMode %in% c("Sperry","Sureau")) {
     TYPES = c(TYPES,
-              "Temperature" = "Temperature",
-              "Temperature range" = "TemperatureRange",
+              "Temperature layers" = "TemperatureLayers",
+              "Temperature layers range" = "TemperatureLayersRange",
               "Above-canopy air temperature" = "AirTemperature",
               "Within-canopy air temperature" = "CanopyTemperature",
               "Soil surface temperature" = "SoilTemperature",
@@ -194,13 +202,15 @@
 }
 
 .getDailyASPWBPlotTypes<-function(transpirationMode = "Granier") {
-  TYPES = c(.getWaterBalancePlotTypes("aspwb"),
+  TYPES = c(.getWeatherPlotTypes(),
+            .getWaterBalancePlotTypes("aspwb"),
             .getSoilPlotTypes("aspwb"))
   return(TYPES)
 }
 
 .getDailySPWBPlotTypes<-function(transpirationMode = "Granier") {
-  TYPES = c(.getWaterBalancePlotTypes("spwb"),
+  TYPES = c(.getWeatherPlotTypes(),
+            .getWaterBalancePlotTypes("spwb"),
             .getSoilPlotTypes("spwb"),
             .getStandPlotTypes("spwb"),
             .getPlantPlotTypes(transpirationMode),
@@ -220,7 +230,8 @@
   return(TYPES)
 }
 .getDailyGROWTHPlotTypes<-function(transpirationMode = "Granier"){
-  TYPES = c(.getWaterBalancePlotTypes("growth"),
+  TYPES = c(.getWeatherPlotTypes(),
+            .getWaterBalancePlotTypes("growth"),
             .getSoilPlotTypes("growth"),
             .getStandPlotTypes("growth"),
             .getPlantPlotTypes(transpirationMode),
@@ -295,7 +306,7 @@
   return(TYPES)
 }
 .getSubdailyEnergyBalancePlotTypes<-function(){
-  TYPES = c("Air/canopy/soil temperature" ="Temperature",
+  TYPES = c("Air/canopy/soil temperature" ="TemperatureLayers",
             "Canopy energy balance" = "CanopyEnergyBalance",
             "Soil energy balance" = "SoilEnergyBalance")
   return(TYPES)
@@ -494,6 +505,122 @@
   return(as.matrix(df))
 }
 
+.plot_weather<-function(weather, type,  
+                        dates = NULL, 
+                        xlim = NULL, ylim=NULL, xlab=NULL, ylab=NULL, 
+                        summary.freq = NULL, ...) {
+  if(type=="Precipitation") {
+    if(is.null(ylab)) ylab = expression(L%.%m^{-2}) 
+    df = data.frame(row.names=row.names(weather))
+    df[["Precipitation"]] = weather$Precipitation
+    df[["Date"]] = as.Date(weather$dates)
+    if(!is.null(dates)) df = df[df$Date %in% dates,]
+    if(!is.null(summary.freq)) {
+      date.factor = cut(as.Date(df$Date), breaks=summary.freq)
+      df = data.frame(Date = as.Date(as.character(levels(date.factor))),
+                      Precipitation = tapply(df$Precipitation,INDEX=date.factor, FUN=sum, na.rm=TRUE))
+    }
+    g<-ggplot(df)+
+      geom_bar(aes(x=.data$Date, y=.data$Precipitation), fill="darkblue", stat = "identity")+
+      ylab(ylab)+ xlab(xlab)+
+      theme_bw()
+    return(g)
+  } else if(type=="Temperature") {
+    if(is.null(ylab)) ylab = "Temperature (Celsius)"
+    df1 = data.frame(row.names=as.character(weather$dates))
+    df1[["MinTemperature"]] = weather$MinTemperature
+    df2 = data.frame(row.names=as.character(weather$dates))
+    df2[["MaxTemperature"]] = weather$MaxTemperature
+    if(!is.null(dates)) {
+      df1 = df1[row.names(df1) %in% as.character(dates),,drop = FALSE]
+      df2 = df2[row.names(df2) %in% as.character(dates),,drop = FALSE]
+    }
+    if(!is.null(summary.freq)) {
+      df1 = as.data.frame(.temporalSummary(df1, summary.freq, mean, na.rm=TRUE))
+      df2 = as.data.frame(.temporalSummary(df2, summary.freq, mean, na.rm=TRUE))
+    }
+    df = data.frame("Y1" = df1$MinTemperature,
+                    "Y2" = df2$MaxTemperature,
+                    "Date" = as.Date(row.names(df1)))
+    g<-ggplot(df, aes(x=.data$Date))+
+      geom_ribbon(aes(ymin = .data$Y2, ymax=.data$Y1), color = NA, fill="gray", alpha = 0.5)+
+      geom_line(aes(y = .data$Y1), color = "blue", alpha = 0.5)+
+      geom_line(aes(y = .data$Y2), color = "red", alpha = 0.5)+
+      scale_fill_discrete(name="")+
+      guides(color = "none", fill = "none")+
+      theme_bw()+
+      xlab(xlab)
+    if(!is.null(ylim)) g <- g+ylim(ylim)
+    if(!is.null(ylab)) g <- g+ylab(ylab)
+    return(g)
+  } else if(type=="RelativeHumidity") {
+    if(("MinRelativeHumidity" %in% names(weather)) && ("MaxRelativeHumidity" %in% names(weather))) {
+      if(is.null(ylab)) ylab = "Relative humidity (%)"
+      df1 = data.frame(row.names=as.character(weather$dates))
+      df1[["MinRelativeHumidity"]] = weather$MinRelativeHumidity
+      df2 = data.frame(row.names=as.character(weather$dates))
+      df2[["MaxRelativeHumidity"]] = weather$MaxRelativeHumidity
+      if(!is.null(dates)) {
+        df1 = df1[row.names(df1) %in% as.character(dates),,drop = FALSE]
+        df2 = df2[row.names(df2) %in% as.character(dates),,drop = FALSE]
+      }
+      if(!is.null(summary.freq)) {
+        df1 = as.data.frame(.temporalSummary(df1, summary.freq, mean, na.rm=TRUE))
+        df2 = as.data.frame(.temporalSummary(df2, summary.freq, mean, na.rm=TRUE))
+      }
+      df = data.frame("Y1" = df1$MinRelativeHumidity,
+                      "Y2" = df2$MaxRelativeHumidity,
+                      "Date" = as.Date(row.names(df1)))
+      g<-ggplot(df, aes(x=.data$Date))+
+        geom_ribbon(aes(ymin = .data$Y2, ymax=.data$Y1), color = NA, fill="gray", alpha = 0.5)+
+        geom_line(aes(y = .data$Y1), color = "red", alpha = 0.5)+
+        geom_line(aes(y = .data$Y2), color = "blue", alpha = 0.5)+
+        scale_fill_discrete(name="")+
+        guides(color = "none", fill = "none")+
+        theme_bw()+
+        xlab(xlab)
+      if(!is.null(ylim)) g <- g+ylim(ylim)
+      if(!is.null(ylab)) g <- g+ylab(ylab)
+      return(g)
+    }
+  } else if(type=="WindSpeed") {
+    if("WindSpeed" %in% names(weather)) {
+      if(is.null(ylab)) ylab = expression(L%.%m^{-2}) 
+      df = data.frame(Date=weather$dates)
+      df[["WindSpeed"]] = weather$WindSpeed
+      if(!is.null(dates)) df = df[df$Date %in% dates,]
+      if(!is.null(summary.freq)) {
+        date.factor = cut(as.Date(df$Date), breaks=summary.freq)
+        df = data.frame(Date = as.Date(as.character(levels(date.factor))),
+                        WindSpeed = tapply(df$WindSpeed,INDEX=date.factor, FUN=mean, na.rm=TRUE))
+      }
+      g<-ggplot(df)+
+        geom_area(aes(x=.data$Date, y=.data$WindSpeed), fill = "gray")+
+        geom_line(aes(x=.data$Date, y=.data$WindSpeed), col = "black")+
+        ylab(ylab)+xlab(xlab)+
+        theme_bw()
+      return(g)
+    }
+  } else if(type=="Radiation") {
+    if("Radiation" %in% names(weather)) {
+      if(is.null(ylab)) ylab = expression(L%.%m^{-2}) 
+      df = data.frame(Date=weather$dates)
+      df[["Radiation"]] = weather$Radiation
+      if(!is.null(dates)) df = df[df$Date %in% dates,]
+      if(!is.null(summary.freq)) {
+        date.factor = cut(as.Date(df$Date), breaks=summary.freq)
+        df = data.frame(Date = as.Date(as.character(levels(date.factor))),
+                        Radiation = tapply(df$Radiation,INDEX=date.factor, FUN=mean, na.rm=TRUE))
+      }
+      g<-ggplot(df)+
+        geom_area(aes(x=.data$Date, y=.data$Radiation), fill = "orange")+
+        geom_line(aes(x=.data$Date, y=.data$Radiation), col = "red")+
+        ylab(ylab)+xlab(xlab)+
+        theme_bw()
+      return(g) 
+    }
+  }
+}
 
 .plot_wb<-function(WaterBalance, Snow, type,  
                    dates = NULL, 
@@ -833,7 +960,7 @@
                       xlim = NULL, ylim=NULL, xlab=NULL, ylab=NULL, 
                       summary.freq = NULL, ...) {
   Temperature = as.data.frame(Temperature)
-  if(type=="Temperature") {
+  if(type=="TemperatureLayers") {
     if(is.null(ylab)) ylab = "Temperature (Celsius)"
     df = data.frame(row.names=row.names(Temperature))
     df[["Above-canopy"]] = Temperature$Tatm_mean
@@ -843,7 +970,7 @@
     if(!is.null(summary.freq)) df = .temporalSummary(df, summary.freq, mean, na.rm=TRUE)
     return(.multiple_dynamics(as.matrix(df),  xlab = xlab, ylab=ylab, ylim = ylim))
   }
-  else if(type=="TemperatureRange") {
+  else if(type=="TemperatureLayersRange") {
     if(is.null(ylab)) ylab = "Temperature (Celsius)"
     df1 = data.frame(row.names=row.names(Temperature))
     df1[["Above-canopy"]] = Temperature$Tatm_min
@@ -1065,7 +1192,7 @@
     if(is.null(ylab)) ylab = .getYLab(type)
     return(.multiple_dynamics_subdaily(m,  xlab = xlab, ylab = ylab, ylim = ylim))
   } 
-  else if(type=="Temperature") {
+  else if(type=="TemperatureLayers") {
     m = .extractSubdaily(x, "Temperature", dates)
     if("Tsoil.1" %in% colnames(m)) {
       m = m[,c("datetime","Tatm", "Tcan", "Tsoil.1")]

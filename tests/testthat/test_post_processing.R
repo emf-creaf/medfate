@@ -15,7 +15,8 @@ test_that("Can produce all basic spwb plots and summaries",{
   S1<-spwb(x1, examplemeteo[d,], latitude = 41.82592, elevation = 100)
   expect_s3_class(S1, "spwb")
   expect_type(fireHazard(S1, SpParamsMED, exampleforest), "double")
-  plot_types <- c("PET_Precipitation", "PET_NetRain", "Snow", "Export", 
+  plot_types <- c("Temperature","Radiation", "WindSpeed","RelativeHumidity", "Precipitation",
+                  "PET_Precipitation", "PET_NetRain", "Snow", "Export", 
                   "Evapotranspiration", "SoilPsi", "SoilRWC", "SoilREW", "SoilTheta", "SoilVol", "PlantExtraction", "HydraulicRedistribution", "LAI", "GroundIrradiance", "PlantLAI", "PlantLAIlive", "PlantTranspiration", "TranspirationPerLeaf", "PlantWaterBalance", "PlantGrossPhotosynthesis", "GrossPhotosynthesisPerLeaf", "FPAR", "AbsorbedSWRFraction", "PlantPsi", "StemRWC", "LeafRWC", "LFMC", "PlantStress", "LeafPLC", "StemPLC")
   for(type in plot_types) {
     expect_s3_class(plot(S1, type), "ggplot")
@@ -100,7 +101,8 @@ test_that("Can produce all advanced spwb plots and summaries",{
     expect_s3_class(plot(S2, "AbsorbedSWRPerLeaf"), "ggplot")
     expect_s3_class(plot(S2, "PlantNetLWR"), "ggplot")
     expect_s3_class(plot(S2, "NetLWRPerLeaf"), "ggplot")
-    expect_s3_class(plot(S2, "Temperature"), "ggplot")
+    expect_s3_class(plot(S2, "TemperatureLayers"), "ggplot")
+    expect_s3_class(plot(S2, "TemperatureLayersRange"), "ggplot")
     expect_s3_class(plot(S2, "AirTemperature"), "ggplot")
     expect_s3_class(plot(S2, "CanopyTemperature"), "ggplot")
     expect_s3_class(plot(S2, "SoilTemperature"), "ggplot")
@@ -251,7 +253,7 @@ test_that("Can produce all advanced spwb_day plots",{
     expect_s3_class(plot(sd2, "LeafIntrinsicWUE"), "ggplot")
     expect_s3_class(plot(sd2, "LeafStomatalConductance"), "ggplot")
     expect_s3_class(plot(sd2, "LeafTemperature"), "ggplot")
-    expect_s3_class(plot(sd2, "Temperature"), "ggplot")
+    expect_s3_class(plot(sd2, "TemperatureLayers"), "ggplot")
     expect_s3_class(plot(sd2, "CanopyEnergyBalance"), "ggplot")
     expect_s3_class(plot(sd2, "SoilEnergyBalance"), "ggplot")
     expect_s3_class(plot(sd2, "PlantWaterBalance"), "ggplot")

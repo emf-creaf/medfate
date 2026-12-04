@@ -96,7 +96,7 @@ The following plots are available for \code{spwb_day} and \code{pwb_day}:
 \item{\code{"LeafVPD"}: Leaf vapour pressure deficit (differentiates sunlit and shade leaves).}
 \item{\code{"LeafStomatalConductance"}: Leaf stomatal conductance to water vapour (differentiates sunlit and shade leaves).}
 \item{\code{"LeafTemperature"}: Leaf temperature (differentiates sunlit and shade leaves).}
-\item{\code{"Temperature"}: Above-canopy, inside-canopy and soil temperature.}
+\item{\code{"TemperatureLayers"}: Above-canopy, inside-canopy and soil temperature.}
 \item{\code{"CanopyEnergyBalance"}: Canopy energy balance components.}
 \item{\code{"SoilEnergyBalance"}: Soil energy balance components.}
 \item{\code{"PlantWaterBalance"}: Difference between water extraction from the soil and transpired water per ground area.}

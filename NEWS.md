@@ -1,11 +1,13 @@
 # medfate 5.2.1
 * IA-assisted optimization of soilWaterBalance_inner_c, securing convergence of Richards solution (Celia et al 1990)
+* Resprouting tree density/shrub cover limited to maximum recruitment density/cover
+* New plots for weather input
 * Bug correction: soil energy balance for the bottom layer
 * Bug correction: watershed_runner and accumulate() in communication structures
 * Bug correction: Snags with NA values
 * Bug correction: Water balance with high water tables and runon processing in non-soil cells
 * Bug correction: LAI senescence due to mortality in growth()
-* Enhancement: Resprouting tree density/shrub cover limited to maximum recruitment density/cover
+
 
 # medfate 5.2.0
 * Revision of leaf phenology and primary growth determinacy

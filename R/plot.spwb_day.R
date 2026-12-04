@@ -44,7 +44,7 @@
 #'   \item{\code{"LeafVPD"}: Leaf vapour pressure deficit (differentiates sunlit and shade leaves).}
 #'   \item{\code{"LeafStomatalConductance"}: Leaf stomatal conductance to water vapour (differentiates sunlit and shade leaves).}
 #'   \item{\code{"LeafTemperature"}: Leaf temperature (differentiates sunlit and shade leaves).}
-#'   \item{\code{"Temperature"}: Above-canopy, inside-canopy and soil temperature.}
+#'   \item{\code{"TemperatureLayers"}: Above-canopy, inside-canopy and soil temperature.}
 #'   \item{\code{"CanopyEnergyBalance"}: Canopy energy balance components.}
 #'   \item{\code{"SoilEnergyBalance"}: Soil energy balance components.}
 #'   \item{\code{"PlantWaterBalance"}: Difference between water extraction from the soil and transpired water per ground area.}
@@ -571,7 +571,7 @@ plot.pwb_day<-function(x, type="PlantTranspiration", bySpecies = FALSE,
     if(is.null(ylab)) ylab=.getYLab(type)
     return(.multiple_subday_dynamics_sunlit_shade(t(OM_SL), t(OM_SH), ylab = ylab, ylim = ylim))
   }
-  else if(type=="Temperature") {
+  else if(type=="TemperatureLayers") {
     
     if(is.null(ylab)) ylab = "Temperature (degrees C)"
     df = data.frame(row.names=timesteps)
