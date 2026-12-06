@@ -428,11 +428,50 @@ regeneration_resprouting <- function(forest, internalMortality, SpParams, contro
   } else {
     Cover_resprouting <- numeric(0)
   }
+  ## [PARCHE CTFC provisional] Rebrote tras corta como cepa con reservas:
+  ## si MEDFATE_RESP_F (0-1) está definida, cada cepa cortada rebrota como UNA cohorte-cepa
+  ## cuya área foliar inicial es MEDFATE_RESP_F x la del pie cortado (LA ~ DBH^b_fbt, por eso
+  ## DBH_eq = DBH_cortado * F^(1/b_fbt)), con altura MEDFATE_RESP_H (cm, por defecto 200).
+  ## Sin la variable, comportamiento original de medfate.
+  resp_F <- suppressWarnings(as.numeric(Sys.getenv("MEDFATE_RESP_F", "")))
+  usa_cepa <- !is.na(resp_F) && resp_F > 0 && !is.null(management_results)
+  stool_forest <- NULL
   if(!is.null(management_results)) { ## Add tree/shrub cuts
     N_surv_cut <- management_results$N_tree_cut*resp_clip_trees
-    N_resprouting_cut <- N_surv_cut*pi*(forest$treeData$DBH/2)^2*1.82*10^(-0.053*5) 
-    N_resprouting <- N_resprouting + N_resprouting_cut
-    Cover_resprouting <- Cover_resprouting + management_results$Cover_shrub_cut*resp_clip_shrubs
+    if(usa_cepa) {
+      resp_H <- suppressWarnings(as.numeric(Sys.getenv("MEDFATE_RESP_H", "200")))
+      if(is.na(resp_H)) resp_H <- 200
+      b_fbt <- species_parameter(forest$treeData$Species, SpParams, "b_fbt")
+      b_fbt[is.na(b_fbt)] <- 1.5
+      recr_dbh <- species_parameter(forest$treeData$Species, SpParams, "RecrTreeDBH")
+      recr_dbh[is.na(recr_dbh)] <- control$recrTreeDBH
+      stool_forest <- emptyforest()
+      stool_forest$treeData <- forest$treeData
+      stool_forest$treeData$N <- N_surv_cut
+      stool_forest$treeData$DBH <- pmax(recr_dbh, forest$treeData$DBH * resp_F^(1/b_fbt))
+      stool_forest$treeData$Height <- pmin(forest$treeData$Height, resp_H)
+      if("Age" %in% names(stool_forest$treeData)) stool_forest$treeData$Age <- 0
+      if("ObsID" %in% names(stool_forest$treeData)) stool_forest$treeData$ObsID <- NA
+      stool_forest$treeData <- stool_forest$treeData[!is.na(stool_forest$treeData$N) & stool_forest$treeData$N > 0, , drop = FALSE]
+    } else {
+      N_resprouting_cut <- N_surv_cut*pi*(forest$treeData$DBH/2)^2*1.82*10^(-0.053*5) 
+      N_resprouting <- N_resprouting + N_resprouting_cut
+    }
+    if(usa_cepa && n_shrubs > 0) {
+      ## [PARCHE CTFC] matorral cortado: rebrota con F x su cobertura y su altura original,
+      ## sin el tope de cobertura de los reclutas (MEDFATE_RESP_F_SHRUB, por defecto = MEDFATE_RESP_F)
+      resp_Fs <- suppressWarnings(as.numeric(Sys.getenv("MEDFATE_RESP_F_SHRUB", as.character(resp_F))))
+      if(is.na(resp_Fs)) resp_Fs <- resp_F
+      stool_shrub <- forest$shrubData
+      stool_shrub$Cover <- management_results$Cover_shrub_cut*resp_clip_shrubs*resp_Fs
+      if("Age" %in% names(stool_shrub)) stool_shrub$Age <- 0
+      if("ObsID" %in% names(stool_shrub)) stool_shrub$ObsID <- NA
+      stool_shrub <- stool_shrub[!is.na(stool_shrub$Cover) & stool_shrub$Cover > 0, , drop = FALSE]
+      if(is.null(stool_forest)) stool_forest <- emptyforest()
+      stool_forest$shrubData <- stool_shrub
+    } else {
+      Cover_resprouting <- Cover_resprouting + management_results$Cover_shrub_cut*resp_clip_shrubs
+    }
   }
   
   # Copy forest to inherit species and belowground information
@@ -478,9 +517,21 @@ regeneration_resprouting <- function(forest, internalMortality, SpParams, contro
   RecrTreeDensity[is.na(RecrTreeDensity)] <- control$recrTreeDensity
   resp_forest$treeData$N <- pmin(RecrTreeDensity, resp_forest$treeData$N) #Truncates maximum tree density 
 
+  ## [PARCHE CTFC] añadir las cohortes-cepa (sin el tope de densidad de reclutas)
+  if(!is.null(stool_forest) && nrow(stool_forest$treeData) > 0) {
+    comunes <- intersect(names(resp_forest$treeData), names(stool_forest$treeData))
+    resp_forest$treeData <- rbind(resp_forest$treeData[, comunes, drop = FALSE],
+                                  stool_forest$treeData[, comunes, drop = FALSE])
+  }
+
   RecrShrubCover <- species_parameter(resp_forest$shrubData$Species, SpParams, "RecrShrubCover")
   RecrShrubCover[is.na(RecrShrubCover)] <- control$recrShrubCover
   resp_forest$shrubData$Cover <- pmin(RecrShrubCover, resp_forest$shrubData$Cover) #Truncates maximum shrub cover 
+  if(!is.null(stool_forest) && nrow(stool_forest$shrubData) > 0) {
+    comunes <- intersect(names(resp_forest$shrubData), names(stool_forest$shrubData))
+    resp_forest$shrubData <- rbind(resp_forest$shrubData[, comunes, drop = FALSE],
+                                   stool_forest$shrubData[, comunes, drop = FALSE])
+  }
   
   # print(resp_forest)
 
