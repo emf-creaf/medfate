@@ -232,18 +232,11 @@ void spwbDay_basic_c(BasicSPWB_RESULT& BSPWBres, BasicSPWB_COMM& BSPWB_comm, Mod
         arma::mat& ExtractionPoolsCoh = BTres.extractionPools[c];
         for(int l=0;l<nlayers;l++) {
           for(int c2=0;c2<numCohorts;c2++) {
+            if(poolProportions[c2] > 0.0) ExtractionPoolMat(c2,l) += ExtractionPoolsCoh(c2,l)/poolProportions[c2]; //Avoid 0/0 for pools of cohorts without live leaf area
             ExtractionPoolMat(c2,l) += ExtractionPoolsCoh(c2,l)/poolProportions[c2];
           }
         }
       }
-      //Modify lateral flows depending
-      // arma::mat LateralFlowsMat(numCohorts, nlayers);
-      // LateralFlowsMat.fill(0.0);
-      // for(int l = 0; l<nlayers;l++) {
-      //   if(lateralFlows[l]>0.0) {
-      //     
-      //   }
-      // }
       //Create vector to store averaged soil moisture
       //Set Wsoil to zero
       double* Wsoil = new double[nlayers];
@@ -277,8 +270,13 @@ void spwbDay_basic_c(BasicSPWB_RESULT& BSPWBres, BasicSPWB_COMM& BSPWB_comm, Mod
         //copy to Wpool and update averaged soil moisture (Wsoil)
         for(int l=0;l<nlayers;l++) {
           Wpool(c,l) = soil.getW(l);
+          if(soil.getModel()=="VG") {
+            //Water content of a pool cannot fall below residual water content
+            double Wpool_min = soil.getVG_theta_res(l)/soil.getThetaFC(l);
+            if(!(Wpool(c,l) >= Wpool_min)) Wpool(c,l) = Wpool_min;
+          }
           // Rcout << c << "-" << l << " W " << Wpool(c,l) <<"\n";
-          Wsoil[l] += soil.getW(l)*poolProportions[c];
+          Wsoil[l] += Wpool(c,l)*poolProportions[c];
         }
       }
 
@@ -547,7 +545,7 @@ void spwbDay_advanced_c(AdvancedSPWB_RESULT& ASPWBres, AdvancedSPWB_COMM& ASPWB_
         arma::mat& ExtractionPoolsCoh = ATres.extractionPools[c];
         for(int l=0;l<nlayers;l++) {
           for(int c2=0;c2<numCohorts;c2++) {
-            ExtractionPoolMat(c2,l) += ExtractionPoolsCoh(c2,l)/poolProportions[c2];
+            if(poolProportions[c2] > 0.0) ExtractionPoolMat(c2,l) += ExtractionPoolsCoh(c2,l)/poolProportions[c2]; //Avoid 0/0 for pools of cohorts without live leaf area
           }
         }
       }
@@ -581,7 +579,12 @@ void spwbDay_advanced_c(AdvancedSPWB_RESULT& ASPWBres, AdvancedSPWB_COMM& ASPWB_
         //copy to Wpool and update averaged soil moisture (Wsoil)
         for(int l=0;l<nlayers;l++) {
           Wpool(c,l) = soil.getW(l);
-          Wsoil[l] += soil.getW(l)*poolProportions[c];
+          if(soil.getModel()=="VG") {
+            //Water content of a pool cannot fall below residual water content
+            double Wpool_min = soil.getVG_theta_res(l)/soil.getThetaFC(l);
+            if(!(Wpool(c,l) >= Wpool_min)) Wpool(c,l) = Wpool_min;
+          }
+          Wsoil[l] += Wpool(c,l)*poolProportions[c];
         }
       }
       

@@ -1231,7 +1231,7 @@ void innerSureau_c(ModelInput& x,
         double theta_l = psi2thetaVanGenuchten_c(VG_n[l], VG_alpha[l], VG_theta_res[l], VG_theta_sat[l], input.psiSoilM(c,l));
         double water_l = widths[l]*theta_l*(1.0-(rfc[l]/100.0));
         // Rcout<< n << ":"<< c << ":"<< l << " "<< " water "<< water_l << " ext: "<< innerSoilExtraction[l];
-        water_l -= (innerSoilPoolExtraction(c,l)/x.below.poolProportions[c]);
+        if(x.below.poolProportions[c] > 0.0) water_l -= (innerSoilPoolExtraction(c,l)/x.below.poolProportions[c]); //Avoid 0/0
         theta_l = water_l/(widths[l]*(1.0-(rfc[l]/100.0)));
         input.psiSoilM(c,l) = theta2psiVanGenuchten_c(VG_n[l], VG_alpha[l], VG_theta_res[l], VG_theta_sat[l], theta_l);
         // Rcout<< " Psi new " << psiSoilM(c,l) << "\n";

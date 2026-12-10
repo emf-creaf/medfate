@@ -1667,7 +1667,22 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
   ////////////////////////////////////////
   if(plantWaterPools) {
     double sumLAIlive = std::accumulate(LAI_live.begin(), LAI_live.end(), 0.0);
-    for(int j=0;j<numCohorts;j++) x.below.poolProportions[j] = LAI_live[j]/sumLAIlive;
+    std::vector<double> oldPoolProportions(numCohorts);
+    for(int j=0;j<numCohorts;j++) oldPoolProportions[j] = x.below.poolProportions[j];
+    if(sumLAIlive > 0.0) {
+      for(int j=0;j<numCohorts;j++) x.below.poolProportions[j] = LAI_live[j]/sumLAIlive;
+    } else { //No live leaf area in the stand: equal pool proportions (avoids 0/0)
+      for(int j=0;j<numCohorts;j++) x.below.poolProportions[j] = 1.0/((double) numCohorts);
+    }
+    //Pools that recover a non-zero proportion (or have non-valid water content) start with the average soil moisture
+    arma::mat& Wpool = x.belowLayers.Wpool;
+    for(int j=0;j<numCohorts;j++) {
+      bool invalidW = false;
+      for(int l=0;l<nlayers;l++) if(!std::isfinite(Wpool(j,l)) || (Wpool(j,l) < 0.0)) invalidW = true;
+      if((x.below.poolProportions[j] > 0.0) && (!(oldPoolProportions[j] > 1.0e-9) || invalidW)) {
+        for(int l=0;l<nlayers;l++) Wpool(j,l) = x.soil.getW(l);
+      }
+    }
     //Update RHOP in case of some overlap
     if(x.control.rhizosphereOverlap!="none") {
       for(int j=0;j<numCohorts;j++) {
