@@ -108,6 +108,11 @@ ControlParameters::ControlParameters(List x) {
   advancedWB.TPhase_gmin = as<double>(x["TPhase_gmin"]);
   advancedWB.Q10_1_gmin = as<double>(x["Q10_1_gmin"]);
   advancedWB.Q10_2_gmin = as<double>(x["Q10_2_gmin"]);
+  if(x.containsElementNamed("tempGamma")) advancedWB.tempGamma = as<bool>(x["tempGamma"]);
+  if(x.containsElementNamed("tempKc")) advancedWB.tempKc = as<bool>(x["tempKc"]);
+  if(x.containsElementNamed("tempKo")) advancedWB.tempKo = as<bool>(x["tempKo"]);
+  if(x.containsElementNamed("tempVmax")) advancedWB.tempVmax = as<bool>(x["tempVmax"]);
+  if(x.containsElementNamed("tempJmax")) advancedWB.tempJmax = as<bool>(x["tempJmax"]);
   advancedWB.rootRadialConductance = as<double>(x["rootRadialConductance"]);
   advancedWB.averageFracRhizosphereResistance = as<double>(x["averageFracRhizosphereResistance"]);
   advancedWB.thermalCapacityLAI = as<double>(x["thermalCapacityLAI"]);

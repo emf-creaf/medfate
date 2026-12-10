@@ -26,7 +26,8 @@ using namespace Rcpp;
 // [[Rcpp::export("photo_photosynthesis")]]
 NumericVector leafphotosynthesis(double Q, double Catm, double Gc, double Tleaf, double Vmax298, double Jmax298, bool verbose=false) {
   Photo photo;
-  leafphotosynthesis_inner_c(photo, Q, Catm, Gc, Tleaf, Vmax298, Jmax298);
+  leafphotosynthesis_inner_c(photo, Q, Catm, Gc, Tleaf, Vmax298, Jmax298,
+                             true, true, true, true, true);
   NumericVector res = NumericVector::create(photo.Ci, photo.A);
   res.attr("names") = CharacterVector::create("Ci", "A");
   return(res);
@@ -50,7 +51,8 @@ NumericVector photosynthesisBaldocchi(double Q,
                                       double Gsw_AC_slope,
                                       double Gsw_AC_intercept) {
   BaldocchiPhoto photoOut;
-  photosynthesisBaldocchi_inner_c(photoOut, Q, Catm, Tleaf, u,Vmax298,Jmax298, leafWidth,Gsw_AC_slope,Gsw_AC_intercept);
+  photosynthesisBaldocchi_inner_c(photoOut, Q, Catm, Tleaf, u,Vmax298,Jmax298, leafWidth,Gsw_AC_slope,Gsw_AC_intercept,
+                                  true, true, true, true, true);
   NumericVector res = {photoOut.Gsw, 
                        photoOut.Cs,
                        photoOut.Ci,

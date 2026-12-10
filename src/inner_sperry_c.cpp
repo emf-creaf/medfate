@@ -360,7 +360,8 @@ void profitMaximization2_c(ProfitMaximization& PM,
                            double Catm, double Patm, double Tair, double vpa, double u, 
                            double SWRabs, double LWRnet, double Q, double Vmax298, double Jmax298, 
                            double leafWidth, double refLeafArea,
-                           double Gswmin, double Gswmax) {
+                           double Gswmin, double Gswmax,
+                           bool tempGamma = true, bool tempKc = true, bool tempKo = true, bool tempVmax = true, bool tempJmax = true) {
   
   int nsteps = supply.nsteps;
   
@@ -381,7 +382,9 @@ void profitMaximization2_c(ProfitMaximization& PM,
   PhotoFunction photoAgMax;
   leafPhotosynthesisOneFunction2_c(photoAgMax, supply.E[nsteps-1], supply.psiLeaf[nsteps - 1], Catm, Patm, Tair, vpa, u, 
                                    SWRabs, LWRnet, Q, Vmax298, Jmax298, 
-                                   leafWidth, refLeafArea);
+                                   leafWidth, refLeafArea,
+                                   tempGamma, tempKc, tempKo, 
+                                   tempVmax, tempJmax);
   double Agmax = photoAgMax.GrossPhotosynthesis;
   double profitAgMax = (1.0 - ((maxdEdp - supply.dEdP[nsteps-1])/(maxdEdp - mindEdp))); 
   
@@ -389,7 +392,9 @@ void profitMaximization2_c(ProfitMaximization& PM,
   PhotoFunction photoInitial;
   leafPhotosynthesisOneFunction2_c(photoInitial, supply.E[initialPos], supply.psiLeaf[initialPos], Catm, Patm, Tair, vpa, u, 
                                    SWRabs, LWRnet, Q, Vmax298, Jmax298, 
-                                   leafWidth, refLeafArea);
+                                   leafWidth, refLeafArea,
+                                   tempGamma, tempKc, tempKo, 
+                                   tempVmax, tempJmax);
   double AgInitial = photoInitial.GrossPhotosynthesis;
   double profitInitial = (AgInitial/Agmax) - ((maxdEdp - supply.dEdP[initialPos])/(maxdEdp - mindEdp)); 
   if(Agmax ==0.0) profitInitial = - ((maxdEdp - supply.dEdP[initialPos])/(maxdEdp - mindEdp)); //To avoid 0/0 division
@@ -409,7 +414,9 @@ void profitMaximization2_c(ProfitMaximization& PM,
     if((iPos>0) && (prevStep <= 0)) {
       leafPhotosynthesisOneFunction2_c(photoPrev, supply.E[iPos-1], supply.psiLeaf[iPos-1], Catm, Patm, Tair, vpa, u, 
                                        SWRabs, LWRnet, Q, Vmax298, Jmax298, 
-                                       leafWidth, refLeafArea);
+                                       leafWidth, refLeafArea,
+                                       tempGamma, tempKc, tempKo, 
+                                       tempVmax, tempJmax);
       double AgPrev = photoPrev.GrossPhotosynthesis;
       profitPrev = (AgPrev/Agmax) - ((maxdEdp - supply.dEdP[iPos-1])/(maxdEdp - mindEdp)); 
       if(Agmax ==0.0) profitPrev = - ((maxdEdp - supply.dEdP[iPos-1])/(maxdEdp - mindEdp)); 
@@ -420,7 +427,9 @@ void profitMaximization2_c(ProfitMaximization& PM,
     if((iPos < (nsteps-1)) && (prevStep >= 0)) {
       leafPhotosynthesisOneFunction2_c(photoNext, supply.E[iPos+1], supply.psiLeaf[iPos+1], Catm, Patm, Tair, vpa, u, 
                                        SWRabs, LWRnet, Q, Vmax298, Jmax298, 
-                                       leafWidth, refLeafArea);
+                                       leafWidth, refLeafArea,
+                                       tempGamma, tempKc, tempKo, 
+                                       tempVmax, tempJmax);
       double AgNext = photoNext.GrossPhotosynthesis;
       profitNext = (AgNext/Agmax) - ((maxdEdp - supply.dEdP[iPos+1])/(maxdEdp - mindEdp)); 
       if(Agmax ==0.0) profitNext = - ((maxdEdp - supply.dEdP[iPos+1])/(maxdEdp - mindEdp)); 
@@ -577,7 +586,9 @@ void innerSperry_c(ModelInput& x,
                               x.canopy.Tair[iLayerSunlit[c]], x.canopy.VPair[iLayerSunlit[c]], input.zWind[iLayerSunlit[c]],
                               SWR_SL(c,n), LWR_SL(c,n), irradianceToPhotonFlux_c(PAR_SL(c,n), defaultLambda),
                               Vmax298_SL(c,n), Jmax298_SL(c,n), x.paramsAnatomy.LeafWidth[c], LAI_SL(c,n),
-                              gmin_SL, x.paramsTranspiration.Gswmax[c]);
+                              gmin_SL, x.paramsTranspiration.Gswmax[c],
+                              x.control.advancedWB.tempGamma, x.control.advancedWB.tempKc, x.control.advancedWB.tempKo, 
+                              x.control.advancedWB.tempVmax, x.control.advancedWB.tempJmax);
         PhotoFunction& photoSunlit = PMSunlit.photosynthesisFunction;
         input.iPMSunlit[c] = PMSunlit.iMaxProfit;
         // Rcpp::Rcout << c << " / " << n << " iPMSunlit " << input.iPMSunlit[c] <<"\n";
@@ -587,7 +598,9 @@ void innerSperry_c(ModelInput& x,
                               x.canopy.Tair[iLayerShade[c]], x.canopy.VPair[iLayerShade[c]], input.zWind[iLayerShade[c]],
                               SWR_SH(c,n), LWR_SH(c,n), irradianceToPhotonFlux_c(PAR_SH(c,n), defaultLambda),
                               Vmax298_SH(c,n), Jmax298_SH(c,n), x.paramsAnatomy.LeafWidth[c], LAI_SH(c,n),
-                              gmin_SH, x.paramsTranspiration.Gswmax[c]);
+                              gmin_SH, x.paramsTranspiration.Gswmax[c],
+                              x.control.advancedWB.tempGamma, x.control.advancedWB.tempKc, x.control.advancedWB.tempKo, 
+                              x.control.advancedWB.tempVmax, x.control.advancedWB.tempJmax);
         if(!x.control.advancedWB.sunlitShade) PMShade = PMSunlit;
         PhotoFunction& photoShade = PMShade.photosynthesisFunction;
         input.iPMShade[c] = PMShade.iMaxProfit;
@@ -772,7 +785,9 @@ void innerSperry_c(ModelInput& x,
                                           x.control.mistletoe.Jmax298,
                                           x.control.mistletoe.LeafWidth,
                                           x.control.mistletoe.Gsw_AC_slope_Baldocchi,
-                                          gsNight/1000.0);
+                                          gsNight/1000.0,
+                                          x.control.advancedWB.tempGamma, x.control.advancedWB.tempKc, x.control.advancedWB.tempKo, 
+                                          x.control.advancedWB.tempVmax, x.control.advancedWB.tempJmax);
           double gs_SL_mist = PB_SL.Gsw*1000.0; //From mmol to mol
           gs_SL_mist = std::max(gsNight, gs_SL_mist)*regul_mist_sunlit;
           // Rcout<<c << " "<<n << " Bald gs: "<< PB_SL.Gsw << " regul: "<< regul << " gs_SL: "<< gs_SL<<"\n";
@@ -785,7 +800,9 @@ void innerSperry_c(ModelInput& x,
                                           x.control.mistletoe.Jmax298,
                                           x.control.mistletoe.LeafWidth,
                                           x.control.mistletoe.Gsw_AC_slope_Baldocchi,
-                                          gsNight/1000.0);
+                                          gsNight/1000.0,
+                                          x.control.advancedWB.tempGamma, x.control.advancedWB.tempKc, x.control.advancedWB.tempKo, 
+                                          x.control.advancedWB.tempVmax, x.control.advancedWB.tempJmax);
           double gs_SH_mist = PB_SH.Gsw*1000.0; //From mmol to mol
           gs_SH_mist = std::max(gsNight, gs_SH_mist)*regul_mist_shade;
           

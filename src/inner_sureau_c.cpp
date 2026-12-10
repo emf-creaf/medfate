@@ -894,7 +894,9 @@ void innerSureau_c(ModelInput& x,
                                             Jmax298_SL(c,n)/LAI_SL(c,n),
                                             x.paramsAnatomy.LeafWidth[c],
                                             Gsw_AC_slope,
-                                            gsNight/1000.0);
+                                            gsNight/1000.0,
+                                            x.control.advancedWB.tempGamma, x.control.advancedWB.tempKc, x.control.advancedWB.tempKo, 
+                                            x.control.advancedWB.tempVmax, x.control.advancedWB.tempJmax);
             gs_SL = PB_SL.Gsw*1000.0; //From mmol to mol
             gs_SL = std::min(gsMax,std::max(gsNight, gs_SL)*regul);
             
@@ -908,7 +910,9 @@ void innerSureau_c(ModelInput& x,
                                             Jmax298_SH(c,n)/LAI_SH(c,n),
                                             x.paramsAnatomy.LeafWidth[c],
                                             Gsw_AC_slope,
-                                            gsNight/1000.0);
+                                            gsNight/1000.0,
+                                            x.control.advancedWB.tempGamma, x.control.advancedWB.tempKc, x.control.advancedWB.tempKo, 
+                                            x.control.advancedWB.tempVmax, x.control.advancedWB.tempJmax);
             gs_SH = PB_SH.Gsw*1000.0; //From mmol to mol
             gs_SH = std::min(gsMax,std::max(gsNight, gs_SH)*regul);
           }
@@ -929,11 +933,15 @@ void innerSureau_c(ModelInput& x,
           leafphotosynthesis_inner_c(LP_SL, irradianceToPhotonFlux_c(PAR_SL(c,n), defaultLambda)/LAI_SL(c,n),
                                      Cair[input.iLayerSunlit[c]], Gwdiff_all_SL/(1000.0*1.6), //From mmol to mol
                                      std::max(0.0,Temp_SL(c,n)),
-                                     Vmax298_SL(c,n)/LAI_SL(c,n), Jmax298_SL(c,n)/LAI_SL(c,n));
+                                     Vmax298_SL(c,n)/LAI_SL(c,n), Jmax298_SL(c,n)/LAI_SL(c,n),
+                                     x.control.advancedWB.tempGamma, x.control.advancedWB.tempKc, x.control.advancedWB.tempKo, 
+                                     x.control.advancedWB.tempVmax, x.control.advancedWB.tempJmax);
           leafphotosynthesis_inner_c(LP_SH, irradianceToPhotonFlux_c(PAR_SH(c,n), defaultLambda)/LAI_SH(c,n),
                                      Cair[input.iLayerShade[c]], Gwdiff_all_SH/(1000.0*1.6), //From mmol to mol
                                      std::max(0.0,Temp_SH(c,n)),
-                                     Vmax298_SH(c,n)/LAI_SH(c,n), Jmax298_SH(c,n)/LAI_SH(c,n));
+                                     Vmax298_SH(c,n)/LAI_SH(c,n), Jmax298_SH(c,n)/LAI_SH(c,n),
+                                     x.control.advancedWB.tempGamma, x.control.advancedWB.tempKc, x.control.advancedWB.tempKo, 
+                                     x.control.advancedWB.tempVmax, x.control.advancedWB.tempJmax);
           if(!sunlitShade) LP_SH = LP_SL;
           Ci_SL(c,n) = LP_SL.Ci;
           Ci_SH(c,n) = LP_SH.Ci;
@@ -987,7 +995,9 @@ void innerSureau_c(ModelInput& x,
                                             x.control.mistletoe.Jmax298,
                                             x.control.mistletoe.LeafWidth,
                                             x.control.mistletoe.Gsw_AC_slope_Baldocchi,
-                                            gsNight/1000.0);
+                                            gsNight/1000.0,
+                                            x.control.advancedWB.tempGamma, x.control.advancedWB.tempKc, x.control.advancedWB.tempKo, 
+                                            x.control.advancedWB.tempVmax, x.control.advancedWB.tempJmax);
             double gs_SL_mist = PB_SL.Gsw*1000.0; //From mmol to mol
             gs_SL_mist = std::max(gsNight, gs_SL_mist)*regul_mist;
             // Rcout<<c << " "<<n << " Bald gs: "<< PB_SL.Gsw << " regul: "<< regul << " gs_SL: "<< gs_SL<<"\n";
@@ -1000,7 +1010,9 @@ void innerSureau_c(ModelInput& x,
                                             x.control.mistletoe.Jmax298,
                                             x.control.mistletoe.LeafWidth,
                                             x.control.mistletoe.Gsw_AC_slope_Baldocchi,
-                                            gsNight/1000.0);
+                                            gsNight/1000.0,
+                                            x.control.advancedWB.tempGamma, x.control.advancedWB.tempKc, x.control.advancedWB.tempKo, 
+                                            x.control.advancedWB.tempVmax, x.control.advancedWB.tempJmax);
             double gs_SH_mist = PB_SH.Gsw*1000.0; //From mmol to mol
             gs_SH_mist = std::max(gsNight, gs_SH_mist)*regul_mist;
             

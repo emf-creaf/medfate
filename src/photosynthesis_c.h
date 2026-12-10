@@ -44,7 +44,8 @@ double f_c(double x, double Q, double Ca, double Gc, double GT, double Km, doubl
 double fder_c(double x, double Q, double Ca, double Gc, double GT, double Km, double Vmax, double Jmax);
 
 void leafphotosynthesis_inner_c(Photo& photo, 
-                                double Q, double Catm, double Gc, double Tleaf, double Vmax298, double Jmax298);
+                                double Q, double Catm, double Gc, double Tleaf, double Vmax298, double Jmax298,
+                                bool tempGamma = true, bool tempKc = true, bool tempKo = true, bool tempVmax = true, bool tempJmax = true);
 
 void photosynthesisBaldocchi_inner_c(BaldocchiPhoto &photoOut,
                                      double Q, 
@@ -55,11 +56,13 @@ void photosynthesisBaldocchi_inner_c(BaldocchiPhoto &photoOut,
                                      double Jmax298, 
                                      double leafWidth,
                                      double Gsw_AC_slope,
-                                     double Gsw_AC_intercept);
+                                     double Gsw_AC_intercept,
+                                     bool tempGamma = true, bool tempKc = true, bool tempKo = true, bool tempVmax = true, bool tempJmax = true);
 
 void leafPhotosynthesisOneFunction2_c(PhotoFunction& photo, 
                                       double E, double psiLeaf, double Catm, double Patm, double Tair, double vpa, double u, 
                                       double SWRabs, double LWRnet, double Q, double Vmax298, double Jmax298, 
-                                      double leafWidth = 1.0, double refLeafArea = 1.0);
+                                      double leafWidth = 1.0, double refLeafArea = 1.0,
+                                      bool tempGamma = true, bool tempKc = true, bool tempKo = true, bool tempVmax = true, bool tempJmax = true);
 #endif
 

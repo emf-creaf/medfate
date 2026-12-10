@@ -131,6 +131,7 @@ By default synoptic storms (1.5 mm/h) are assumed between December and June, and
 \item{\code{TPhase_gmin [= 37.5]}: Temperature for transition phase of gmin.}
 \item{\code{Q10_1_gmin [= 1.2]}: Temperature dependence of gmin when T less than or equal to TPhase.}
 \item{\code{Q10_2_gmin [= 4.8]}: Temperature dependence of gmin when T greater than TPhase.}
+\item{\code{tempGamma, tempKc, tempKo, tempVmax, tempJmax [= TRUE]}: Flags to account for temperature dependence of Farquhar's photosynthetic parameters.}
 \item{\code{taper [= TRUE]}: Whether taper of xylem conduits is accounted for when calculating aboveground stem conductance from xylem conductivity.}
 \item{\code{thermalCapacityLAI [= 1000000]}: Thermal canopy capacitance per LAI unit.}
 \item{\code{rootRadialConductance [= 4]}: Radial conductance in roots (mmol·s-1·m-2·MPa-1).}

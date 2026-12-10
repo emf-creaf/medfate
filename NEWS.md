@@ -2,6 +2,7 @@
 * IA-assisted optimization of soilWaterBalance_inner_c, securing convergence of Richards solution (Celia et al 1990)
 * Resprouting tree density/shrub cover limited to maximum recruitment density/cover
 * New plots for weather input
+* Control parameters for temperature dependence of Farquhar photosynthesis submodel
 * Bug correction: soil energy balance for the bottom layer
 * Bug correction: watershed_runner and accumulate() in communication structures
 * Bug correction: Snags with NA values

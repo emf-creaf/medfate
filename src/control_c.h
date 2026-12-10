@@ -99,6 +99,11 @@ struct AdvancedWBParams {
   double TPhase_gmin;
   double Q10_1_gmin;
   double Q10_2_gmin;
+  bool tempGamma = true;
+  bool tempKc = true; 
+  bool tempKo = true; 
+  bool tempVmax = true; 
+  bool tempJmax = true;
   double rootRadialConductance;
   double averageFracRhizosphereResistance;
   double thermalCapacityLAI;

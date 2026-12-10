@@ -264,12 +264,30 @@ double fder_c(double x, double Q, double Ca, double Gc, double GT, double Km, do
 }
 
 void leafphotosynthesis_inner_c(Photo& photo, 
-                                double Q, double Catm, double Gc, double Tleaf, double Vmax298, double Jmax298) {
-  //Corrections per leaf temperature
-  double GT = gammaTemp_c(Tleaf);
-  double Km = KmTemp_c(Tleaf, O2_conc);
-  double Vmax = VmaxTemp_c(Vmax298, Tleaf);
-  double Jmax = JmaxTemp_c(Jmax298, Tleaf);
+                                double Q, double Catm, double Gc, double Tleaf, double Vmax298, double Jmax298,
+                                bool tempGamma, bool tempKc, bool tempKo, bool tempVmax, bool tempJmax) {
+  //Corrections per leaf temperature on compensation point and Michaelis menten constant
+  double GT, Kc, Ko;
+  if(tempGamma) GT = gammaTemp_c(Tleaf);
+  else GT = gammaTemp_c(25.0);
+    
+  if(tempKc) Kc = KcTemp_c(Tleaf);
+  else Kc = KcTemp_c(25.0);
+  
+  if(tempKo) Ko = KoTemp_c(Tleaf);
+  else Ko = KoTemp_c(25.0);
+
+  double Km = Kc*(1.0+(O2_conc/Ko));
+  
+  //Corrections per leaf temperature on maximum carboxilation and electron-transport rates
+  double Vmax, Jmax;
+  
+  if(tempVmax) Vmax = VmaxTemp_c(Vmax298, Tleaf);
+  else Vmax = Vmax298;
+  
+  if(tempJmax)  Jmax = JmaxTemp_c(Jmax298, Tleaf);
+  else Jmax = Jmax298;
+  
   double x,x1,e,fx,fx1;
   x1 = 0.0;//initial guess
   e = 0.001; // accuracy in micromol * mol-1
@@ -306,9 +324,18 @@ void photosynthesisBaldocchi_inner_c(BaldocchiPhoto &photoOut,
                                      double Jmax298, 
                                      double leafWidth,
                                      double Gsw_AC_slope,
-                                     double Gsw_AC_intercept) {
-  double Vmax = VmaxTemp_c(Vmax298, Tleaf);
-  double Jmax = JmaxTemp_c(Jmax298, Tleaf);
+                                     double Gsw_AC_intercept,
+                                     bool tempGamma, bool tempKc, bool tempKo, bool tempVmax, bool tempJmax) {
+  
+  //Corrections per leaf temperature on maximum carboxilation and electron-transport rates
+  double Vmax, Jmax;
+  
+  if(tempVmax) Vmax = VmaxTemp_c(Vmax298, Tleaf);
+  else Vmax = Vmax298;
+  
+  if(tempJmax)  Jmax = JmaxTemp_c(Jmax298, Tleaf);
+  else Jmax = Jmax298;
+  
   //Dark respiration
   double Rd = 0.015*Vmax;
   //Boundary layer conductance (UNITS in mol water per s-1 m-2!!!)
@@ -319,12 +346,22 @@ void photosynthesisBaldocchi_inner_c(BaldocchiPhoto &photoOut,
   double b_prime = Gsw_AC_intercept/1.6;
   double mrh = Gsw_AC_slope/1.6;
   
-  //Compensation point
-  double Gamma_comp = gammaTemp_c(Tleaf);
+  //Corrections per leaf temperature on compensation point and Michaelis menten constant
+  double Gamma_comp, Kc, Ko;
+  if(tempGamma) Gamma_comp = gammaTemp_c(Tleaf);
+  else Gamma_comp = gammaTemp_c(25.0);
+  
+  if(tempKc) Kc = KcTemp_c(Tleaf);
+  else Kc = KcTemp_c(25.0);
+  
+  if(tempKo) Ko = KoTemp_c(Tleaf);
+  else Ko = KoTemp_c(25.0);
+  
+  double Km = Kc*(1.0+(O2_conc/Ko));
   
   //Coefficients when Rubisco limits (c)
   double a_c = Vmax;
-  double b_c = KmTemp_c(Tleaf, O2_conc);  
+  double b_c = Km;  
   double d_c = Gamma_comp;
   double e_c = 1.0;
   
@@ -371,7 +408,8 @@ void photosynthesisBaldocchi_inner_c(BaldocchiPhoto &photoOut,
 void leafPhotosynthesisOneFunction2_c(PhotoFunction& photo, 
                                       double E, double psiLeaf, double Catm, double Patm, double Tair, double vpa, double u, 
                                       double SWRabs, double LWRnet, double Q, double Vmax298, double Jmax298, 
-                                      double leafWidth, double refLeafArea) {
+                                      double leafWidth, double refLeafArea,
+                                      bool tempGamma, bool tempKc, bool tempKo, bool tempVmax, bool tempJmax) {
   double leafTemp, leafVPD;
   double Gwdiff, Gbound;
   // Rcpp::Rcout<< "in leafphotosynthesisOneFunction2 E: " << E << " psi "<< psiLeaf << " Catm " << Catm << " Patm" << Patm << " Tair " << Tair << " vpa " << vpa << " u " << u;
@@ -383,7 +421,8 @@ void leafPhotosynthesisOneFunction2_c(PhotoFunction& photo,
   Gbound = gLeafBoundary_c(u, leafWidth); // mol boundary layer conductance
   Gwdiff = std::min(Gwdiff, Gbound); //Diffusive conductance cannot be smaller than the boundary layer resistances
   Photo LP; 
-  leafphotosynthesis_inner_c(LP, Q/refLeafArea, Catm, Gwdiff/1.6, std::max(0.0,leafTemp), Vmax298/refLeafArea, Jmax298/refLeafArea);
+  leafphotosynthesis_inner_c(LP, Q/refLeafArea, Catm, Gwdiff/1.6, std::max(0.0,leafTemp), Vmax298/refLeafArea, Jmax298/refLeafArea,
+                             tempGamma, tempKc, tempKo, tempVmax, tempJmax);
   photo.Gsw  = std::abs(1.0/((1.0/Gwdiff) - (1.0/Gbound))); //Determine stomatal conductance after accounting for leaf boundary conductance
   photo.Ci = LP.Ci;
   photo.GrossPhotosynthesis = LP.A;
