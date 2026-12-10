@@ -130,6 +130,7 @@ Since function `fordyn()` makes internal calls to function `growth()`, it stores
 ```{r, fig=TRUE, echo=TRUE, fig.width=7, fig.height=3, fig.alt="Leaf area variation over one year"}
 plot(fd$GrowthResults[[2]], "LeafArea", bySpecies = T)
 ```
+
 Instead of examining year by year, it is possible to plot the whole series of results by passing a `fordyn` object to the `plot()` function:
 
 ```{r, fig=TRUE, echo=TRUE, fig.width=7, fig.height=3, fig.alt="Leaf area variation for multiple years"}

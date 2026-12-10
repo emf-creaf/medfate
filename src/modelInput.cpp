@@ -1725,6 +1725,7 @@ List growthInputInner(DataFrame above, NumericVector Z50, NumericVector Z95, Num
   NumericVector SA(numCohorts);
   for(int c=0;c<numCohorts;c++){
     SA[c] = 10000.0*(LAI_live[c]/(N[c]/10000.0))/Al2As[c];//Individual SA in cm2
+    if(LAI_live[c]==0.0) SA[c] = 0.0;
   }
   
   

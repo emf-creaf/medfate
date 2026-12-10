@@ -141,7 +141,7 @@ NumericVector shrubIndividualAreaAllometric(IntegerVector SP, NumericVector Cove
   NumericVector aShrubArea = speciesNumericParameterWithImputation(SP,SpParams, "a_ash",true, true);
   NumericVector bShrubArea = speciesNumericParameterWithImputation(SP,SpParams, "b_ash",true, true);
   int ncoh = SP.size();
-  NumericVector areaind(ncoh);
+  NumericVector areaind(ncoh, NA_REAL);
   for(int i=0;i<ncoh;i++) {
     if((!NumericVector::is_na(Cover[i])) && (!NumericVector::is_na(H[i]))) {
       areaind[i] = aShrubArea[i]*pow(H[i],bShrubArea[i])/10000.0; 
@@ -783,15 +783,21 @@ NumericVector cohortDensity(List x, DataFrame SpParams) {
     herbArea = shrubIndividualAreaAllometric(herbSP,herbCover, herbHeight, SpParams); 
   }
   int numCohorts  = ntree+nshrub+nherb;
-  NumericVector N(numCohorts);
+  NumericVector N(numCohorts, NA_REAL);
   for(int i=0;i<ntree;i++) {
     N[i] = treeN[i];
   }
   for(int i=0;i<nshrub;i++) {
-    N[ntree+i] = 10000.0*(shrubCover[i]/(100.0*shrubArea[i]));
+    if((!NumericVector::is_na(shrubCover[i])) && (!NumericVector::is_na(shrubArea[i]))) {
+      N[ntree+i] = 10000.0*(shrubCover[i]/(100.0*shrubArea[i]));
+      if(shrubArea[i]==0.0 || shrubCover[i]==0.0) N[ntree+i] = 0.0; 
+    }
   }
   for(int i=0;i<nherb;i++) {
-    N[ntree+nshrub+i] = 10000.0*(herbCover[i]/(100.0*herbArea[i]));
+    if((!NumericVector::is_na(herbArea[i])) && (!NumericVector::is_na(herbCover[i]))) {
+      N[ntree+nshrub+i] = 10000.0*(herbCover[i]/(100.0*herbArea[i]));
+      if(herbArea[i]==0.0 || herbCover[i]==0.0) N[ntree+nshrub+i] = 0.0;
+    }
   }
   N.attr("names") = cohortIDs(x, SpParams);
   return(N);
