@@ -1182,10 +1182,10 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
               if(LAIaboveTemp[n] >= LAIaboveTemp[h]) hoursMin[h] = hoursMin[h]+1;
             }
           }
-          int minStepsAbove = (int) (3.0*((double) x.control.advancedWB.ndailysteps)/24.0); //Three hours
+          int minStepsAbove = (int) std::max(1.0, x.control.defoliation.leafHeatExposureDuration*((double) x.control.advancedWB.ndailysteps)/24.0); 
           double LAIheatdef = LAIaboveTemp[0];
           for(int n=1; n<ntimesteps;n++) {
-            if((hoursMin[n] > minStepsAbove)) LAIheatdef = std::max(LAIheatdef,LAIaboveTemp[n]);
+            if((hoursMin[n] >= minStepsAbove)) LAIheatdef = std::max(LAIheatdef,LAIaboveTemp[n]);
           }
           double LeafPDEF = LAIheatdef/LAI_expanded[j];
           //Senescence effects (tries to avoid excessive defoliation)

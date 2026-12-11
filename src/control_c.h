@@ -64,6 +64,7 @@ struct DefoliationParams {
   bool temperatureInducedDefoliation = true;
   double criticalLeafTS = 50.0;
   double cvLeafTS = 5.0;
+  double leafHeatExposureDuration = 0.33;
 };
 
 struct CommonWBParams {

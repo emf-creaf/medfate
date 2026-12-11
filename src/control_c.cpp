@@ -71,6 +71,7 @@ ControlParameters::ControlParameters(List x) {
     if(defoliationParams.containsElementNamed("temperatureInducedDefoliation")) defoliation.temperatureInducedDefoliation = as<bool>(defoliationParams["temperatureInducedDefoliation"]);
     if(defoliationParams.containsElementNamed("criticalLeafTS")) defoliation.criticalLeafTS = as<double>(defoliationParams["criticalLeafTS"]);
     if(defoliationParams.containsElementNamed("cvLeafTS")) defoliation.cvLeafTS = as<double>(defoliationParams["cvLeafTS"]);
+    if(defoliationParams.containsElementNamed("leafHeatExposureDuration")) defoliation.leafHeatExposureDuration = as<double>(defoliationParams["leafHeatExposureDuration"]);
   } else if(x.containsElementNamed("cavitationInducedDefoliation")){
     defoliation.cavitationInducedDefoliation = as<bool>(x["cavitationInducedDefoliation"]);
   }

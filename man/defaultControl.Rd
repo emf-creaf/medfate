@@ -114,6 +114,7 @@ By default synoptic storms (1.5 mm/h) are assumed between December and June, and
 \item{\code{temperatureInducedDefoliation [=TRUE]}: Whether heat stress induces defoliation.}
 \item{\code{criticalLeafTS [= 50.0]}: Default value for critical leaf temperature associated to heat-induced leaf senescence.}
 \item{\code{cvLeafTS [= 5.0]}: Coefficient of variation (in percent) of leaf critical senescence temperature within crown.}
+\item{\code{leafHeatExposureDuration [= 0.33]}: Minimum time of heat exposure to induce leaf senescence, in hours (now 20 minutes).}
 }
 }
 }

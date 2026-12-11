@@ -10,6 +10,7 @@ Authors@R: c(
 	person('Víctor', 'Granda', role='aut', comment = c(ORCID = "0000-0002-0469-1991")),
 	person('Antoine', 'Cabon', role='aut', comment = c(ORCID = "0000-0001-6426-1726")),
 	person('María', 'González', role=c('aut'), comment = c(ORCID = "0000-0002-2227-8404")),
+	person('Margaux', 'Didion-Gency', role=c('aut'), comment = c(ORCID = "0000-0001-8967-3655")),
   person('Arsène', 'Druel', role='aut', comment = c(ORCID = "0000-0002-3938-0085")),
 	person('Julien', 'Ruffault', role='aut', comment = c(ORCID = "0000-0003-3647-8172")),
   person('Jordi', 'Martínez-Vilalta', role='ctb', comment = c(ORCID = "0000-0002-2332-7298")),
