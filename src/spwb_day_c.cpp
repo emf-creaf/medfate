@@ -233,7 +233,6 @@ void spwbDay_basic_c(BasicSPWB_RESULT& BSPWBres, BasicSPWB_COMM& BSPWB_comm, Mod
         for(int l=0;l<nlayers;l++) {
           for(int c2=0;c2<numCohorts;c2++) {
             if(poolProportions[c2] > 0.0) ExtractionPoolMat(c2,l) += ExtractionPoolsCoh(c2,l)/poolProportions[c2]; //Avoid 0/0 for pools of cohorts without live leaf area
-            ExtractionPoolMat(c2,l) += ExtractionPoolsCoh(c2,l)/poolProportions[c2];
           }
         }
       }
