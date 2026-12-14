@@ -77,7 +77,7 @@
     cohorts_out = character(0)
     cohorts_sp_out = character(0)
     dates_out = as.Date(row.names(out$WaterBalance))
-  } else if(type_out=="spwb") {
+  } else if(type_out %in% c("spwb", "pwb")) {
     transpirationMode = out$spwbInput$control$transpirationMode
     subdaily_out = out$spwbInput$control$subdailyResults
     cohorts_out = row.names(out$spwbInput$cohorts)
@@ -117,15 +117,28 @@
       else dates_out = c(dates_out, as.Date(row.names(out$GrowthResults[[i]]$WaterBalance)))
     }
   }
+  subdaily_out = isTRUE(subdaily_out)
   cohort_choices = cohorts_out
   names(cohort_choices) = cohorts_sp_out
+  
+  if(!is.null(measuredData)) {
+    if(type_out=="fordyn") {
+      warning("Evaluation is not available for 'fordyn' results. 'measuredData' will be ignored.")
+      measuredData = NULL
+    } else {
+      # Evaluation functions expect prefix 'LFMC_', but 'FMC_' is also accepted here (as in 'exampleobs')
+      fmc_cols = which(names(measuredData) %in% paste0("FMC_", cohorts_out))
+      fmc_cols = fmc_cols[!(paste0("L", names(measuredData)[fmc_cols]) %in% names(measuredData))]
+      names(measuredData)[fmc_cols] = paste0("L", names(measuredData)[fmc_cols])
+    }
+  }
   
   weather_plot_choices = .getWeatherPlotTypes()
   wb_plot_choices = .getWaterBalancePlotTypes(type_out)
   stand_plot_choices = .getStandPlotTypes(type_out)
   soil_plot_choices = .getSoilPlotTypes(type_out) 
   
-  if(type_out!="aswpb") {
+  if(type_out!="aspwb") {
     plant_plot_choices = .getPlantPlotTypes(transpirationMode)
     sunlitshade_plot_choices = .getSunlitShadePlotTypes(transpirationMode)
     energy_plot_choices = .getEnergyPlotTypes(transpirationMode)
@@ -138,6 +151,7 @@
   }
   
   plot_main_choices <- c("Weather","Water balance", "Soil")
+  if(type_out=="pwb") plot_main_choices <- "Soil" # plot.pwb() does not support weather or water balance plots
   if(type_out!= "aspwb") {
     plot_main_choices <- c(plot_main_choices, "Stand", "Plants")
     if(transpirationMode %in% c("Sperry","Sureau")) {
@@ -164,6 +178,36 @@
   subdaily_labile_plot_choices = .getSubdailyLabilePlotTypes()
   subdaily_energy_plot_choices = .getSubdailyEnergyBalancePlotTypes()
   
+  # Variables available for a given plot category (NULL if the category is not available)
+  get_plot_choices <- function(main_plot, subdaily = FALSE) {
+    if(subdaily) {
+      return(switch(main_plot,
+                    "Soil" = subdaily_soil_plot_choices,
+                    "Plants" = subdaily_plant_plot_choices,
+                    "Sunlit/Shade" = subdaily_sunlitshade_plot_choices,
+                    "Energy balance" = subdaily_energy_plot_choices,
+                    "Labile carbon balance" = subdaily_labile_plot_choices))
+    }
+    switch(main_plot,
+           "Weather" = weather_plot_choices,
+           "Water balance" = wb_plot_choices,
+           "Soil" = soil_plot_choices,
+           "Stand" = stand_plot_choices,
+           "Plants" = plant_plot_choices,
+           "Sunlit/Shade" = sunlitshade_plot_choices,
+           "Energy balance" = energy_plot_choices,
+           "Fire hazard" = fire_hazard_plot_choices,
+           "Labile carbon balance" = labile_plot_choices,
+           "Biomass balance" = plant_balance_plot_choices,
+           "Plant structure" = plant_structure_plot_choices,
+           "Growth & mortality" = plant_growthmortality_plot_choices,
+           "Forest structure & composition" = forest_dynamics_plot_choices)
+  }
+  # Plot categories whose variables are defined for plant cohorts
+  cohort_main_choices <- c("Plants", "Sunlit/Shade", "Labile carbon balance", 
+                           "Biomass balance", "Plant structure", "Growth & mortality")
+  plot_main_selected <- ifelse(type_out=="pwb", "Plants", "Water balance")
+  plot_type_choices <- get_plot_choices(plot_main_selected)
   
   # Define UI for application that draws a histogram
   results <- tabPanel("Results",
@@ -172,7 +216,7 @@
                         sidebarPanel(
                           tabsetPanel(
                             tabPanel("Plot selection",
-                                     checkboxInput(
+                                     if(subdaily_out) checkboxInput(
                                        inputId = "subdaily_check",
                                        label = "Subdaily plots",
                                        value = FALSE
@@ -181,13 +225,13 @@
                                        inputId = "plot_main_type",
                                        label = "Plot category", 
                                        choices = plot_main_choices,
-                                       selected = "Water balance"
+                                       selected = plot_main_selected
                                      ),
                                      selectInput(
                                        inputId = "plot_type",
                                        label = "Plot type", 
-                                       choices = weather_plot_choices,
-                                       selected = weather_plot_choices[1]
+                                       choices = plot_type_choices,
+                                       selected = plot_type_choices[1]
                                      ),
                                      sliderInput(
                                        inputId = "date_range",
@@ -204,7 +248,7 @@
                                                    "By months" = "month", 
                                                    "By seasons" = "quarter", 
                                                    "By years" = "year"),
-                                       selected = ifelse(type_out=="fordyn","year","None")
+                                       selected = ifelse(type_out=="fordyn","year","day")
                                      )
                             ),
                             tabPanel("Plants",
@@ -240,8 +284,10 @@
   if(!is.null(measuredData)) {
     if("SWC" %in% names(measuredData)) {
       eval_choices[["Soil water content"]] = "SWC"
-      eval_choices[["Relative soil water content"]] = "REW"
     } 
+    if("REW" %in% names(measuredData)) {
+      eval_choices[["Relative extractable water"]] = "REW"
+    }
     if("ETR" %in% names(measuredData)) {
       eval_choices[["Total evapotranspiration"]] = "ETR"
       eval_choices[["Total ET against modelled SE+TR"]] = "SE+TR"
@@ -249,7 +295,7 @@
     if(any(paste0("E_", cohorts_out) %in% names(measuredData))) {
       eval_choices[["Transpiration per leaf area"]] = "E"
     }
-    if(any(paste0("FMC_", cohorts_out) %in% names(measuredData))) {
+    if(any(paste0("LFMC_", cohorts_out) %in% names(measuredData))) {
       eval_choices[["Live fuel moisture content"]] = "LFMC"
     }
     if(any(c(paste0("PD_", cohorts_out) %in% names(measuredData),
@@ -290,7 +336,7 @@
                                            "By weeks" = "week", 
                                            "By months" = "month", 
                                            "By years" = "year"),
-                               selected = c("None")
+                               selected = "day"
                              )
                            ),
                            mainPanel(
@@ -316,41 +362,23 @@
   
   # Define server logic required to draw a histogram
   server <- function(input, output, session) {
+    is_subdaily <- reactive(subdaily_out && isTRUE(input$subdaily_check))
+    plot_choices <- reactive(get_plot_choices(req(input$plot_main_type), is_subdaily()))
     observe({
-      if(input$subdaily_check && subdaily_out)  {
-        sel <- plot_main_choices %in% c("Plants", "Sunlit/Shade","Labile carbon balance", "Soil", "Energy balance")
-        updateSelectInput(session, "plot_main_type",
-                          choices = plot_main_choices[sel])
-      } else {
-        updateSelectInput(session, "plot_main_type",
-                          choices = plot_main_choices)
+      main_choices <- plot_main_choices
+      if(is_subdaily()) {
+        main_choices <- main_choices[main_choices %in% c("Plants", "Sunlit/Shade","Labile carbon balance", "Soil", "Energy balance")]
       }
+      # Keep current category if still available
+      main_selected <- isolate(input$plot_main_type)
+      if(!isTRUE(main_selected %in% main_choices)) main_selected <- main_choices[1]
+      updateSelectInput(session, "plot_main_type",
+                        choices = main_choices,
+                        selected = main_selected)
     })
     observe({
-      main_plot <- input$plot_main_type
-      if(main_plot=="Weather") sub_choices = weather_plot_choices
-      else if(main_plot=="Water balance") sub_choices = wb_plot_choices
-      else if(main_plot=="Stand") sub_choices = stand_plot_choices
-      else if(main_plot=="Plants") sub_choices = plant_plot_choices
-      else if(main_plot=="Sunlit/Shade") sub_choices = sunlitshade_plot_choices
-      else if(main_plot=="Fire hazard") sub_choices = fire_hazard_plot_choices
-      else if(main_plot=="Labile carbon balance") sub_choices = labile_plot_choices
-      else if(main_plot=="Biomass balance") sub_choices = plant_balance_plot_choices
-      else if(main_plot=="Energy balance") sub_choices = energy_plot_choices
-      else if(main_plot=="Plant structure") sub_choices = plant_structure_plot_choices
-      else if(main_plot=="Growth & mortality") sub_choices = plant_growthmortality_plot_choices
-      else if(main_plot=="Forest structure & composition") sub_choices = forest_dynamics_plot_choices
-      else sub_choices = soil_plot_choices
-      
-      if(input$subdaily_check && subdaily_out) {
-        if(main_plot=="Plants") sub_choices = subdaily_plant_plot_choices
-        else if(main_plot=="Sunlit/Shade") sub_choices = subdaily_sunlitshade_plot_choices
-        else if(main_plot=="Labile carbon balance")  sub_choices = subdaily_labile_plot_choices
-        else if(main_plot=="Energy balance") sub_choices = subdaily_energy_plot_choices
-        else sub_choices = subdaily_soil_plot_choices
-      }
       updateSelectInput(session, "plot_type",
-                        choices = sub_choices)
+                        choices = req(plot_choices()))
     })
     observe({
       plant_group = input$plant_group_selection
@@ -368,50 +396,65 @@
                         selected = cohort_choices)
     })
     output$results_plot <- renderPlot({
+      # Keep the previous plot until the variable list matches the selected category
+      req(input$plot_type %in% plot_choices(), cancelOutput = TRUE)
+      cohorts_sel = NULL
+      if(input$plot_main_type %in% cohort_main_choices) {
+        cohorts_sel = cohort_choices[cohort_choices %in% input$cohort_selection]
+        validate(need(length(cohorts_sel)>0, "Select at least one plant cohort"))
+      }
       date_lim = input$date_range
       date_range = dates_out[dates_out >= date_lim[1] & dates_out <= date_lim[2]]
       plot(out, type = input$plot_type, dates = date_range,
            summary.freq = input$summary_type, 
-           subdaily = input$subdaily_check,
-           cohorts = cohort_choices[cohort_choices %in% input$cohort_selection],
+           subdaily = is_subdaily(),
+           cohorts = cohorts_sel,
            bySpecies = input$byspecies_check)
     })
     if(!is.null(measuredData)) {
-      observe({
-        eval_plot <- input$eval_type
-        sub_choices <- NULL
-        if(eval_plot %in% c("E", "BAI", "DI", "DBH", "Height", "FMC")) {
+      # Cohorts with observations for the selected evaluation type (NULL for stand-level variables)
+      eval_cohort_choices <- reactive({
+        eval_plot <- req(input$eval_type)
+        if(eval_plot %in% c("E", "BAI", "DI", "DBH", "Height", "LFMC")) {
           sel = paste0(eval_plot,"_", cohorts_out) %in% names(measuredData)
-          sub_choices = cohorts_out[sel]
-          names(sub_choices) = cohorts_sp_out[sel]
-        }
-        else if(eval_plot == "WP") {
+        } else if(eval_plot == "WP") {
           sel = paste0("MD_", cohorts_out) %in% names(measuredData) | paste0("PD_", cohorts_out) %in% names(measuredData)
-          sub_choices = cohorts_out[sel]
-          names(sub_choices) = cohorts_sp_out[sel]
+        } else {
+          return(NULL)
         }
+        cohort_choices[sel]
+      })
+      observe({
+        sub_choices <- eval_cohort_choices()
+        if(is.null(sub_choices)) sub_choices <- character(0)
         updateSelectInput(session, "eval_cohort",
                           choices = sub_choices)
       })
+      # Keep the previous output until the cohort list matches the evaluation type
+      eval_cohort <- reactive({
+        if(is.null(eval_cohort_choices())) return(NULL)
+        req(input$eval_cohort %in% eval_cohort_choices(), cancelOutput = TRUE)
+        input$eval_cohort
+      })
       output$dynamic_eval_plot <- renderPlot(
         evaluation_plot(out, measuredData, 
-                        type = input$eval_type,
+                        type = req(input$eval_type),
                         temporalResolution = input$eval_summary_type,
-                        cohort = input$eval_cohort,
-                        plotType = "dynamic")
+                        cohort = eval_cohort(),
+                        plotType = "dynamics")
       )
       output$scatter_eval_plot <- renderPlot(
         evaluation_plot(out, measuredData, 
-                        type = input$eval_type,
+                        type = req(input$eval_type),
                         temporalResolution = input$eval_summary_type,
-                        cohort = input$eval_cohort,
+                        cohort = eval_cohort(),
                         plotType = "scatter")
       )
       output$eval_stats <- renderPrint({
         evaluation_stats(out, measuredData, 
-                         type = input$eval_type,
+                         type = req(input$eval_type),
                          temporalResolution = input$eval_summary_type,
-                         cohort = input$eval_cohort)
+                         cohort = eval_cohort())
       })
     }
   }

@@ -8,6 +8,7 @@
 * Bug correction: Snags with NA values
 * Bug correction: Water balance with high water tables and runon processing in non-soil cells
 * Bug correction: LAI senescence due to mortality in growth()
+* Bug correction: shinyplot() for pwb() results, subdaily plots, empty cohort selection and evaluation of live fuel moisture content
 
 
 # medfate 5.2.0
