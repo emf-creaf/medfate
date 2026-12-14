@@ -52,42 +52,59 @@ plot.forest<-function(x, SpParams, type = "LeafAreaDensity", byCohorts = FALSE, 
 shinyplot.forest<-function(x, SpParams, ...){
   plot_main_choices = .forest_plot_choices()
 
-  ui <- fluidPage(
-    sidebarLayout(
-      sidebarPanel(
-        selectInput(
-          inputId = "plot_main_type",
-          label = "Category",
-          choices = plot_main_choices,
-          selected = plot_main_choices[1]
-        ),
-        checkboxInput(
-          inputId = "bycohort_check",
+  # Controls are shown only when they have an effect on the selected plot
+  ui <- bslib::page_sidebar(
+    title = "Forest plots",
+    window_title = "Forest plots",
+    theme = .shiny_theme(),
+    sidebar = .shiny_sidebar(
+      selectInput(
+        inputId = "plot_main_type",
+        label = "Category",
+        choices = plot_main_choices,
+        selected = plot_main_choices[1]
+      ),
+      conditionalPanel(
+        condition = .shiny_input_in("plot_main_type", "LeafAreaDensity"),
+        bslib::input_switch(
+          id = "bycohort_check",
           label = "Distinguish cohorts",
-          value = FALSE
-        ),
-        checkboxInput(
-          inputId = "byspecies_check",
-          label = "Aggregation by species",
-          value = FALSE
-        ),
-        checkboxInput(
-          inputId = "includeherbs_check",
-          label = "Include herbaceous layer",
-          value = FALSE
-        ),
-        checkboxInput(
-          inputId = "includemist_check",
-          label = "Include mistletoes",
           value = FALSE
         )
       ),
-      mainPanel(
-        plotOutput("forest_plot")
+      conditionalPanel(
+        condition = paste0(.shiny_input_in("plot_main_type", "RootDistribution"), " || (",
+                           .shiny_input_in("plot_main_type", "LeafAreaDensity"), " && input.bycohort_check)"),
+        bslib::input_switch(
+          id = "byspecies_check",
+          label = "Aggregate by species",
+          value = FALSE
+        )
+      ),
+      conditionalPanel(
+        condition = .shiny_input_in("plot_main_type", c("LeafAreaDensity", "PARExtinction", "SWRExtinction", "WindExtinction")),
+        bslib::input_switch(
+          id = "includeherbs_check",
+          label = "Include herbaceous layer",
+          value = FALSE
+        )
+      ),
+      conditionalPanel(
+        condition = .shiny_input_in("plot_main_type", c("LeafAreaDensity", "WindExtinction")),
+        bslib::input_switch(
+          id = "includemist_check",
+          label = "Include mistletoes",
+          value = FALSE
+        )
       )
     ),
-    h4("Summary"),
-    verbatimTextOutput("summary")
+    .shiny_plot_card("forest_plot"),
+    bslib::card(
+      bslib::card_header("Summary"),
+      verbatimTextOutput("summary"),
+      fill = FALSE,
+      max_height = 280
+    )
   )
   server <- function(input, output, session) {
     output$forest_plot <- renderPlot({
@@ -97,7 +114,7 @@ shinyplot.forest<-function(x, SpParams, ...){
            bySpecies = input$byspecies_check,
            includeHerbs = input$includeherbs_check,
            includeMistletoes = input$includemist_check)
-    })
+    }, res = .shiny_plot_res())
     output$summary <- renderPrint({
       summary(x, SpParams)
     })

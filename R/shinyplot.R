@@ -1,3 +1,65 @@
+# Common interface elements of shiny apps (also used in shinyplot.forest)
+.shiny_theme<-function() {
+  theme <- bslib::bs_theme(version = 5, primary = "#2E6B3E")
+  bslib::bs_add_rules(theme, c(
+    # Olive green navigation bar with light text
+    ".navbar {
+      background-color: #556B2F !important;
+      --bs-navbar-brand-color: #fff; --bs-navbar-brand-hover-color: #fff;
+      --bs-navbar-color: rgba(255,255,255,.8); --bs-navbar-hover-color: #fff; --bs-navbar-active-color: #fff;
+      --bs-nav-link-color: rgba(255,255,255,.8); --bs-nav-link-hover-color: #fff;
+      --bs-navbar-toggler-border-color: rgba(255,255,255,.5);
+      color: #fff;
+    }",
+    ".navbar .bslib-page-title, .navbar .navbar-brand {color: #fff !important;}",
+    ".navbar .navbar-toggler-icon {filter: brightness(0) invert(1);}",
+    # Light controls over the olive green sidebar
+    ".sidebar .accordion {
+      --bs-accordion-color: #fff; --bs-accordion-bg: transparent; --bs-accordion-border-color: rgba(255,255,255,.3);
+      --bs-accordion-btn-color: #fff; --bs-accordion-btn-bg: transparent;
+      --bs-accordion-active-color: #fff; --bs-accordion-active-bg: transparent;
+    }",
+    ".sidebar .accordion-button::after {filter: brightness(0) invert(1);}",
+    ".sidebar a.action-button {color: #fff;}",
+    ".sidebar .selectize-input, .sidebar .selectize-input input, .sidebar .selectize-dropdown {background-color: #fff; color: #212529;}",
+    ".sidebar .form-check-input {border-color: #fff;}",
+    ".sidebar .form-check-input:not(:checked) {background-color: transparent;}",
+    ".sidebar .form-switch .form-check-input:not(:checked) {background-color: rgba(255,255,255,.35);}",
+    ".sidebar .irs--shiny .irs-line {background: rgba(255,255,255,.35); border-color: transparent;}",
+    ".sidebar .irs--shiny .irs-bar {background: #fff; border-color: #fff;}",
+    ".sidebar .irs--shiny .irs-handle {background-color: #fff; border-color: #2E6B3E;}",
+    ".sidebar .irs--shiny .irs-from, .sidebar .irs--shiny .irs-to, .sidebar .irs--shiny .irs-single {background-color: #fff; color: #212529;}",
+    ".sidebar .irs--shiny .irs-grid-text {color: #fff;}",
+    ".sidebar .irs--shiny .irs-grid-pol {background-color: #fff;}",
+    # Space for the date labels at both ends of the slider
+    ".sidebar .irs {margin-left: 1.5rem; margin-right: 1.5rem;}",
+    # Keeps long cohort selections from pushing down the remaining controls
+    ".selectize-control.multi .selectize-input {max-height: 14rem; overflow-y: auto;}"
+  ))
+}
+.shiny_sidebar<-function(...) {
+  bslib::sidebar(..., width = 320, bg = "#556B2F", fg = "#FFFFFF")
+}
+# Plot filling the available space, which can be expanded to full screen
+.shiny_plot_card<-function(outputId) {
+  bslib::card(
+    plotOutput(outputId, height = "100%"),
+    full_screen = TRUE,
+    min_height = 350
+  )
+}
+# Javascript condition: the value of an input is among a set of values
+.shiny_input_in<-function(inputId, values) {
+  paste0("[", paste0("'", values, "'", collapse = ", "), "].indexOf(input.", inputId, ") >= 0")
+}
+# Accordion panel shown only if a javascript condition is met. Equivalent to conditionalPanel(), 
+# whose additional container would break the appearance of the accordion
+.shiny_conditional_accordion_panel<-function(condition, ...) {
+  tagAppendAttributes(bslib::accordion_panel(...), "data-display-if" = condition, "data-ns-prefix" = "")
+}
+# Resolution of plots (pixels per inch)
+.shiny_plot_res<-function() 96
+
 .shinyplot_day<-function(out){
   if(inherits(out, c("spwb_day", "pwb_day"))) {
     transpirationMode = out$spwbInput$control$transpirationMode
@@ -21,46 +83,52 @@
   subdaily_energy_plot_choices = .getSubdailyEnergyBalancePlotTypes()
   subdaily_labile_plot_choices = .getSubdailyLabilePlotTypes()
   
-  ui <- fluidPage(
-    sidebarLayout(
-      sidebarPanel(
-        selectInput(
-          inputId = "plot_main_type",
-          label = "Category",
-          choices = plot_main_choices,
-          selected = plot_main_choices[1]
-        ),
-        selectInput(
-          inputId = "plot_var",
-          label = "Variable", 
-          choices = subdaily_soil_plot_choices,
-          selected = subdaily_soil_plot_choices[1]
-        ),
-        checkboxInput(
-          inputId = "byspecies_check",
-          label = "Aggregation by species",
+  ui <- bslib::page_sidebar(
+    title = "Interactive plots",
+    window_title = "Interactive plots",
+    theme = .shiny_theme(),
+    sidebar = .shiny_sidebar(
+      selectInput(
+        inputId = "plot_main_type",
+        label = "Category",
+        choices = plot_main_choices,
+        selected = plot_main_choices[1]
+      ),
+      selectInput(
+        inputId = "plot_var",
+        label = "Variable", 
+        choices = subdaily_soil_plot_choices,
+        selected = subdaily_soil_plot_choices[1]
+      ),
+      conditionalPanel(
+        condition = .shiny_input_in("plot_main_type", c("Plants", "Sunlit/Shade")),
+        bslib::input_switch(
+          id = "byspecies_check",
+          label = "Aggregate by species",
           value = FALSE
         )
-      ),
-      mainPanel(
-        plotOutput("spatial_plot")
       )
-    )
+    ),
+    .shiny_plot_card("spatial_plot")
   )
   server <- function(input, output, session) {
+    plot_choices <- reactive(
+      switch(input$plot_main_type,
+             "Soil" = subdaily_soil_plot_choices,
+             "Plants" = subdaily_plant_plot_choices,
+             "Sunlit/Shade" = subdaily_sunlitshade_plot_choices,
+             "Energy balance" = subdaily_energy_plot_choices,
+             "Labile carbon balance" = subdaily_labile_plot_choices)
+    )
     observe({
-      main_plot <- input$plot_main_type
-      if(main_plot=="Soil") sub_choices = subdaily_soil_plot_choices
-      else if(main_plot=="Plants") sub_choices = subdaily_plant_plot_choices
-      else if(main_plot=="Sunlit/Shade") sub_choices = subdaily_sunlitshade_plot_choices
-      else if(main_plot=="Energy balance") sub_choices = subdaily_energy_plot_choices
-      else if(main_plot=="Labile carbon balance") sub_choices = subdaily_labile_plot_choices
       updateSelectInput(session, "plot_var",
-                        choices = sub_choices)
+                        choices = plot_choices())
     })
     output$spatial_plot <- renderPlot({
+      # Keep the previous plot until the variable list matches the selected category
+      req(input$plot_var %in% plot_choices(), cancelOutput = TRUE)
       plot(out, type = input$plot_var, bySpecies = input$byspecies_check)
-    })
+    }, res = .shiny_plot_res())
   }
   
   shinyApp(ui = ui, server = server)
@@ -209,77 +277,91 @@
   plot_main_selected <- ifelse(type_out=="pwb", "Plants", "Water balance")
   plot_type_choices <- get_plot_choices(plot_main_selected)
   
-  # Define UI for application that draws a histogram
-  results <- tabPanel("Results",
-                      # Sidebar with a slider input for number of bins 
-                      sidebarLayout(
-                        sidebarPanel(
-                          tabsetPanel(
-                            tabPanel("Plot selection",
-                                     if(subdaily_out) checkboxInput(
-                                       inputId = "subdaily_check",
-                                       label = "Subdaily plots",
-                                       value = FALSE
-                                     ),                          
-                                     selectInput(
-                                       inputId = "plot_main_type",
-                                       label = "Plot category", 
-                                       choices = plot_main_choices,
-                                       selected = plot_main_selected
-                                     ),
-                                     selectInput(
-                                       inputId = "plot_type",
-                                       label = "Plot type", 
-                                       choices = plot_type_choices,
-                                       selected = plot_type_choices[1]
-                                     ),
-                                     sliderInput(
-                                       inputId = "date_range",
-                                       label = "Date range",
-                                       value = c(dates_out[1],dates_out[length(dates_out)]),
-                                       min = dates_out[1],
-                                       max = dates_out[length(dates_out)]
-                                     ),
-                                     selectInput(
-                                       inputId = "summary_type",
-                                       label = "Temporal aggregation", 
-                                       choices = c("None" = "day", 
-                                                   "By weeks" = "week", 
-                                                   "By months" = "month", 
-                                                   "By seasons" = "quarter", 
-                                                   "By years" = "year"),
-                                       selected = ifelse(type_out=="fordyn","year","day")
-                                     )
-                            ),
-                            tabPanel("Plants",
-                                     radioButtons(inputId = "plant_group_selection",
-                                                  label = "Plant group",
-                                                  choices = c("all", "trees", "shrubs"),
-                                                  selected = "all",
-                                                  inline = TRUE),
-                                     selectInput(
-                                       inputId = "cohort_selection",
-                                       label = "Plant cohorts",
-                                       choices = cohort_choices,
-                                       selected = cohort_choices,
-                                       multiple = TRUE,
-                                       selectize = FALSE
-                                     ),
-                                     checkboxInput(
-                                       inputId = "byspecies_check",
-                                       label = "Aggregation by species",
-                                       value = FALSE
-                                     )
-                            )
-                          )
-                        ),
-                        
-                        # Show a plot of the generated distribution
-                        mainPanel(
-                          plotOutput("results_plot")
-                        )
-                      )
+  # Controls are shown only when they have an effect on the selected plot
+  variable_panel <- bslib::accordion_panel(
+    "Variable", 
+    icon = icon("chart-line"),
+    selectInput(
+      inputId = "plot_main_type",
+      label = "Category", 
+      choices = plot_main_choices,
+      selected = plot_main_selected
+    ),
+    selectInput(
+      inputId = "plot_type",
+      label = "Variable", 
+      choices = plot_type_choices,
+      selected = plot_type_choices[1]
+    ),
+    if(subdaily_out) bslib::input_switch(
+      id = "subdaily_check",
+      label = "Subdaily plots",
+      value = FALSE
+    )
   )
+  # Forest structure plots are drawn by simulation step, not by date
+  time_panel <- .shiny_conditional_accordion_panel(
+    condition = paste0("!(", .shiny_input_in("plot_main_type", "Forest structure & composition"), ")"),
+    "Time",
+    icon = icon("calendar"),
+    sliderInput(
+      inputId = "date_range",
+      label = "Date range",
+      value = c(dates_out[1],dates_out[length(dates_out)]),
+      min = dates_out[1],
+      max = dates_out[length(dates_out)]
+    ),
+    conditionalPanel(
+      condition = "!input.subdaily_check",
+      selectInput(
+        inputId = "summary_type",
+        label = "Temporal aggregation", 
+        choices = c("None" = "day", 
+                    "By weeks" = "week", 
+                    "By months" = "month", 
+                    "By seasons" = "quarter", 
+                    "By years" = "year"),
+        selected = ifelse(type_out=="fordyn","year","day")
+      )
+    )
+  )
+  sidebar_panels <- list(variable_panel, time_panel)
+  if(length(cohort_choices)>0) {
+    plants_panel <- .shiny_conditional_accordion_panel(
+      condition = .shiny_input_in("plot_main_type", cohort_main_choices),
+      "Plants",
+      icon = icon("leaf"),
+      radioButtons(
+        inputId = "plant_group_selection",
+        label = "Plant group",
+        choices = c("All" = "all", "Trees" = "trees", "Shrubs" = "shrubs"),
+        selected = "all",
+        inline = TRUE
+      ),
+      selectizeInput(
+        inputId = "cohort_selection",
+        label = "Plant cohorts",
+        choices = cohort_choices,
+        selected = cohort_choices,
+        multiple = TRUE,
+        options = list(plugins = list("remove_button"))
+      ),
+      div(
+        class = "d-flex gap-3 mb-3",
+        actionLink("cohorts_all", "Select all"),
+        actionLink("cohorts_none", "Clear")
+      ),
+      bslib::input_switch(
+        id = "byspecies_check",
+        label = "Aggregate by species",
+        value = FALSE
+      )
+    )
+    sidebar_panels <- c(sidebar_panels, list(plants_panel))
+  }
+  results_sidebar <- .shiny_sidebar(do.call(bslib::accordion, c(sidebar_panels, list(open = TRUE))))
+  results_card <- .shiny_plot_card("results_plot")
+  
   eval_choices = c()
   if(!is.null(measuredData)) {
     if("SWC" %in% names(measuredData)) {
@@ -315,49 +397,58 @@
       eval_choices[["Plant height"]] = "Height"
     }
   }
-  evaluation <- tabPanel("Evaluation",
-                         sidebarLayout(
-                           sidebarPanel(
-                             selectInput(
-                               inputId = "eval_type",
-                               label = "Evaluation type", 
-                               choices = eval_choices,
-                               selected = eval_choices[1]
-                             ),
-                             selectInput(
-                               inputId = "eval_cohort",
-                               label = "Plant cohort",
-                               choices = c()
-                             ),
-                             selectInput(
-                               inputId = "eval_summary_type",
-                               label = "Temporal aggregation", 
-                               choices = c("By days" = "day", 
-                                           "By weeks" = "week", 
-                                           "By months" = "month", 
-                                           "By years" = "year"),
-                               selected = "day"
-                             )
-                           ),
-                           mainPanel(
-                             tabsetPanel(
-                               tabPanel("Dynamic",
-                                        plotOutput("dynamic_eval_plot")
-                               ),
-                               tabPanel("Scatter",
-                                        plotOutput("scatter_eval_plot")
-                               ), 
-                               tabPanel("Stats",
-                                        verbatimTextOutput("eval_stats")
-                               )
-                             )
-                           )
-                         ),
-  )
+  # Evaluation types with one observed variable per plant cohort
+  cohort_eval_choices <- c("E", "BAI", "DI", "DBH", "Height", "LFMC", "WP")
+  
   if(is.null(measuredData)) {
-    ui <- navbarPage("Interactive plots", results)
+    ui <- bslib::page_sidebar(
+      title = "Interactive plots",
+      window_title = "Interactive plots",
+      theme = .shiny_theme(),
+      sidebar = results_sidebar,
+      results_card
+    )
   } else {
-    ui <- navbarPage("Interactive plots", results, evaluation)
+    evaluation_sidebar <- .shiny_sidebar(
+      selectInput(
+        inputId = "eval_type",
+        label = "Evaluation type", 
+        choices = eval_choices,
+        selected = eval_choices[1]
+      ),
+      conditionalPanel(
+        condition = .shiny_input_in("eval_type", cohort_eval_choices),
+        selectInput(
+          inputId = "eval_cohort",
+          label = "Plant cohort",
+          choices = c()
+        )
+      ),
+      selectInput(
+        inputId = "eval_summary_type",
+        label = "Temporal aggregation", 
+        choices = c("By days" = "day", 
+                    "By weeks" = "week", 
+                    "By months" = "month", 
+                    "By years" = "year"),
+        selected = "day"
+      )
+    )
+    evaluation_card <- bslib::navset_card_tab(
+      full_screen = TRUE,
+      bslib::nav_panel("Dynamic", plotOutput("dynamic_eval_plot", height = "100%")),
+      bslib::nav_panel("Scatter", plotOutput("scatter_eval_plot", height = "100%")), 
+      bslib::nav_panel("Stats", verbatimTextOutput("eval_stats"))
+    )
+    ui <- bslib::page_navbar(
+      title = "Interactive plots",
+      window_title = "Interactive plots",
+      theme = .shiny_theme(),
+      bslib::nav_panel("Results", 
+                       bslib::layout_sidebar(sidebar = results_sidebar, results_card)),
+      bslib::nav_panel("Evaluation", 
+                       bslib::layout_sidebar(sidebar = evaluation_sidebar, evaluation_card))
+    )
   }
   
   # Define server logic required to draw a histogram
@@ -380,20 +471,23 @@
       updateSelectInput(session, "plot_type",
                         choices = req(plot_choices()))
     })
+    # Cohorts of the selected plant group
+    group_choices <- reactive({
+      switch(req(input$plant_group_selection),
+             "trees" = cohort_choices[substr(cohorts_out,1,1)=="T"],
+             "shrubs" = cohort_choices[substr(cohorts_out,1,1)=="S"],
+             cohort_choices)
+    })
     observe({
-      plant_group = input$plant_group_selection
-      if(plant_group=="trees") {
-        sel = (substr(cohorts_out,1,1)=="T")
-      } else if(plant_group=="shrubs") {
-        sel = (substr(cohorts_out,1,1)=="S")
-      } else {
-        sel = rep(TRUE, length(cohorts_out))
-      }
-      cohort_choices = cohorts_out[sel]
-      names(cohort_choices) = cohorts_sp_out[sel]
-      updateSelectInput(session, "cohort_selection",
-                        choices = cohort_choices,
-                        selected = cohort_choices)
+      updateSelectizeInput(session, "cohort_selection",
+                           choices = group_choices(),
+                           selected = group_choices())
+    })
+    observeEvent(input$cohorts_all, {
+      updateSelectizeInput(session, "cohort_selection", selected = group_choices())
+    })
+    observeEvent(input$cohorts_none, {
+      updateSelectizeInput(session, "cohort_selection", selected = character(0))
     })
     output$results_plot <- renderPlot({
       # Keep the previous plot until the variable list matches the selected category
@@ -409,18 +503,17 @@
            summary.freq = input$summary_type, 
            subdaily = is_subdaily(),
            cohorts = cohorts_sel,
-           bySpecies = input$byspecies_check)
-    })
+           bySpecies = isTRUE(input$byspecies_check))
+    }, res = .shiny_plot_res())
     if(!is.null(measuredData)) {
       # Cohorts with observations for the selected evaluation type (NULL for stand-level variables)
       eval_cohort_choices <- reactive({
         eval_plot <- req(input$eval_type)
-        if(eval_plot %in% c("E", "BAI", "DI", "DBH", "Height", "LFMC")) {
-          sel = paste0(eval_plot,"_", cohorts_out) %in% names(measuredData)
-        } else if(eval_plot == "WP") {
+        if(!(eval_plot %in% cohort_eval_choices)) return(NULL)
+        if(eval_plot == "WP") {
           sel = paste0("MD_", cohorts_out) %in% names(measuredData) | paste0("PD_", cohorts_out) %in% names(measuredData)
         } else {
-          return(NULL)
+          sel = paste0(eval_plot,"_", cohorts_out) %in% names(measuredData)
         }
         cohort_choices[sel]
       })
@@ -441,14 +534,16 @@
                         type = req(input$eval_type),
                         temporalResolution = input$eval_summary_type,
                         cohort = eval_cohort(),
-                        plotType = "dynamics")
+                        plotType = "dynamics"),
+        res = .shiny_plot_res()
       )
       output$scatter_eval_plot <- renderPlot(
         evaluation_plot(out, measuredData, 
                         type = req(input$eval_type),
                         temporalResolution = input$eval_summary_type,
                         cohort = eval_cohort(),
-                        plotType = "scatter")
+                        plotType = "scatter"),
+        res = .shiny_plot_res()
       )
       output$eval_stats <- renderPrint({
         evaluation_stats(out, measuredData, 

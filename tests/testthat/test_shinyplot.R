@@ -53,8 +53,8 @@ test_that("plots are rendered for all result classes", {
 
 test_that("subdaily option depends on the availability of subdaily results", {
   skip_on_cran()
-  expect_false(grepl("subdaily_check", app_html(shinyplot(S))))
-  expect_true(grepl("subdaily_check", app_html(shinyplot(S_sub))))
+  expect_false(grepl('id="subdaily_check"', app_html(shinyplot(S))))
+  expect_true(grepl('id="subdaily_check"', app_html(shinyplot(S_sub))))
   shiny::testServer(shinyplot(S), {
     set_inputs(session, subdaily_check = TRUE, plot_type = "PlantPsi")
     expect_type(output$results_plot$src, "character")
@@ -104,4 +104,25 @@ test_that("evaluation is not offered for fordyn", {
   skip_on_cran()
   expect_warning(app <- shinyplot(FD, exampleobs), "measuredData")
   expect_false(grepl("eval_type", app_html(app)))
+})
+
+test_that("apps for single-day and forest objects are rendered", {
+  skip_on_cran()
+  x_sub <- spwbInput(exampleforest, examplesoil, SpParamsMED, control_sub)
+  D <- spwb_day(x_sub, as.Date("2001-05-01"), 
+                c(MinTemperature = 8, MaxTemperature = 20, MinRelativeHumidity = 40, 
+                  MaxRelativeHumidity = 90, Radiation = 20, WindSpeed = 2, Precipitation = 0), 
+                latitude = 41.82592, elevation = 100, slope = 0, aspect = 0)
+  shiny::testServer(shinyplot(D), {
+    session$setInputs(plot_main_type = "Plants", plot_var = "LeafPsiAverage", byspecies_check = FALSE)
+    expect_type(output$spatial_plot$src, "character")
+    # Variable does not belong to the category yet
+    session$setInputs(plot_main_type = "Energy balance")
+    expect_error(output$spatial_plot, class = "shiny.silent.error")
+  })
+  shiny::testServer(shinyplot(exampleforest, SpParamsMED), {
+    session$setInputs(plot_main_type = "LeafAreaDensity", bycohort_check = TRUE, byspecies_check = FALSE,
+                      includeherbs_check = FALSE, includemist_check = FALSE)
+    expect_type(output$forest_plot$src, "character")
+  })
 })
