@@ -515,7 +515,9 @@ plot.fordyn<-function(x, type="StandBasalArea",
     input_soil = x$GrowthResults[[1]]$growthInput$soil
     
     if(type %in% .getWeatherPlotTypes()) {
-      return(.plot_weather(weather = x$weather, 
+      weather <- as.data.frame(summary(x, freq = "days", output = "weather"))
+      weather[["dates"]] <- as.Date(row.names(weather)) 
+      return(.plot_weather(weather = weather, 
                            type = type, dates = dates, 
                            xlim = xlim, ylim=ylim, xlab=xlab, ylab=ylab, 
                            summary.freq = summary.freq, ...))
@@ -577,6 +579,13 @@ plot.fordyn<-function(x, type="StandBasalArea",
       return(.plot_fire_hazard(FireHazard = FireHazard, 
                                type=type, dates = dates, ylim = ylim, xlab = xlab, ylab = ylab,
                                summary.freq = summary.freq,...))
+    }
+    else if(type %in% "Phenology") {
+      OM = summary(x, freq = "days", output = "Plants$Phenology")[,cohorts,drop=FALSE]
+      return(.plot_plant_phenology(OM,
+                                   type = type, dates = dates, 
+                                   xlim = xlim, ylim=ylim, xlab=xlab, ylab=ylab, 
+                                   summary.freq = summary.freq, ...))
     }
     else if(type %in% c("PlantLAI","PlantLAIlive","PlantTranspiration","PlantNetPhotosynthesis", "PlantGrossPhotosynthesis",
                         "PlantAbsorbedSWR","PlantNetLWR")) {

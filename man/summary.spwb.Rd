@@ -63,7 +63,7 @@
 
 \item{freq}{Frequency of summary statistics (see \code{\link{cut.Date}}).}
 
-\item{output}{The data table to be summarized. Accepted values are the path to data tables in \code{object}, such as 'WaterBalance', 'Soil', 'Stand' or 'Plants$LAI'. It is also possible to use strings like 'Transpiration' and the function will interpret it as 'Plants$Transpiration'.}
+\item{output}{The data table to be summarized. Accepted values are the path to data tables in \code{object}, such as "weather", 'WaterBalance', 'Soil', 'Stand' or 'Plants$LAI'. It is also possible to use strings like 'Transpiration' and the function will interpret it as 'Plants$Transpiration'.}
 
 \item{FUN}{The function to summarize results (e.g., \code{sum}, \code{mean}, ...)}
 

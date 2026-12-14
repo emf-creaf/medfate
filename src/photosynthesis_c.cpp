@@ -109,15 +109,15 @@
 //' 
 //' @name photo
 // [[Rcpp::export("photo_GammaTemp")]]
-double gammaTemp_c(double Tleaf) {return(42.75*exp((37830*(Tleaf-25.0))/(298.0*R_gas*(Tleaf+273))));} 
+double gammaTemp_c(double Tleaf) {return(42.75*exp((37830.0*(Tleaf-25.0))/(298.0*R_gas*(Tleaf+273.0))));} 
 
 
 
 //Michaelis-Menten coefficients of Rubisco for Carbon (micromol * mol-1)
-double KcTemp_c(double Tleaf) {return(404.9*exp((79430*(Tleaf-25.0))/(298.0*R_gas*(Tleaf+273))));}
+double KcTemp_c(double Tleaf) {return(404.9*exp((79430*(Tleaf-25.0))/(298.0*R_gas*(Tleaf+273.0))));}
 
 //Michaelis-Menten coefficients of Rubisco for Oxigen (mmol * mol-1)
-double KoTemp_c(double Tleaf) {return(278.4*exp((36380*(Tleaf-25.0))/(298.0*R_gas*(Tleaf+273))));}
+double KoTemp_c(double Tleaf) {return(278.4*exp((36380*(Tleaf-25.0))/(298.0*R_gas*(Tleaf+273.0))));}
 
 //' @rdname photo
 // [[Rcpp::export("photo_KmTemp")]]

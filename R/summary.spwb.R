@@ -45,7 +45,7 @@
     # Try to complete
     found = FALSE
     object_names_search = object_names
-    object_names_search = object_names_search[!(object_names_search %in% c("Snow", "Stand", "Temperature",
+    object_names_search = object_names_search[!(object_names_search %in% c("weather", "Snow", "Stand", "Temperature",
                                                                            "CarbonBalance", "WaterBalance", "EnergyBalance", "BiomassBalance",
                                                                            "FireHazard"))]
     for(nm in object_names_search) {
@@ -64,8 +64,9 @@
   } else if(length(output_vec)==1 && output_vec[1]=="LabileCarbonBalance") {
     output_vec = rep(output_vec, 2)
   }
-  
-  if(output_vec[1] %in% c("Snow", "Stand", "Temperature", 
+  if(output_vec[1] %in% c("weather")) {
+    OM = object[[output_vec[1]]][,-1]
+  } else if(output_vec[1] %in% c("Snow", "Stand", "Temperature", 
                           "CarbonBalance", "WaterBalance", "EnergyBalance", "BiomassBalance",
                           "FireHazard", "DecompositionPools")) {
     OM = object[[output_vec[1]]]
@@ -121,7 +122,7 @@
 #' 
 #' @param object An object of class \code{spwb}, \code{aspwb}, \code{pwb}, \code{growth} or \code{fordyn}.
 #' @param freq Frequency of summary statistics (see \code{\link{cut.Date}}).
-#' @param output The data table to be summarized. Accepted values are the path to data tables in \code{object}, such as 'WaterBalance', 'Soil', 'Stand' or 'Plants$LAI'. It is also possible to use strings like 'Transpiration' and the function will interpret it as 'Plants$Transpiration'.
+#' @param output The data table to be summarized. Accepted values are the path to data tables in \code{object}, such as "weather", 'WaterBalance', 'Soil', 'Stand' or 'Plants$LAI'. It is also possible to use strings like 'Transpiration' and the function will interpret it as 'Plants$Transpiration'.
 #' @param FUN The function to summarize results (e.g., \code{sum}, \code{mean}, ...)
 #' @param bySpecies Allows aggregating output by species before calculating summaries (only has an effect with some values of \code{output}). Aggregation can involve a sum (as for plant lai or transpiration) or a LAI-weighted mean (as for plant stress or plant water potential).
 #' @param months A vector of month numbers (1 to 12) to subset the season where summaries apply.

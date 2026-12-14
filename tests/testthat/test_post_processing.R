@@ -422,6 +422,7 @@ test_that("Can produce all fordyn plots",{
   expect_s3_class(plot(fd, "HydraulicRedistribution"), "ggplot")
   expect_s3_class(plot(fd, "LAI"), "ggplot")
   expect_s3_class(plot(fd, "PlantLAI"), "ggplot")
+  expect_s3_class(plot(fd, "Phenology"), "ggplot")
   expect_s3_class(plot(fd, "PlantLAIlive"), "ggplot")
   expect_s3_class(plot(fd, "PlantStress"), "ggplot")
   expect_s3_class(plot(fd, "LeafPLC"), "ggplot")
