@@ -911,14 +911,14 @@ RCPP_MODULE(runners) {
     .constructor<Rcpp::List, NumericVector, NumericVector, NumericVector, NumericVector>()
     .method( "run_day", &multiple_runner::run_day )
     .method( "get_output_at", &multiple_runner::get_output_at)
-    .method( "store_output_at", &multiple_runner::update_input_at)
+    .method( "store_output_at", &multiple_runner::store_output_at)
     .method( "update_input_at", &multiple_runner::update_input_at)
   ;
   class_<watershed_runner>( "watershed_runner" )
     .constructor<Rcpp::List, NumericVector, NumericVector, NumericVector, NumericVector, NumericVector, Rcpp::List, double>()
     .method( "run_day", &watershed_runner::run_day )
     .method( "get_output_at", &watershed_runner::get_output_at)
-    .method( "store_output_at", &watershed_runner::update_input_at)
+    .method( "store_output_at", &watershed_runner::store_output_at)
     .method( "update_input_at", &watershed_runner::update_input_at)
   ;
 }

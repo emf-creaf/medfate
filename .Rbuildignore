@@ -30,3 +30,4 @@ featured.png
 metadata.yml
 ^\.positai$
 ^\.claude$
+^CLAUDE\.md$
