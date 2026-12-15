@@ -3,7 +3,9 @@
   if(!("Z100" %in% names(forest$treeData))) forest$treeData$Z100 <- as.numeric(rep(NA, ntree))
   if(!("Age" %in% names(forest$treeData))) forest$treeData$Age <- as.numeric(rep(NA, ntree))
   if(!("ObsID" %in% names(forest$treeData))) forest$treeData$ObsID <- as.character(rep(NA, ntree))
-  forest$treeData <- forest$treeData[,c("Species", "N", "DBH", "Height", "Z50", "Z95","Z100", "Age", "ObsID")]
+  if(!("DBHStump" %in% names(forest$treeData))) forest$treeData$DBHStump <- as.numeric(rep(NA, ntree))
+  if(!("NResprouts" %in% names(forest$treeData))) forest$treeData$NResprouts <- as.numeric(rep(NA, ntree))
+  forest$treeData <- forest$treeData[,c("Species", "N", "DBH", "DBHStump", "NResprouts", "Height", "Z50", "Z95","Z100", "Age", "ObsID")]
   nshrub <- nrow(forest$shrubData)
   if(!("Z100" %in% names(forest$shrubData))) forest$shrubData$Z100 <- as.numeric(rep(NA, nshrub))
   if(!("Age" %in% names(forest$shrubData))) forest$shrubData$Age <- as.numeric(rep(NA, nshrub))

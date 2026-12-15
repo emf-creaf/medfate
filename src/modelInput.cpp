@@ -2100,6 +2100,12 @@ DataFrame rootDistributionComplete(List x, DataFrame SpParams, bool fillMissingR
 //'       \item{\code{LA_live}: Live leaf area per individual (m2/ind).}
 //'       \item{\code{LA_dead}: Dead leaf area per individual (m2/ind).}
 //'       \item{\code{SA}: Live sapwood area per individual (cm2/ind).} 
+//'       \item{\code{DBH_stump}: Stump diameter (cm) of resprouting trees (from column \code{DBHStump} of \code{treeData} in \code{\link{forest}} objects). 
+//'             Used to estimate belowground wood. \code{NA} for shrubs, herbs and non-resprouting trees.}
+//'       \item{\code{N_resprouts}: Number of resprout stems per individual (stump) of resprouting trees (from column \code{NResprouts} of \code{treeData} in \code{\link{forest}} objects). 
+//'             When both \code{DBH_stump} and \code{N_resprouts} are non-missing, \code{N} is the density of stumps, \code{DBH} the diameter of each resprout and \code{SA} the 
+//'             sapwood area of all resprouts of the individual; aboveground wood and allometries are then estimated using \code{N_resprouts} stems per individual. 
+//'             \code{NA} for shrubs, herbs and non-resprouting trees.}
 //'   }
 //'   }
 //'   \item{\code{paramsGrowth}: A data frame with growth parameters for each cohort:

@@ -17,6 +17,8 @@
 #'  \item{\code{CrownRatio}: The ratio between crown length and total height (between 0 and 1)}
 #'  \item{\code{Age}: A numeric vector indicating age of cohorts in years.}
 #'  \item{\code{ObsID} A character vector to label specific cohorts in simulations of forest dynamics.}
+#'  \item{\code{DBHStump}: Stump diameter (cm) of resprouting trees (only added to \code{treeData}).}
+#'  \item{\code{NResprouts}: Number of resprout stems per stump of resprouting trees (only added to \code{treeData}).}
 #' }
 #' @param SOC A boolean flag to initialize SOC data (see \code{\link{forest}}).
 #' 
@@ -41,6 +43,9 @@
 #' 
 #' # Initializes with extra column for leaf area index (LAI)
 #' emptyforest(ntree = 2, nshrub = 1, addcolumns = "LAI")
+#' 
+#' # Initializes with extra columns for resprouting trees
+#' emptyforest(ntree = 2, addcolumns = c("DBHStump", "NResprouts"))
 #' 
 #' # Initializes forest with 2 tree cohorts, 1 shrub cohort and 1 herbaceous cohort
 #' emptyforest(ntree = 2, nshrub = 1, nherb = 1)
@@ -98,7 +103,13 @@ emptyforest <- function(ntree = 0, nshrub = 0, nherb = 0, nseedling = 0, nseed =
   
   if(!is.null(addcolumns)) {
     if(!is.character(addcolumns)) stop("`addcolumns` should be a character vector")
-    addcolumns <- match.arg(addcolumns, c("Z100", "LAI", "LAIMistletoe", "FoliarBiomass", "FuelLoading", "CrownRatio", "Age", "ObsID") , several.ok = TRUE)
+    addcolumns <- match.arg(addcolumns, c("Z100", "LAI", "LAIMistletoe", "FoliarBiomass", "FuelLoading", "CrownRatio", "Age", "ObsID", "DBHStump", "NResprouts") , several.ok = TRUE)
+    if("DBHStump" %in% addcolumns) {
+      l$treeData$DBHStump <- as.numeric(rep(NA, ntree))
+    }
+    if("NResprouts" %in% addcolumns) {
+      l$treeData$NResprouts <- as.numeric(rep(NA, ntree))
+    }
     if("Z100" %in% addcolumns) {
       l$treeData$Z100 <- as.numeric(rep(NA, ntree))
       l$shrubData$Z100 <- as.numeric(rep(NA, nshrub))

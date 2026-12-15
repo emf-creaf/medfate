@@ -54,16 +54,16 @@ NumericVector sumBySpecies(NumericVector x, IntegerVector sp, DataFrame SpParams
 
 /**
  * Tree stem density (ind/ha) to be used in basal area, crown ratio and foliar allometries:
- * N multiplied by N_resprouts for resprouting trees (non-missing DBH_stump and N_resprouts)
+ * N multiplied by NResprouts for resprouting trees (non-missing DBHStump and NResprouts in forest treeData)
  */
 NumericVector treeStemDensity(DataFrame treeData) {
   NumericVector N = treeData["N"];
   NumericVector Nstems = clone(N);
-  if(treeData.containsElementNamed("DBH_stump") && treeData.containsElementNamed("N_resprouts")) {
-    NumericVector DBH_stump = treeData["DBH_stump"];
-    NumericVector N_resprouts = treeData["N_resprouts"];
+  if(treeData.containsElementNamed("DBHStump") && treeData.containsElementNamed("NResprouts")) {
+    NumericVector DBHStump = treeData["DBHStump"];
+    NumericVector NResprouts = treeData["NResprouts"];
     for(int i=0;i<N.size();i++) {
-      if(!NumericVector::is_na(DBH_stump[i]) && !NumericVector::is_na(N_resprouts[i])) Nstems[i] = N[i]*N_resprouts[i];
+      if(!NumericVector::is_na(DBHStump[i]) && !NumericVector::is_na(NResprouts[i])) Nstems[i] = N[i]*NResprouts[i];
     }
   }
   return(Nstems);
@@ -1876,7 +1876,9 @@ NumericVector LAIprofile(NumericVector z, List x, DataFrame SpParams, double gdd
 //' \itemize{
 //'   \item{\code{SP}: Species identity (an integer) (first species is 0).}
 //'   \item{\code{N}: Cohort density (ind/ha) (see function \code{\link{plant_density}}).}
-//'   \item{\code{DBH}: Tree diameter at breast height (cm).}
+//'   \item{\code{DBH}: Tree diameter at breast height (cm). For resprouting trees, diameter of each resprout.}
+//'   \item{\code{DBH_stump}: Stump diameter (cm) of resprouting trees (from column \code{DBHStump} of \code{treeData}), \code{NA} otherwise.}
+//'   \item{\code{N_resprouts}: Number of resprout stems per stump of resprouting trees (from column \code{NResprouts} of \code{treeData}), \code{NA} otherwise.}
 //'   \item{\code{H}: Plant total height (cm).}
 //'   \item{\code{CR}: Crown ratio (crown length to total height) (between 0 and 1).}
 //'   \item{\code{LAI_live}: Live leaf area index (m2/m2) (one-side leaf area relative to plot area), includes leaves in winter dormant buds.}
@@ -2008,12 +2010,13 @@ DataFrame forest2aboveground(List x, DataFrame SpParams, double gdd = NA_REAL, b
     ObsID[ntree+nshrub+i] = herbObsID[i];
     LAI_mistletoe[ntree+nshrub+i] = herbLAImistletoe[i];
   }
-  // Resprouting trees (optional columns, NA for shrubs, herbs and non-resprouting trees)
-  if(treeData.containsElementNamed("DBH_stump") && treeData.containsElementNamed("N_resprouts")) {
-    NumericVector treeDBHstump = treeData["DBH_stump"];
-    for(int i=0;i<ntree;i++) DBH_stump[i] = treeDBHstump[i];
-    NumericVector treeNresprouts = treeData["N_resprouts"];
-    for(int i=0;i<ntree;i++) N_resprouts[i] = treeNresprouts[i];
+  // Resprouting trees (forest columns DBHStump and NResprouts are mapped to DBH_stump and N_resprouts;
+  // NA for shrubs, herbs and non-resprouting trees)
+  if(treeData.containsElementNamed("DBHStump") && treeData.containsElementNamed("NResprouts")) {
+    NumericVector treeDBHStump = treeData["DBHStump"];
+    for(int i=0;i<ntree;i++) DBH_stump[i] = treeDBHStump[i];
+    NumericVector treeNResprouts = treeData["NResprouts"];
+    for(int i=0;i<ntree;i++) N_resprouts[i] = treeNResprouts[i];
   }
   
   DataFrame above = DataFrame::create(_["SP"]=SP, _["N"] = N, _["DBH"] = DBH,

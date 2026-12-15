@@ -33,7 +33,9 @@ Function \code{forest2aboveground()} returns a data frame with the following col
 \itemize{
 \item{\code{SP}: Species identity (an integer) (first species is 0).}
 \item{\code{N}: Cohort density (ind/ha) (see function \code{\link{plant_density}}).}
-\item{\code{DBH}: Tree diameter at breast height (cm).}
+\item{\code{DBH}: Tree diameter at breast height (cm). For resprouting trees, diameter of each resprout.}
+\item{\code{DBH_stump}: Stump diameter (cm) of resprouting trees (from column \code{DBHStump} of \code{treeData}), \code{NA} otherwise.}
+\item{\code{N_resprouts}: Number of resprout stems per stump of resprouting trees (from column \code{NResprouts} of \code{treeData}), \code{NA} otherwise.}
 \item{\code{H}: Plant total height (cm).}
 \item{\code{CR}: Crown ratio (crown length to total height) (between 0 and 1).}
 \item{\code{LAI_live}: Live leaf area index (m2/m2) (one-side leaf area relative to plot area), includes leaves in winter dormant buds.}

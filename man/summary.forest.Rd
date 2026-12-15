@@ -28,6 +28,10 @@ Displays a summary of forest structure
 }
 \details{
 Function \code{summary.forest} can be used to summarize a \code{forest} object in the console.
+
+Tree density refers to the number of individuals, whereas stem density also accounts for resprouts. For resprouting trees
+(i.e. with non-missing values of \code{DBHStump} and \code{NResprouts} in \code{treeData}), stem density is \code{N} x \code{NResprouts};
+for the remaining trees, stem density equals tree density. Stem densities are only printed if the forest contains resprouting trees.
 }
 \examples{
 # Summary of example forests

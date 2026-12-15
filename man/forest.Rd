@@ -113,6 +113,16 @@ In \code{\link{fordyn}}, the use of these identifiers can be combined with the c
 or removed during simulations.}
 }
 
+Data frame \code{treeData} can also contain the following columns to describe resprouting trees:
+\itemize{
+\item{\code{DBHStump}: Diameter (in cm) of the stump from which resprouts emerge.}
+\item{\code{NResprouts}: Number of resprout stems per stump.}
+}
+When both are non-missing, an individual corresponds to a stump with \code{NResprouts} stems, where \code{N} is the density of stumps (ind/ha)
+and \code{DBH} is the diameter of each resprout. Basal area, crown ratio, foliar biomass and leaf area index are then estimated using stem density
+(\code{N} x \code{NResprouts}), and belowground wood is estimated from \code{DBHStump}. In initialized model inputs (e.g. the result of \code{\link{growthInput}}),
+these variables appear as columns \code{DBH_stump} and \code{N_resprouts} of data frame \code{above}.
+
 Leaf area index (\code{LAI}), foliar biomass (\code{FoliarBiomass}), fuel loading (\code{FuelLoading}) and \code{CrownRatio} are used to override allometry-based estimates of those variables
 when initializing inputs for functions \code{\link{spwb}} or \code{\link{spwb_day}}, but they will have no effect in simulations of \code{\link{growth}}, \code{\link{growth_day}} or \code{\link{fordyn}}.
 Note that leaf area index, foliar biomass and fuel loading are related entities, and they are treated as such in medfate. Therefore, users are expected to supply

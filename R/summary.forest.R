@@ -10,6 +10,10 @@
 #' 
 #' @details Function \code{summary.forest} can be used to summarize a \code{forest} object in the console. 
 #' 
+#' Tree density refers to the number of individuals, whereas stem density also accounts for resprouts. For resprouting trees 
+#' (i.e. with non-missing values of \code{DBHStump} and \code{NResprouts} in \code{treeData}), stem density is \code{N} x \code{NResprouts}; 
+#' for the remaining trees, stem density equals tree density. Stem densities are only printed if the forest contains resprouting trees.
+#' 
 #' @return Function \code{summary.forest} returns a list with several structural attributes, such as the basal area and LAI of the forest. 
 #' 
 #' @author Miquel De \enc{Cáceres}{Caceres} Ainsa, CREAF
@@ -55,6 +59,20 @@ summary.forest<-function(object, SpParams, ...) {
   s[["Tree_density"]] <- sum(coh_N[selTree], na.rm=TRUE)
   s[["Adult_density"]] <- sum(coh_N[selAdult], na.rm=TRUE)
   s[["Sapling_density"]] <- sum(coh_N[selSapling], na.rm=TRUE)
+  
+  # Stem density (including resprouts)
+  tree_stems <- object$treeData$N
+  if(all(c("DBHStump", "NResprouts") %in% names(object$treeData))) {
+    isResprout <- !is.na(object$treeData$DBHStump) & !is.na(object$treeData$NResprouts)
+    tree_stems[isResprout] <- object$treeData$N[isResprout]*object$treeData$NResprouts[isResprout]
+  } else {
+    isResprout <- rep(FALSE, ntree)
+  }
+  coh_stems <- c(tree_stems, rep(NA, nshrub), rep(NA, nherb))
+  s[["Tree_stem_density"]] <- sum(coh_stems[selTree], na.rm=TRUE)
+  s[["Adult_stem_density"]] <- sum(coh_stems[selAdult], na.rm=TRUE)
+  s[["Sapling_stem_density"]] <- sum(coh_stems[selSapling], na.rm=TRUE)
+  s[["Resprouting_trees"]] <- any(isResprout)
   s[["Shrub_density"]] <- sum(coh_N[selShrub], na.rm=TRUE)
   s[["Herb_density"]] <- sum(coh_N[selHerb], na.rm=TRUE)
   
@@ -109,6 +127,10 @@ print.summary.forest<-function(x, digits=getOption("digits"),...) {
   cat(paste("Density (ind/ha) adult trees:", round(x[["Adult_density"]], digits), 
             " saplings:", round(x[["Sapling_density"]], digits), 
             " shrubs (estimated):", round(x[["Shrub_density"]],digits),"\n"))
+  if(isTRUE(x[["Resprouting_trees"]])) {
+    cat(paste("Stem density (stems/ha) adult trees:", round(x[["Adult_stem_density"]], digits), 
+              " saplings:", round(x[["Sapling_stem_density"]], digits), "\n"))
+  }
   cat(paste("Cover (%) adult trees:", round(x[["Adult_cover"]],digits), 
             " saplings:", round(x[["Sapling_cover"]], digits), 
             " shrubs:", round(x[["Shrub_cover"]],digits),

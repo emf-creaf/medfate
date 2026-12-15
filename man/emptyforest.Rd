@@ -37,6 +37,8 @@ emptyforest(
 \item{\code{CrownRatio}: The ratio between crown length and total height (between 0 and 1)}
 \item{\code{Age}: A numeric vector indicating age of cohorts in years.}
 \item{\code{ObsID} A character vector to label specific cohorts in simulations of forest dynamics.}
+\item{\code{DBHStump}: Stump diameter (cm) of resprouting trees (only added to \code{treeData}).}
+\item{\code{NResprouts}: Number of resprout stems per stump of resprouting trees (only added to \code{treeData}).}
 }}
 
 \item{SOC}{A boolean flag to initialize SOC data (see \code{\link{forest}}).}
@@ -60,6 +62,9 @@ emptyforest(ntree = 2, nshrub = 1)
 
 # Initializes with extra column for leaf area index (LAI)
 emptyforest(ntree = 2, nshrub = 1, addcolumns = "LAI")
+
+# Initializes with extra columns for resprouting trees
+emptyforest(ntree = 2, addcolumns = c("DBHStump", "NResprouts"))
 
 # Initializes forest with 2 tree cohorts, 1 shrub cohort and 1 herbaceous cohort
 emptyforest(ntree = 2, nshrub = 1, nherb = 1)

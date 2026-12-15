@@ -1106,7 +1106,9 @@ stand_LAI <- function(x, SpParams, gdd = NA_real_, bounded = TRUE) {
 #' \itemize{
 #'   \item{\code{SP}: Species identity (an integer) (first species is 0).}
 #'   \item{\code{N}: Cohort density (ind/ha) (see function \code{\link{plant_density}}).}
-#'   \item{\code{DBH}: Tree diameter at breast height (cm).}
+#'   \item{\code{DBH}: Tree diameter at breast height (cm). For resprouting trees, diameter of each resprout.}
+#'   \item{\code{DBH_stump}: Stump diameter (cm) of resprouting trees (from column \code{DBHStump} of \code{treeData}), \code{NA} otherwise.}
+#'   \item{\code{N_resprouts}: Number of resprout stems per stump of resprouting trees (from column \code{NResprouts} of \code{treeData}), \code{NA} otherwise.}
 #'   \item{\code{H}: Plant total height (cm).}
 #'   \item{\code{CR}: Crown ratio (crown length to total height) (between 0 and 1).}
 #'   \item{\code{LAI_live}: Live leaf area index (m2/m2) (one-side leaf area relative to plot area), includes leaves in winter dormant buds.}
@@ -2905,6 +2907,12 @@ light_cohortAbsorbedSWRFraction <- function(z, x, SpParams, gdd = NA_real_) {
 #'       \item{\code{LA_live}: Live leaf area per individual (m2/ind).}
 #'       \item{\code{LA_dead}: Dead leaf area per individual (m2/ind).}
 #'       \item{\code{SA}: Live sapwood area per individual (cm2/ind).} 
+#'       \item{\code{DBH_stump}: Stump diameter (cm) of resprouting trees (from column \code{DBHStump} of \code{treeData} in \code{\link{forest}} objects). 
+#'             Used to estimate belowground wood. \code{NA} for shrubs, herbs and non-resprouting trees.}
+#'       \item{\code{N_resprouts}: Number of resprout stems per individual (stump) of resprouting trees (from column \code{NResprouts} of \code{treeData} in \code{\link{forest}} objects). 
+#'             When both \code{DBH_stump} and \code{N_resprouts} are non-missing, \code{N} is the density of stumps, \code{DBH} the diameter of each resprout and \code{SA} the 
+#'             sapwood area of all resprouts of the individual; aboveground wood and allometries are then estimated using \code{N_resprouts} stems per individual. 
+#'             \code{NA} for shrubs, herbs and non-resprouting trees.}
 #'   }
 #'   }
 #'   \item{\code{paramsGrowth}: A data frame with growth parameters for each cohort:
