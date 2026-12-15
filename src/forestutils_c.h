@@ -14,6 +14,9 @@ void updateLAIdistributionVectors_c(arma::mat& LAIdist,
                                     const std::vector<double>& H, 
                                     const std::vector<double>& CR);
 
+std::vector<double> treeStemDensity_c(const std::vector<double>& N, const std::vector<double>& DBH_stump, 
+                                      const std::vector<double>& N_resprouts);
+
 std::vector<double> largerTreeBasalArea_c(const std::vector<double>& N, const std::vector<double>& dbh, 
                                           double self_include_prop = 0.5);
 

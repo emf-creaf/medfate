@@ -60,6 +60,16 @@ std::vector<std::string> cohortType_c(const std::vector<std::string> IDs) {
   return(types);
 }
 
+// Tree stem density (ind/ha): N multiplied by N_resprouts for resprouting trees (non-missing DBH_stump and N_resprouts)
+std::vector<double> treeStemDensity_c(const std::vector<double>& N, const std::vector<double>& DBH_stump, 
+                                      const std::vector<double>& N_resprouts) {
+  std::vector<double> Nstems = N;
+  for(size_t i=0;i<N.size();i++) {
+    if(!std::isnan(DBH_stump[i]) && !std::isnan(N_resprouts[i])) Nstems[i] = N[i]*N_resprouts[i];
+  }
+  return(Nstems);
+}
+
 std::vector<double> treeBasalArea_c(const std::vector<double>& N, const std::vector<double>& dbh) {
   int ncoh = N.size(); //N is density of individuals (ind/ha) in the cell
   std::vector<double> BA(ncoh, medfate::NA_DOUBLE); 

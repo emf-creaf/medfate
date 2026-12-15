@@ -53,6 +53,23 @@ NumericVector sumBySpecies(NumericVector x, IntegerVector sp, DataFrame SpParams
 
 
 /**
+ * Tree stem density (ind/ha) to be used in basal area, crown ratio and foliar allometries:
+ * N multiplied by N_resprouts for resprouting trees (non-missing DBH_stump and N_resprouts)
+ */
+NumericVector treeStemDensity(DataFrame treeData) {
+  NumericVector N = treeData["N"];
+  NumericVector Nstems = clone(N);
+  if(treeData.containsElementNamed("DBH_stump") && treeData.containsElementNamed("N_resprouts")) {
+    NumericVector DBH_stump = treeData["DBH_stump"];
+    NumericVector N_resprouts = treeData["N_resprouts"];
+    for(int i=0;i<N.size();i++) {
+      if(!NumericVector::is_na(DBH_stump[i]) && !NumericVector::is_na(N_resprouts[i])) Nstems[i] = N[i]*N_resprouts[i];
+    }
+  }
+  return(Nstems);
+}
+
+/**
  *  Basal area (BA, in m2/ha)
  */
 // [[Rcpp::export(".treeBasalArea")]]
@@ -81,7 +98,7 @@ NumericVector largerTreeBasalArea(NumericVector N, NumericVector dbh, double sel
 }
 NumericVector treeCohortBasalArea(List x) {
   DataFrame treeData = Rcpp::as<Rcpp::DataFrame>(x["treeData"]);
-  NumericVector tba = treeBasalArea(treeData["N"], treeData["DBH"]);
+  NumericVector tba = treeBasalArea(treeStemDensity(treeData), treeData["DBH"]);
   return(tba);  
 }
 
@@ -91,7 +108,7 @@ NumericVector treeCohortBasalArea(List x) {
 NumericVector dbhClassBasalArea(List x, NumericVector DBHbreaks) {
   DataFrame treeData = Rcpp::as<Rcpp::DataFrame>(x["treeData"]);
   NumericVector treeDBH = treeData["DBH"];
-  NumericVector tba = treeBasalArea(treeData["N"], treeDBH);
+  NumericVector tba = treeBasalArea(treeStemDensity(treeData), treeDBH);
   int nclasses = DBHbreaks.size()-1;
   int ntree = treeData.nrows();
   NumericVector dcBA(nclasses);
@@ -610,7 +627,7 @@ CharacterVector cohortType(CharacterVector IDs) {
 NumericVector cohortBasalArea(List x, DataFrame SpParams) {
   DataFrame treeData = Rcpp::as<Rcpp::DataFrame>(x["treeData"]);
   DataFrame shrubData = Rcpp::as<Rcpp::DataFrame>(x["shrubData"]);
-  NumericVector tba = treeBasalArea(treeData["N"], treeData["DBH"]);
+  NumericVector tba = treeBasalArea(treeStemDensity(treeData), treeData["DBH"]);
   int ntree = treeData.nrows();
   int nshrub = shrubData.nrows();
   int nherb = 0;
@@ -632,7 +649,7 @@ NumericVector cohortBasalArea(List x, DataFrame SpParams) {
 NumericVector cohortLargerTreeBasalArea(List x, DataFrame SpParams, double self_proportion = 0.5) {
   DataFrame treeData = Rcpp::as<Rcpp::DataFrame>(x["treeData"]);
   DataFrame shrubData = Rcpp::as<Rcpp::DataFrame>(x["shrubData"]);
-  NumericVector tba = largerTreeBasalArea(treeData["N"], treeData["DBH"], self_proportion);
+  NumericVector tba = largerTreeBasalArea(treeStemDensity(treeData), treeData["DBH"], self_proportion);
   int ntree = treeData.nrows();
   int nshrub = shrubData.nrows();
   int nherb = 0;
@@ -904,7 +921,7 @@ NumericVector cohortCrownRatio(List x, DataFrame SpParams) {
   if(treeData.containsElementNamed("CrownRatio")) {
     treeCR = treeData["CrownRatio"];
   } 
-  NumericVector treeCRAllom = treeCrownRatioAllometric(treeSP,treeData["N"], treeData["DBH"], treeData["Height"], SpParams); 
+  NumericVector treeCRAllom = treeCrownRatioAllometric(treeSP,treeStemDensity(treeData), treeData["DBH"], treeData["Height"], SpParams); 
   for(int i=0;i<ntree;i++) {
     if(NumericVector::is_na(treeCR[i])) treeCR[i] = treeCRAllom[i];
   }
@@ -1027,7 +1044,7 @@ NumericVector cohortFoliarBiomass(List x, DataFrame SpParams, double gdd = NA_RE
       }
     } 
     // Apply foliar biomass allometries to fill gaps
-    NumericVector tFBAllom = treeFoliarBiomassAllometric(treeSP, treeData["N"], treeData["DBH"], SpParams, gdd, competitionEffect);
+    NumericVector tFBAllom = treeFoliarBiomassAllometric(treeSP, treeStemDensity(treeData), treeData["DBH"], SpParams, gdd, competitionEffect);
     for(int i=0;i<ntree;i++) {
       if(NumericVector::is_na(tFB[i])) {
         tFB[i] = tFBAllom[i];
@@ -1070,7 +1087,7 @@ NumericVector cohortFoliarBiomass(List x, DataFrame SpParams, double gdd = NA_RE
       }
     } 
     // Apply foliar biomass allometries to fill gaps
-    NumericVector tba = treeBasalArea(treeData["N"], treeData["DBH"]);
+    NumericVector tba = treeBasalArea(treeStemDensity(treeData), treeData["DBH"]);
     NumericVector shFBAllom= shrubFoliarBiomassAllometric(shrubSP, shrubData["Cover"], shrubData["Height"], 
                                                           SpParams, gdd, treeLAI, competitionEffect);
     for(int i=0;i<nshrub;i++) {
@@ -1178,7 +1195,7 @@ NumericVector cohortFuelLoading(List x, DataFrame SpParams, double gdd = NA_REAL
       }
     }
     //Use foliar allometries to fill foliar biomass gaps
-    NumericVector tFBAllom = treeFoliarBiomassAllometric(treeSP,treeData["N"], treeData["DBH"], SpParams, NA_REAL, true); //Do not include phenology (to have correct estimates of branch biomass)
+    NumericVector tFBAllom = treeFoliarBiomassAllometric(treeSP,treeStemDensity(treeData), treeData["DBH"], SpParams, NA_REAL, true); //Do not include phenology (to have correct estimates of branch biomass)
     for(int i=0;i<ntree;i++) {
       if(NumericVector::is_na(tFB[i])) {
         tFB[i] = tFBAllom[i];
@@ -1401,7 +1418,7 @@ NumericVector cohortLAI(List x, DataFrame SpParams, double gdd = NA_REAL,
       for(int i=0;i<ntree;i++) tLAI[i] = tFB[i]*tSLA[i];
     }
     // Apply allometries to fill LAI gaps
-    NumericVector tLAIAllom = treeLAIAllometric(treeSP, treeData["N"], treeData["DBH"], SpParams, NA_REAL, competitionEffect); //NO phenology yet
+    NumericVector tLAIAllom = treeLAIAllometric(treeSP, treeStemDensity(treeData), treeData["DBH"], SpParams, NA_REAL, competitionEffect); //NO phenology yet
     for(int i=0;i<ntree;i++) {
       if(NumericVector::is_na(tLAI[i])) tLAI[i] = tLAIAllom[i];
     }
@@ -1711,7 +1728,7 @@ NumericVector speciesLAI(List x, DataFrame SpParams, double gdd = NA_REAL,
 // [[Rcpp::export("stand_basalArea")]]
 double standBasalArea(List x, double minDBH = 7.5) {
   DataFrame treeData = Rcpp::as<Rcpp::DataFrame>(x["treeData"]);
-  NumericVector tba = treeBasalArea(treeData["N"], treeData["DBH"]);
+  NumericVector tba = treeBasalArea(treeStemDensity(treeData), treeData["DBH"]);
   NumericVector treeDBH = treeData["DBH"];
   double ba = 0.0;
   for(int i=0;i<tba.size();i++) {
@@ -1993,14 +2010,10 @@ DataFrame forest2aboveground(List x, DataFrame SpParams, double gdd = NA_REAL, b
   }
   // Resprouting trees (optional columns, NA for shrubs, herbs and non-resprouting trees)
   if(treeData.containsElementNamed("DBH_stump") && treeData.containsElementNamed("N_resprouts")) {
-    if(treeData.containsElementNamed("DBH_stump")) {
-      NumericVector treeDBHstump = treeData["DBH_stump"];
-      for(int i=0;i<ntree;i++) DBH_stump[i] = treeDBHstump[i];
-    }
-    if(treeData.containsElementNamed("N_resprouts")) {
-      NumericVector treeNresprouts = treeData["N_resprouts"];
-      for(int i=0;i<ntree;i++) N_resprouts[i] = treeNresprouts[i];
-    }
+    NumericVector treeDBHstump = treeData["DBH_stump"];
+    for(int i=0;i<ntree;i++) DBH_stump[i] = treeDBHstump[i];
+    NumericVector treeNresprouts = treeData["N_resprouts"];
+    for(int i=0;i<ntree;i++) N_resprouts[i] = treeNresprouts[i];
   }
   
   DataFrame above = DataFrame::create(_["SP"]=SP, _["N"] = N, _["DBH"] = DBH,

@@ -388,9 +388,13 @@ void updateStructuralVariables_c(ModelInput& x,
       }
     }
     //
+    // Stem density (N x N_resprouts for resprouting trees) for crown ratio, basal area and foliar allometries
+    //
+    std::vector<double> Nstems = treeStemDensity_c(N, x.above.DBH_stump, x.above.N_resprouts);
+    //
     //  Update tree crown ratio
     //
-    std::vector<double> crNew = treeCrownRatioAllometric_c(N, DBH, H, Acw, Bcw, Acr, B1cr, B2cr, B3cr, C1cr, C2cr);
+    std::vector<double> crNew = treeCrownRatioAllometric_c(Nstems, DBH, H, Acw, Bcw, Acr, B1cr, B2cr, B3cr, C1cr, C2cr);
     for(int j=0;j<numCohorts; j++) {
       if(!std::isnan(DBH[j]) && N[j]>0.0) {
         CR[j] = crNew[j];
@@ -400,10 +404,11 @@ void updateStructuralVariables_c(ModelInput& x,
     // Update tree leaf area target (and LAI_live) using leaf biomass allometries, which include larger tree competition effects
     // Store leaf biomass without competition (open crown) for hormonal regulation of cambium growth
     //
-    std::vector<double> ltba = largerTreeBasalArea_c(N, DBH, 1.0); //Allometries were calibrated including the target cohort
+    std::vector<double> ltba = largerTreeBasalArea_c(Nstems, DBH, 1.0); //Allometries were calibrated including the target cohort
     for(int j=0;j<numCohorts;j++) {
       if(!std::isnan(DBH[j]) && N[j]>0.0) {
-        double leafBiomassNoComp = Afbt[j]*pow(std::min(100.0,DBH[j]), Bfbt[j])*exp(-0.0001*std::min(10000.0,N[j]));//Correct for high density packing
+        double stemsPerInd = Nstems[j]/N[j]; // Number of stems per individual (N_resprouts for resprouting trees, 1 otherwise)
+        double leafBiomassNoComp = stemsPerInd*Afbt[j]*pow(std::min(100.0,DBH[j]), Bfbt[j])*exp(-0.0001*std::min(10000.0,Nstems[j]));//Correct for high density packing (per individual)
         LAI_nocomp[j] = x.paramsAnatomy.SLA[j]*leafBiomassNoComp*N[j]/10000.0; //LAI without competition effect
         x.internalAllocation.leafAreaTarget[j] = x.paramsAnatomy.SLA[j]*leafBiomassNoComp*exp(Cfbt[j]*ltba[j]); //Include competition effect in leaf biomass estimation
         // Update LAI_live using the target and living bud percent, if buds can be formed
@@ -733,7 +738,11 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
   //For survival model based on basal area
   double treeBasalArea = 0.0;
   for(int j=0;j<numCohorts;j++){
-    if(!std::isnan(DBH[j])) treeBasalArea += N[j]*3.141593*pow(DBH[j]/200,2.0);
+    if(!std::isnan(DBH[j])) {
+      double Nstems = N[j];
+      if(!std::isnan(x.above.DBH_stump[j]) && !std::isnan(x.above.N_resprouts[j])) Nstems = N[j]*x.above.N_resprouts[j];
+      treeBasalArea += Nstems*3.141593*pow(DBH[j]/200,2.0);
+    }
   }
 
   /////////////////////////////////////////////////////////////////////
