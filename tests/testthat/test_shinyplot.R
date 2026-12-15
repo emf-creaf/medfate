@@ -126,3 +126,39 @@ test_that("apps for single-day and forest objects are rendered", {
     expect_type(output$forest_plot$src, "character")
   })
 })
+
+test_that("dates selected by dragging are converted, clamped and widened", {
+  brush_dates <- medfate:::.shiny_brush_dates
+  dates <- seq(as.Date("2001-01-01"), as.Date("2001-12-31"), by = "day")
+  d <- function(x) as.numeric(as.Date(x))
+  expect_null(brush_dates(NULL, dates))
+  expect_equal(brush_dates(list(xmin = d("2001-03-01"), xmax = d("2001-04-10")), dates),
+               as.Date(c("2001-03-01", "2001-04-10")))
+  # Reversed and outside the simulation period
+  expect_equal(brush_dates(list(xmin = d("2002-02-01"), xmax = d("2001-11-01")), dates),
+               as.Date(c("2001-11-01", "2001-12-31")))
+  # Less than two days
+  expect_equal(brush_dates(list(xmin = d("2001-05-01") + 0.2, xmax = d("2001-05-01") + 0.4), dates),
+               as.Date(c("2001-05-01", "2001-05-02")))
+  expect_equal(brush_dates(list(xmin = d("2002-03-01"), xmax = d("2002-04-01")), dates),
+               as.Date(c("2001-12-30", "2001-12-31")))
+  # Subdaily plots (date-time axis, in seconds)
+  t <- function(x) as.numeric(as.POSIXct(x, tz = "UTC"))
+  expect_equal(brush_dates(list(xmin = t("2001-06-01 10:00"), xmax = t("2001-06-03 15:00")), dates, subdaily = TRUE),
+               as.Date(c("2001-06-01", "2001-06-03")))
+})
+
+test_that("plots can be downloaded as PNG", {
+  skip_on_cran()
+  is_png <- function(file) identical(readBin(file, "raw", 8), as.raw(c(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)))
+  shiny::testServer(shinyplot(G, exampleobs), {
+    set_inputs(session, eval_type = "E", eval_cohort = "T1_158", eval_tabs = "Scatter")
+    expect_true(is_png(output$results_plot_download))
+    expect_true(is_png(output$eval_plot_download))
+  })
+  shiny::testServer(shinyplot(exampleforest, SpParamsMED), {
+    session$setInputs(plot_main_type = "LeafAreaDensity", bycohort_check = FALSE, byspecies_check = FALSE,
+                      includeherbs_check = FALSE, includemist_check = FALSE)
+    expect_true(is_png(output$forest_plot_download))
+  })
+})

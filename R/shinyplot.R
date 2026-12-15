@@ -40,13 +40,66 @@
 .shiny_sidebar<-function(...) {
   bslib::sidebar(..., width = 320, bg = "#556B2F", fg = "#FFFFFF")
 }
-# Plot filling the available space, which can be expanded to full screen
-.shiny_plot_card<-function(outputId) {
+# Download button for the plot in output 'outputId'
+.shiny_download_button<-function(outputId) {
+  downloadButton(paste0(outputId, "_download"), label = "PNG",
+                 class = "btn-sm btn-outline-secondary")
+}
+# Plot filling the available space, which can be expanded to full screen.
+# With zoom = TRUE, dragging horizontally over the plot sets input '<outputId>_brush'
+# and double-clicking sets input '<outputId>_dblclick'
+.shiny_plot_card<-function(outputId, zoom = FALSE) {
   bslib::card(
-    plotOutput(outputId, height = "100%"),
+    bslib::card_header(
+      class = "d-flex justify-content-between align-items-center",
+      if(zoom) span(class = "small text-muted", "Drag to zoom · double-click to reset") else span(),
+      .shiny_download_button(outputId)
+    ),
+    plotOutput(outputId, height = "100%",
+               brush = if(zoom) brushOpts(paste0(outputId, "_brush"), direction = "x", resetOnNew = TRUE),
+               dblclick = if(zoom) paste0(outputId, "_dblclick")),
     full_screen = TRUE,
     min_height = 350
   )
+}
+# Saves a ggplot as PNG, with the size of the plot shown in output 'outputId' (if known) 
+# and twice its resolution, so that it looks as on screen
+.shiny_save_plot<-function(file, plot, session, outputId) {
+  width <- session$clientData[[paste0("output_", outputId, "_width")]]
+  height <- session$clientData[[paste0("output_", outputId, "_height")]]
+  if(is.null(width) || is.null(height) || width==0 || height==0) {
+    width <- 9*.shiny_plot_res()
+    height <- 6*.shiny_plot_res()
+  }
+  ggsave(file, plot = plot, device = "png",
+         width = width/.shiny_plot_res(), height = height/.shiny_plot_res(), units = "in",
+         dpi = 2*.shiny_plot_res(), bg = "white")
+}
+# Download handler for the ggplot returned by 'plot_fun', shown in output 'outputId'
+.shiny_download_handler<-function(plot_fun, filename_fun, session, outputId) {
+  downloadHandler(
+    filename = filename_fun,
+    content = function(file) .shiny_save_plot(file, plot_fun(), session, outputId)
+  )
+}
+# Date range selected by dragging over a plot whose x axis is a date (daily plots) or
+# date-time (subdaily plots). Returns NULL if nothing is selected
+.shiny_brush_dates<-function(brush, dates, subdaily = FALSE) {
+  if(is.null(brush) || is.null(brush$xmin) || is.null(brush$xmax)) return(NULL)
+  x <- sort(c(brush$xmin, brush$xmax))
+  if(subdaily) x <- as.Date(as.POSIXct(x, origin = "1970-01-01"))
+  else x <- as.Date(round(x), origin = "1970-01-01")
+  date_min <- min(dates)
+  date_max <- max(dates)
+  x[1] <- min(max(x[1], date_min), date_max)
+  x[2] <- min(max(x[2], date_min), date_max)
+  # At least two days
+  if(x[2] <= x[1]) {
+    if(x[1] < date_max) x[2] <- x[1] + 1
+    else x[1] <- x[2] - 1
+  }
+  x[1] <- max(x[1], date_min)
+  return(x)
 }
 # Javascript condition: the value of an input is among a set of values
 .shiny_input_in<-function(inputId, values) {
@@ -124,11 +177,15 @@
       updateSelectInput(session, "plot_var",
                         choices = plot_choices())
     })
-    output$spatial_plot <- renderPlot({
+    spatial_ggplot <- reactive({
       # Keep the previous plot until the variable list matches the selected category
       req(input$plot_var %in% plot_choices(), cancelOutput = TRUE)
-      plot(out, type = input$plot_var, bySpecies = input$byspecies_check)
-    }, res = .shiny_plot_res())
+      plot(out, type = input$plot_var, bySpecies = isTRUE(input$byspecies_check))
+    })
+    output$spatial_plot <- renderPlot(spatial_ggplot(), res = .shiny_plot_res())
+    output$spatial_plot_download <- .shiny_download_handler(spatial_ggplot,
+                                                            function() paste0(input$plot_var, ".png"),
+                                                            session, "spatial_plot")
   }
   
   shinyApp(ui = ui, server = server)
@@ -360,7 +417,7 @@
     sidebar_panels <- c(sidebar_panels, list(plants_panel))
   }
   results_sidebar <- .shiny_sidebar(do.call(bslib::accordion, c(sidebar_panels, list(open = TRUE))))
-  results_card <- .shiny_plot_card("results_plot")
+  results_card <- .shiny_plot_card("results_plot", zoom = TRUE)
   
   eval_choices = c()
   if(!is.null(measuredData)) {
@@ -435,10 +492,18 @@
       )
     )
     evaluation_card <- bslib::navset_card_tab(
+      id = "eval_tabs",
       full_screen = TRUE,
       bslib::nav_panel("Dynamic", plotOutput("dynamic_eval_plot", height = "100%")),
-      bslib::nav_panel("Scatter", plotOutput("scatter_eval_plot", height = "100%")), 
-      bslib::nav_panel("Stats", verbatimTextOutput("eval_stats"))
+      bslib::nav_panel("Scatter", plotOutput("scatter_eval_plot", height = "100%")),
+      bslib::nav_panel("Stats", verbatimTextOutput("eval_stats")),
+      bslib::nav_spacer(),
+      bslib::nav_item(
+        conditionalPanel(
+          condition = "input.eval_tabs != 'Stats'",
+          .shiny_download_button("eval_plot")
+        )
+      )
     )
     ui <- bslib::page_navbar(
       title = "Interactive plots",
@@ -489,7 +554,7 @@
     observeEvent(input$cohorts_none, {
       updateSelectizeInput(session, "cohort_selection", selected = character(0))
     })
-    output$results_plot <- renderPlot({
+    results_ggplot <- reactive({
       # Keep the previous plot until the variable list matches the selected category
       req(input$plot_type %in% plot_choices(), cancelOutput = TRUE)
       cohorts_sel = NULL
@@ -504,7 +569,21 @@
            subdaily = is_subdaily(),
            cohorts = cohorts_sel,
            bySpecies = isTRUE(input$byspecies_check))
-    }, res = .shiny_plot_res())
+    })
+    output$results_plot <- renderPlot(results_ggplot(), res = .shiny_plot_res())
+    output$results_plot_download <- .shiny_download_handler(results_ggplot,
+                                                            function() paste0(input$plot_type, ".png"),
+                                                            session, "results_plot")
+    # Zoom: the dates selected by dragging over the plot define the date range
+    observeEvent(input$results_plot_brush, {
+      # Forest structure plots are drawn by simulation step, not by date
+      if(input$plot_main_type == "Forest structure & composition") return()
+      date_lim <- .shiny_brush_dates(input$results_plot_brush, dates_out, is_subdaily())
+      if(!is.null(date_lim)) updateSliderInput(session, "date_range", value = date_lim)
+    })
+    observeEvent(input$results_plot_dblclick, {
+      updateSliderInput(session, "date_range", value = range(dates_out))
+    })
     if(!is.null(measuredData)) {
       # Cohorts with observations for the selected evaluation type (NULL for stand-level variables)
       eval_cohort_choices <- reactive({
@@ -529,21 +608,36 @@
         req(input$eval_cohort %in% eval_cohort_choices(), cancelOutput = TRUE)
         input$eval_cohort
       })
-      output$dynamic_eval_plot <- renderPlot(
-        evaluation_plot(out, measuredData, 
+      eval_dynamic_ggplot <- reactive(
+        evaluation_plot(out, measuredData,
                         type = req(input$eval_type),
                         temporalResolution = input$eval_summary_type,
                         cohort = eval_cohort(),
-                        plotType = "dynamics"),
-        res = .shiny_plot_res()
+                        plotType = "dynamics")
       )
-      output$scatter_eval_plot <- renderPlot(
-        evaluation_plot(out, measuredData, 
+      eval_scatter_ggplot <- reactive(
+        evaluation_plot(out, measuredData,
                         type = req(input$eval_type),
                         temporalResolution = input$eval_summary_type,
                         cohort = eval_cohort(),
-                        plotType = "scatter"),
-        res = .shiny_plot_res()
+                        plotType = "scatter")
+      )
+      output$dynamic_eval_plot <- renderPlot(eval_dynamic_ggplot(), res = .shiny_plot_res())
+      output$scatter_eval_plot <- renderPlot(eval_scatter_ggplot(), res = .shiny_plot_res())
+      # Download of the plot in the selected tab, with the size of that plot on screen
+      eval_scatter_selected <- function() identical(input$eval_tabs, "Scatter")
+      output$eval_plot_download <- downloadHandler(
+        filename = function() {
+          paste0(paste(c("evaluation", input$eval_type, eval_cohort(),
+                         ifelse(eval_scatter_selected(), "scatter", "dynamic")), collapse = "_"), ".png")
+        },
+        content = function(file) {
+          if(eval_scatter_selected()) {
+            .shiny_save_plot(file, eval_scatter_ggplot(), session, "scatter_eval_plot")
+          } else {
+            .shiny_save_plot(file, eval_dynamic_ggplot(), session, "dynamic_eval_plot")
+          }
+        }
       )
       output$eval_stats <- renderPrint({
         evaluation_stats(out, measuredData, 

@@ -107,14 +107,18 @@ shinyplot.forest<-function(x, SpParams, ...){
     )
   )
   server <- function(input, output, session) {
-    output$forest_plot <- renderPlot({
+    forest_ggplot <- reactive({
       plot(x, SpParams = SpParams, 
            type = input$plot_main_type, 
            byCohorts = input$bycohort_check,
            bySpecies = input$byspecies_check,
            includeHerbs = input$includeherbs_check,
            includeMistletoes = input$includemist_check)
-    }, res = .shiny_plot_res())
+    })
+    output$forest_plot <- renderPlot(forest_ggplot(), res = .shiny_plot_res())
+    output$forest_plot_download <- .shiny_download_handler(forest_ggplot, 
+                                                           function() paste0(input$plot_main_type, ".png"),
+                                                           session, "forest_plot")
     output$summary <- renderPrint({
       summary(x, SpParams)
     })

@@ -3,6 +3,7 @@
 * Resprouting tree density/shrub cover limited to maximum recruitment density/cover
 * New plots for weather input
 * New layout of shinyplot() apps, based on package 'bslib'
+* Download button and drag-to-zoom in shinyplot() apps
 * Control parameters for temperature dependence of Farquhar photosynthesis submodel
 * Bug correction: soil energy balance for the bottom layer
 * Bug correction: watershed_runner and accumulate() in communication structures
