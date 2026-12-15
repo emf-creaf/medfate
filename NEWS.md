@@ -1,6 +1,7 @@
 # medfate 5.3.0
 * Resprouting tree density/shrub cover limited to maximum recruitment density/cover
 * Tree basal area, crown ratio, foliar biomass and LAI use stem density (N x N_resprouts) for resprouting trees (non-missing `DBH_stump` and `N_resprouts`), both in forest-level functions and in growth simulations
+* In growth simulations, sapwood area growth of resprouting trees is split among resprouts when updating DBH
 * Carbon compartments (sapwood, heartwood, aboveground and belowground wood) account for resprouting trees: aboveground heartwood uses `N_resprouts` stems of diameter `DBH`, belowground heartwood uses `DBH_stump`, and aboveground sapwood area is limited by the sum of cross-sectional areas of resprouts
 
 

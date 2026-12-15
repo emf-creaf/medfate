@@ -367,12 +367,18 @@ void updateStructuralVariables_c(ModelInput& x,
 
   if(treeDynamics) {
     //
-    // Update tree DBH
+    // Stem density (N x N_resprouts for resprouting trees) for DBH update, crown ratio, basal area and foliar allometries
+    //
+    std::vector<double> Nstems = treeStemDensity_c(N, x.above.DBH_stump, x.above.N_resprouts);
+    //
+    // Update tree DBH (for resprouting trees, sapwood area growth is split among resprouts)
     //
     std::vector<double> deltaDBH(numCohorts, 0.0);
     for(int j=0;j<numCohorts; j++) {
       if(!std::isnan(DBH[j]) && N[j]>0.0) {
-        deltaDBH[j] = 2.0*sqrt(pow(DBH[j]/2.0,2.0)+(deltaSAgrowth[j]/M_PI)) - DBH[j];
+        double stemsPerInd = Nstems[j]/N[j];
+        double deltaSAstem = (stemsPerInd > 0.0) ? deltaSAgrowth[j]/stemsPerInd : deltaSAgrowth[j];
+        deltaDBH[j] = 2.0*sqrt(pow(DBH[j]/2.0,2.0)+(deltaSAstem/M_PI)) - DBH[j];
         DBH[j] = DBH[j] + deltaDBH[j];
         // Rcout<< DBH[j]<<"\n";
       }
@@ -387,10 +393,6 @@ void updateStructuralVariables_c(ModelInput& x,
         H[j] = H[j] + fHD*deltaDBH[j];
       }
     }
-    //
-    // Stem density (N x N_resprouts for resprouting trees) for crown ratio, basal area and foliar allometries
-    //
-    std::vector<double> Nstems = treeStemDensity_c(N, x.above.DBH_stump, x.above.N_resprouts);
     //
     //  Update tree crown ratio
     //
