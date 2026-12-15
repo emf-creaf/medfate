@@ -306,7 +306,7 @@ plot.pwb<-function(x, type="PlantTranspiration", cohorts = NULL, bySpecies = FAL
     return(.plot_plant_phenology(OM, 
                                  type, dates = dates, 
                                  xlim = xlim, ylim=ylim, xlab=xlab, ylab=ylab, 
-                                 summary.freq = summary.freq, ...))
+                                 summary.freq = NULL, ...))
   }
   else if(type %in% c("PlantLAI","PlantLAIlive","PlantTranspiration","PlantNetPhotosynthesis", "PlantGrossPhotosynthesis",
                       "PlantAbsorbedSWR","PlantNetLWR")) {
@@ -508,10 +508,18 @@ plot.fordyn<-function(x, type="StandBasalArea",
   
   if(type %in% TYPES_GROWTH) {
     
-    if(is.null(cohorts))  cohorts = row.names(x$GrowthResults[[1]]$growthInput$cohorts)
+    if(is.null(cohorts))  {
+      cohorts <- character(0)
+      spnames <- character(0)
+      for(i in 1:length(x$GrowthResults)) {
+        cohorts <- unique(c(cohorts,row.names(x$GrowthResults[[i]]$growthInput$cohorts)))
+        spnames <- unique(c(spnames,as.character(x$GrowthResults[[i]]$growthInput$cohorts[cohorts,"Name"])))
+      }
+    } else {
+      spnames = as.character(x$GrowthResults[[1]]$growthInput$cohorts[cohorts,"Name"])
+    }
     PlantsLAI = summary(x, freq = "days", output = "Plants$LAI")[,cohorts,drop=FALSE]
     PlantsLAIlive = summary(x, freq = "days", output = "Plants$LAIlive")[,cohorts,drop=FALSE]
-    spnames = as.character(x$GrowthResults[[1]]$growthInput$cohorts[cohorts,"Name"])
     input_soil = x$GrowthResults[[1]]$growthInput$soil
     
     if(type %in% .getWeatherPlotTypes()) {
@@ -585,7 +593,7 @@ plot.fordyn<-function(x, type="StandBasalArea",
       return(.plot_plant_phenology(OM,
                                    type = type, dates = dates, 
                                    xlim = xlim, ylim=ylim, xlab=xlab, ylab=ylab, 
-                                   summary.freq = summary.freq, ...))
+                                   summary.freq = NULL, ...))
     }
     else if(type %in% c("PlantLAI","PlantLAIlive","PlantTranspiration","PlantNetPhotosynthesis", "PlantGrossPhotosynthesis",
                         "PlantAbsorbedSWR","PlantNetLWR")) {

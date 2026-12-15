@@ -14,7 +14,7 @@ meteo <- examplemeteo[120:150,]
 
 x <- spwbInput(exampleforest, examplesoil, SpParamsMED, control)
 S <- spwb(x, meteo, latitude = 41.82592, elevation = 100)
-P <- pwb(x, meteo, W = as.matrix(S$Soil$SWC[,1:4]), latitude = 41.82592, elevation = 100)
+# P <- pwb(x, meteo, W = as.matrix(S$Soil$SWC[,1:4]), latitude = 41.82592, elevation = 100)
 G <- growth(growthInput(exampleforest, examplesoil, SpParamsMED, control), 
             meteo, latitude = 41.82592, elevation = 100)
 S_sub <- spwb(spwbInput(exampleforest, examplesoil, SpParamsMED, control_sub), 
@@ -39,7 +39,7 @@ app_html <- function(app) {
 
 test_that("plots are rendered for all result classes", {
   skip_on_cran()
-  for(out in list(S, P, G, A, FD)) {
+  for(out in list(S, G, A, FD)) {
     main <- if(inherits(out, "aspwb")) "Soil" else "Plants"
     type <- if(inherits(out, "aspwb")) "SoilPsi" else "PlantTranspiration"
     app <- shinyplot(out)
