@@ -22,7 +22,10 @@
 #' Species also require a minimum amount of light at the ground level.}
 #'   \item{\code{regeneration_resprouting} evaluates resprouting occurs after “mortality” from die-back (including drought- or pathogen-induced dessication), 
 #' cutting or burning of the aerial part in a species with resprouting ability, 
-#' but not after carbon starvation or baseline mortality (unspecific mortality causes).}
+#' but not after carbon starvation or baseline mortality (unspecific mortality causes). 
+#' Resprouting tree cohorts have a density (\code{N}) equal to the number of surviving stumps, a stump diameter (\code{DBHStump}) equal to the diameter of 
+#' the dead or cut trees (or their stump diameter, if they were already resprouts) and a number of resprouts per stump (\code{NResprouts}) that depends on stump area 
+#' (with a minimum of one resprout per stump and a maximum given by control parameter \code{maxResproutsPerStump}).}
 #' }
 #' 
 #' @return 
@@ -414,13 +417,24 @@ regeneration_resprouting <- function(forest, internalMortality, SpParams, contro
   resp_clip_shrubs <- species_parameter(forest$shrubData$Species, SpParams, "RespClip")
   resp_clip_shrubs[is.na(resp_clip_shrubs)] <- 0
   
-  # Resprouting survivorship (fire + dessication)
+  # Stump diameter: DBH of the dying/cut tree, or its stump diameter if it was already a resprout
+  DBH_stump <- forest$treeData$DBH
+  if(all(c("DBHStump", "NResprouts") %in% names(forest$treeData))) {
+    wasResprout <- !is.na(forest$treeData$DBHStump) & !is.na(forest$treeData$NResprouts)
+    DBH_stump[wasResprout] <- forest$treeData$DBHStump[wasResprout]
+  }
+  # Number of resprouts per stump: resprouting vigor depends on cm2 of stump area 
+  # (at least one resprout per stump and at most control$maxResproutsPerStump)
+  maxResproutsPerStump <- control$maxResproutsPerStump
+  if(is.null(maxResproutsPerStump)) maxResproutsPerStump <- 50 # Control lists from previous versions
+  N_resprouts <- pmin(maxResproutsPerStump, pmax(1, pi*(DBH_stump/2)^2*1.82*10^(-0.53*2)))
+  
+  # Surviving stumps after mortality (fire + dessication)
   N_resprouting_stumps <- internalMortality$N_resprouting_stumps
   if(n_trees>0) {
-    # Resprouting vigor depends on cm2 of stump area
-    N_resprouting <- N_resprouting_stumps[1:n_trees]*pi*(forest$treeData$DBH/2)^2*1.82*10^(-0.053*5) 
+    N_stumps <- N_resprouting_stumps[1:n_trees]
   } else { 
-    N_resprouting <- numeric(0)
+    N_stumps <- numeric(0)
   }
   Cover_resprouting_stumps <- internalMortality$Cover_resprouting_stumps
   if(n_shrubs>0) {
@@ -429,16 +443,16 @@ regeneration_resprouting <- function(forest, internalMortality, SpParams, contro
     Cover_resprouting <- numeric(0)
   }
   if(!is.null(management_results)) { ## Add tree/shrub cuts
-    N_surv_cut <- management_results$N_tree_cut*resp_clip_trees
-    N_resprouting_cut <- N_surv_cut*pi*(forest$treeData$DBH/2)^2*1.82*10^(-0.053*5) 
-    N_resprouting <- N_resprouting + N_resprouting_cut
+    N_stumps <- N_stumps + management_results$N_tree_cut*resp_clip_trees
     Cover_resprouting <- Cover_resprouting + management_results$Cover_shrub_cut*resp_clip_shrubs
   }
   
   # Copy forest to inherit species and belowground information
   resp_forest <- emptyforest()
   resp_forest$treeData <- forest$treeData
-  resp_forest$treeData$N <- N_resprouting
+  resp_forest$treeData$N <- N_stumps
+  resp_forest$treeData$DBHStump <- DBH_stump
+  resp_forest$treeData$NResprouts <- N_resprouts
   resp_forest$treeData$DBH <- species_parameter(resp_forest$treeData$Species, SpParams, "RecrTreeDBH")
   resp_forest$treeData$DBH[is.na(resp_forest$treeData$DBH)] <- control$recrTreeDBH
   resp_forest$treeData$Height <- species_parameter(resp_forest$treeData$Species, SpParams, "RecrTreeHeight")
@@ -474,10 +488,6 @@ regeneration_resprouting <- function(forest, internalMortality, SpParams, contro
     resp_forest <- forest_mergeShrubs(resp_forest, byHeightclass = TRUE)
   }
   
-  RecrTreeDensity <- species_parameter(resp_forest$treeData$Species, SpParams, "RecrTreeDensity")
-  RecrTreeDensity[is.na(RecrTreeDensity)] <- control$recrTreeDensity
-  resp_forest$treeData$N <- pmin(RecrTreeDensity, resp_forest$treeData$N) #Truncates maximum tree density 
-
   RecrShrubCover <- species_parameter(resp_forest$shrubData$Species, SpParams, "RecrShrubCover")
   RecrShrubCover[is.na(RecrShrubCover)] <- control$recrShrubCover
   resp_forest$shrubData$Cover <- pmin(RecrShrubCover, resp_forest$shrubData$Cover) #Truncates maximum shrub cover 

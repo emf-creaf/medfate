@@ -43,12 +43,14 @@
 #' 
 #' @return A list of class \code{fordyn} with the following elements:
 #' \itemize{
-#'   \item{\code{"StandSummary"}: A data frame with stand-level summaries (tree basal area, tree density, shrub cover, etc.) at the beginning of the simulation and after each simulated year.}
-#'   \item{\code{"SpeciesSummary"}: A data frame with species-level summaries (tree basal area, tree density, shrub cover, etc.) at the beginning of the simulation and after each simulated year.}
-#'   \item{\code{"CohortSummary"}: A data frame with cohort-level summaries (tree basal area, tree density, shrub cover, etc.) at the beginning of the simulation and after each simulated year.}
-#'   \item{\code{"TreeTable"}: A data frame with tree-cohort data (species, density, diameter, height, etc.) at the beginning of the simulation (if any) and after each simulated year.}
+#'   \item{\code{"StandSummary"}: A data frame with stand-level summaries (tree basal area, tree density, tree stem density, shrub cover, etc.) at the beginning of the simulation and after each simulated year.
+#'   Tree density (\code{TreeDensityLive}) counts individuals (i.e. stumps in the case of resprouting trees), whereas stem density (\code{TreeStemDensityLive}) also accounts for resprouts. 
+#'   Live tree basal area (\code{TreeBasalAreaLive}) is calculated using stem density.}
+#'   \item{\code{"SpeciesSummary"}: A data frame with species-level summaries (tree basal area, tree density, tree stem density, shrub cover, etc.) at the beginning of the simulation and after each simulated year.}
+#'   \item{\code{"CohortSummary"}: A data frame with cohort-level summaries (tree basal area, tree density, tree stem density, shrub cover, etc.) at the beginning of the simulation and after each simulated year.}
+#'   \item{\code{"TreeTable"}: A data frame with tree-cohort data (species, density, diameter, height, stump diameter and number of resprouts per stump, etc.) at the beginning of the simulation (if any) and after each simulated year.}
 #'   \item{\code{"DeadTreeTable"}: A data frame with dead tree-cohort data (species, density, diameter, height, etc.) at the beginning of the simulation and after each simulated year.}
-#'   \item{\code{"CutTreeTable"}: A data frame with cut tree data (species, density, diameter, height, etc.) after each simulated year.}
+#'   \item{\code{"CutTreeTable"}: A data frame with cut tree data (species, density, diameter, height, stump diameter and number of resprouts per stump, etc.) after each simulated year.}
 #'   \item{\code{"ShrubTable"}: A data frame with shrub-cohort data (species, density, cover, height, etc.) at the beginning of the simulation and after each simulated year.}
 #'   \item{\code{"DeadShrubTable"}: A data frame with dead shrub-cohort data (species, density, cover, height, etc.) at the beginning of the simulation (if any) and after each simulated year.}
 #'   \item{\code{"CutShrubTable"}: A data frame with cut shrub data (species, density, cover, height, etc.) after each simulated year.}
@@ -229,6 +231,7 @@ fordyn<-function(forest, soil, SpParams,
     forest$treeData$N  <- xo$above$N[isTree]
     forest$treeData$DBH  <- xo$above$DBH[isTree]
     forest$treeData$Height  <- xo$above$H[isTree]
+    if("N_resprouts" %in% names(xo$above)) forest$treeData$NResprouts <- xo$above$N_resprouts[isTree] # Self-thinning of resprouts
     forest$treeData$Z50  <- xo$below$Z50[isTree]
     forest$treeData$Z95  <- xo$below$Z95[isTree]
     forest$treeData$Z100  <- xo$below$Z100[isTree]

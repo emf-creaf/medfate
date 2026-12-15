@@ -8,6 +8,9 @@
 #' @param keepCohortsWithObsID Logical flag to indicate that cohorts with non-missin ObsID should be spared from merging.
 #' 
 #' @details Tree DBH classes are defined in 5-cm intervals, whereas shrub/herb height classes are defined in 10-cm intervals.
+#' If \code{treeData} contains columns \code{DBHStump} and \code{NResprouts}, resprouting tree cohorts (non-missing values in both columns) are 
+#' merged separately from the remaining tree cohorts, and their stump diameter (quadratic mean) and number of resprouts per stump are aggregated so that 
+#' stump basal area and stem density are preserved.
 #' Tree DBH and shrub/herb height classes are defined up to a specific size (i.e. larger plants are not merged) 
 #' corresponding to 52.5 cm and 90 cm, respectively.
 #' 
@@ -70,6 +73,12 @@ forest_mergeTrees<-function(x, byDBHclass = TRUE, keepCohortsWithObsID = FALSE) 
       if("ObsID" %in% names(x)) {
         y$ObsID <- rep(as.character(NA), nrow(y)) 
       }
+      if("DBHStump" %in% names(x)) { # Quadratic mean (preserves stump basal area)
+        y$DBHStump <- sqrt(as.numeric(tapply(x$N*x$DBHStump^2, x$Species, FUN = sum))/Nsp)
+      }
+      if("NResprouts" %in% names(x)) { # Preserves stem density
+        y$NResprouts <- as.numeric(tapply(x$N*x$NResprouts, x$Species, FUN = sum))/Nsp
+      }
       return(y)
     }
     return(x)
@@ -106,6 +115,8 @@ forest_mergeTrees<-function(x, byDBHclass = TRUE, keepCohortsWithObsID = FALSE) 
     if("FuelLoading" %in% names(x)) y$FuelLoading <- x$FuelLoading[nosel]
     if("Age" %in% names(x)) y$Age <- x$Age[nosel]
     if("ObsID" %in% names(x)) y$ObsID <- x$ObsID[nosel]
+    if("DBHStump" %in% names(x)) y$DBHStump <- x$DBHStump[nosel]
+    if("NResprouts" %in% names(x)) y$NResprouts <- x$NResprouts[nosel]
     if(sum(sel0a)>0) y <- rbind(y, mergeTreesSize(x[sel0a,, drop = FALSE]))
     if(sum(sel0b)>0) y <- rbind(y, mergeTreesSize(x[sel0b,, drop = FALSE]))
     if(sum(sel1a)>0) y <- rbind(y, mergeTreesSize(x[sel1a,, drop = FALSE]))
@@ -137,11 +148,8 @@ forest_mergeTrees<-function(x, byDBHclass = TRUE, keepCohortsWithObsID = FALSE) 
       td <- td[is.na(td$ObsID), , drop = FALSE]
     }
   }
-  ntree <- nrow(td)
-  x2 <- x
-  if(ntree>0) {
-    if(any(is.na(td$DBH))) stop("Missing values in DBH")
-    if(any(is.na(td$N))) stop("Missing values in N")
+  mergeTreeGroup <- function(td) {
+    if(nrow(td)==0) return(td)
     if(byDBHclass) {
       td_merged <- mergeTreesBySizeClass(td)
     } else {
@@ -180,6 +188,28 @@ forest_mergeTrees<-function(x, byDBHclass = TRUE, keepCohortsWithObsID = FALSE) 
       if("ObsID" %in% names(td)) {
         td_merged$ObsID <- rep(as.character(NA), nrow(td_merged)) 
       }
+      if("DBHStump" %in% names(td)) { # Quadratic mean (preserves stump basal area)
+        td_merged$DBHStump <- sqrt(as.numeric(tapply(td$N*td$DBHStump^2, td$Species, FUN = sum))/Nsp)
+      }
+      if("NResprouts" %in% names(td)) { # Preserves stem density
+        td_merged$NResprouts <- as.numeric(tapply(td$N*td$NResprouts, td$Species, FUN = sum))/Nsp
+      }
+    }
+    return(td_merged)
+  }
+  ntree <- nrow(td)
+  x2 <- x
+  if(ntree>0) {
+    if(any(is.na(td$DBH))) stop("Missing values in DBH")
+    if(any(is.na(td$N))) stop("Missing values in N")
+    if(all(c("DBHStump", "NResprouts") %in% names(td))) {
+      # Resprouting and non-resprouting cohorts are merged separately
+      isResprout <- !is.na(td$DBHStump) & !is.na(td$NResprouts)
+      groups <- list(td[!isResprout, , drop = FALSE], td[isResprout, , drop = FALSE])
+      groups <- groups[sapply(groups, nrow) > 0]
+      td_merged <- do.call(rbind, lapply(groups, mergeTreeGroup))
+    } else {
+      td_merged <- mergeTreeGroup(td)
     }
     if(!is.null(td_spared)) {
       x2$treeData <- rbind(td_spared, td_merged)

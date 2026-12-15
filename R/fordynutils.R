@@ -368,6 +368,7 @@
                              "Species" = rep(NA, length(cohnames)),
                              "Cohort" = cohnames,
                              "TreeDensityLive" = rep(0, length(cohnames)),
+                             "TreeStemDensityLive" = rep(0, length(cohnames)),
                              "TreeBasalAreaLive"= rep(0, length(cohnames)),
                              "ShrubCoverLive"= rep(0, length(cohnames)),
                              "BasalAreaDead" = rep(0, length(cohnames)),
@@ -378,16 +379,20 @@
   cohortSummary$ShrubCoverDead[isTree] = NA
   cohortSummary$ShrubCoverCut[isTree] = NA
   cohortSummary$TreeDensityLive[!isTree] = NA
+  cohortSummary$TreeStemDensityLive[!isTree] = NA
   cohortSummary$TreeBasalAreaLive[!isTree] = NA
   cohortSummary$BasalAreaDead[!isTree] = NA
   cohortSummary$BasalAreaCut[!isTree] = NA
   
-  ba_live = .treeBasalArea(treeTableYear$N, treeTableYear$DBH)
+  # Stem density (including resprouts) is used for live basal area
+  stems_live = .stemDensity(treeTableYear$N, treeTableYear$DBHStump, treeTableYear$NResprouts)
+  ba_live = .treeBasalArea(stems_live, treeTableYear$DBH)
   for(i in 1:nrow(treeTableYear)) {
     icoh = which(cohortSummary$Cohort==treeTableYear$Cohort[i])
     cohortSummary$Cohort[icoh] = treeTableYear$Cohort[i]
     cohortSummary$Species[icoh] = treeTableYear$Species[i]
     cohortSummary$TreeDensityLive[icoh] = treeTableYear$N[i]
+    cohortSummary$TreeStemDensityLive[icoh] = stems_live[i]
     cohortSummary$TreeBasalAreaLive[icoh] = ba_live[i]
   }
   for(i in 1:nrow(shrubTableYear)) {
@@ -430,6 +435,7 @@
 }
 .summarizeSpecies<-function(step, cohSum, x, SpParams) {
   nl_sp = tapply(cohSum$TreeDensityLive, cohSum$Species, sum, na.rm=FALSE)
+  nsl_sp = tapply(cohSum$TreeStemDensityLive, cohSum$Species, sum, na.rm=FALSE)
   bal_sp = tapply(cohSum$TreeBasalAreaLive, cohSum$Species, sum, na.rm=FALSE)
   bad_sp = tapply(cohSum$BasalAreaDead, cohSum$Species, sum, na.rm=FALSE)
   bac_sp = tapply(cohSum$BasalAreaCut, cohSum$Species, sum, na.rm=FALSE)
@@ -440,6 +446,7 @@
                          "Species" = names(bal_sp),
                          "NumCohorts" = as.numeric(table(cohSum$Species)),
                          "TreeDensityLive"= as.numeric(nl_sp),
+                         "TreeStemDensityLive"= as.numeric(nsl_sp),
                          "TreeBasalAreaLive"= as.numeric(bal_sp),
                          "ShrubCoverLive"= as.numeric(shl_sp),
                          "BasalAreaDead" = as.numeric(bad_sp),
@@ -459,6 +466,7 @@
                             "NumShrubSpecies" = length(unique(x$above$SP[!isTree])),
                             "NumShrubCohorts" = sum(!isTree),
                             "TreeDensityLive"= sum(cohSum$TreeDensityLive, na.rm = TRUE),
+                            "TreeStemDensityLive"= sum(cohSum$TreeStemDensityLive, na.rm = TRUE),
                             "TreeBasalAreaLive"= sum(cohSum$TreeBasalAreaLive, na.rm = TRUE),
                             "DominantTreeHeight"= domH,
                             "DominantTreeDiameter"= domDBH,
@@ -471,6 +479,22 @@
                             "ShrubCoverCut" = sum(cohSum$ShrubCoverCut, na.rm=TRUE))
 }
 
+.addResproutColumns<-function(tab, x, range) {
+  n <- length(range)
+  tab$DBHStump <- as.numeric(rep(NA, n))
+  tab$NResprouts <- as.numeric(rep(NA, n))
+  if(n > 0) {
+    if("DBH_stump" %in% names(x$above)) tab$DBHStump <- x$above$DBH_stump[range]
+    if("N_resprouts" %in% names(x$above)) tab$NResprouts <- x$above$N_resprouts[range]
+  }
+  return(tab)
+}
+.stemDensity<-function(N, DBHStump, NResprouts) {
+  isResprout <- !is.na(DBHStump) & !is.na(NResprouts)
+  stems <- N
+  stems[isResprout] <- N[isResprout]*NResprouts[isResprout]
+  return(stems)
+}
 .createTreeTable<-function(step, year, x) {
   range <- numeric(0)
   ctype  <- .cohortType(row.names(x$cohorts))
@@ -487,6 +511,7 @@
                  Z50 = x$below$Z50[range],
                  Z95 = x$below$Z95[range],
                  Z100 = x$below$Z100[range])
+  tt <- .addResproutColumns(tt, x, range)
   if("Age" %in% names(x$above)) {
     tt$Age <- x$above$Age[range]
   } else {
@@ -548,6 +573,7 @@
                  Z50 = x$below$Z50[range],
                  Z95 = x$below$Z95[range],
                  Z100 = x$below$Z100[range])
+  ctt <- .addResproutColumns(ctt, x, range)
   if("Age" %in% names(x$above)) {
     ctt$Age <- x$above$Age[range]
   } else {

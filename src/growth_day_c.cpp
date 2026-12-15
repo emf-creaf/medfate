@@ -291,14 +291,17 @@ void closePlantBiomassBalance_c(InitialFinalCarbonCompartments& initialFinalCC,
                                 ModelInput& x,
                                 std::vector<double>& LabileCarbonBalance,
                                 std::vector<double>& LeafBiomassBalance,
-                                std::vector<double>& FineRootBiomassBalance) {
+                                std::vector<double>& FineRootBiomassBalance,
+                                const std::vector<double>& ResproutThinningLoss,
+                                const std::vector<double>& ResproutThinningSapwoodLoss) {
   int numCohorts = x.cohorts.CohortCode.size();
   
   fillCarbonCompartments_c(initialFinalCC.ccFin_g_ind, x, units_g_ind);
 
   //PLANT BIOMASS balance (g_ind)
   for(int j=0; j<numCohorts;j++) {
-    double sapwoodBiomassBalance = initialFinalCC.ccFin_g_ind.SapwoodStructuralBiomass[j] - pbb.InitialSapwoodBiomass[j];
+    // Sapwood lost by self-thinning of resprouts is accounted as mortality, not as individual sapwood balance
+    double sapwoodBiomassBalance = initialFinalCC.ccFin_g_ind.SapwoodStructuralBiomass[j] - pbb.InitialSapwoodBiomass[j] + ResproutThinningSapwoodLoss[j];
     pbb.StructuralBiomassChange[j] = initialFinalCC.ccFin_g_ind.StructuralBiomass[j] - pbb.InitialStructuralBiomass[j];
     pbb.LabileBiomassChange[j] = initialFinalCC.ccFin_g_ind.LabileBiomass[j] - pbb.InitialLabileBiomass[j];
     pbb.PlantBiomassChange[j] = initialFinalCC.ccFin_g_ind.TotalBiomass[j] - pbb.InitialPlantBiomass[j];
@@ -310,6 +313,8 @@ void closePlantBiomassBalance_c(InitialFinalCarbonCompartments& initialFinalCC,
 
     //Biomass loss as the decrease in density multiplied by the total biomass after including individual biomass changes (g/m2)
     pbb.MortalityBiomassLoss[j] = (pbb.InitialDensity[j] - x.above.N[j])*(pbb.InitialPlantBiomass[j]+pbb.PlantBiomassBalance[j])/(10000.0);
+    //Add biomass loss due to self-thinning of resprouts in surviving individuals (g/m2)
+    pbb.MortalityBiomassLoss[j] += ResproutThinningLoss[j]*x.above.N[j]/10000.0;
 
     //Change units to g/m2
     pbb.StructuralBiomassBalance[j] = pbb.StructuralBiomassBalance[j]*(pbb.InitialDensity[j]/10000.0);
@@ -411,6 +416,11 @@ void updateStructuralVariables_c(ModelInput& x,
       if(!std::isnan(DBH[j]) && N[j]>0.0) {
         double stemsPerInd = Nstems[j]/N[j]; // Number of stems per individual (N_resprouts for resprouting trees, 1 otherwise)
         double leafBiomassNoComp = stemsPerInd*Afbt[j]*pow(std::min(100.0,DBH[j]), Bfbt[j])*exp(-0.0001*std::min(10000.0,Nstems[j]));//Correct for high density packing (per individual)
+        // For resprouting trees, the established root system can support the crown of a tree with the stump diameter
+        if(!std::isnan(x.above.DBH_stump[j]) && !std::isnan(x.above.N_resprouts[j])) {
+          double leafBiomassStump = Afbt[j]*pow(std::min(100.0,x.above.DBH_stump[j]), Bfbt[j])*exp(-0.0001*std::min(10000.0,N[j]));
+          leafBiomassNoComp = std::max(leafBiomassNoComp, leafBiomassStump);
+        }
         LAI_nocomp[j] = x.paramsAnatomy.SLA[j]*leafBiomassNoComp*N[j]/10000.0; //LAI without competition effect
         x.internalAllocation.leafAreaTarget[j] = x.paramsAnatomy.SLA[j]*leafBiomassNoComp*exp(Cfbt[j]*ltba[j]); //Include competition effect in leaf biomass estimation
         // Update LAI_live using the target and living bud percent, if buds can be formed
@@ -753,7 +763,10 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
   // Rcpp::Rcout<< "labile carbon balance\n";
   for(int j=0;j<numCohorts;j++){
     if(N[j] > 0.0) {
-      
+
+      // Resprouting trees (individuals are stumps with N_resprouts stems)
+      bool isResprout = !std::isnan(x.above.DBH_stump[j]) && !std::isnan(x.above.N_resprouts[j]);
+
       std::vector<double> Vj(nlayers);
       std::vector<double> Lj(nlayers);
       for(int l=0;l<nlayers;l++) {
@@ -889,8 +902,11 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
             if(x.internalPhenology.phi[j]==1.0) x.internalAllocation.leafAreaPreformed[j] = 0.0;
           } else if((x.paramsPhenology.growthDeterminacy[j] == "intermediate") || (x.paramsPhenology.growthDeterminacy[j] == "indeterminate")) {
             deltaLApheno = std::max(LAlive - LAexpanded, 0.0);
-            deltaLAsink = std::min(deltaLApheno, (crownBudPercent[j]/100.0)*SA[j]*x.paramsGrowth.RGRleafmax[j]*(rleafcell/rcellmax));
-            if(!sinkLimitation) deltaLAsink = std::min(deltaLApheno, (crownBudPercent[j]/100.0)*SA[j]*x.paramsGrowth.RGRleafmax[j]); //Deactivates temperature and turgor limitation
+            // For resprouting trees, the stump section area replaces sapwood area in determining leaf growth capacity
+            double SAleafSink = SA[j];
+            if(isResprout) SAleafSink = M_PI*pow(x.above.DBH_stump[j]/2.0, 2.0);
+            deltaLAsink = std::min(deltaLApheno, (crownBudPercent[j]/100.0)*SAleafSink*x.paramsGrowth.RGRleafmax[j]*(rleafcell/rcellmax));
+            if(!sinkLimitation) deltaLAsink = std::min(deltaLApheno, (crownBudPercent[j]/100.0)*SAleafSink*x.paramsGrowth.RGRleafmax[j]); //Deactivates temperature and turgor limitation
             // if(j==1) Rcpp::Rcout << " preformed "<<x.internalAllocation.leafAreaPreformed[j];
             // if(j==1) Rcpp::Rcout << " indeterminate " << deltaLAsink <<"\n";
           }
@@ -908,8 +924,11 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
           double deltaSAsink = NA_REAL;
           
           if(!std::isnan(DBH[j])) { //Trees
-            deltaSAsink = (3.141592*DBH[j]*x.paramsGrowth.RGRcambiummax[j]*(rcambiumcell/rcellmax));
-            if(!sinkLimitation) deltaSAsink = 3.141592*DBH[j]*x.paramsGrowth.RGRcambiummax[j]; //Deactivates temperature and turgor limitation
+            // For resprouting trees, the stump diameter replaces DBH in determining cambium growth capacity
+            double DBHcambium = DBH[j];
+            if(isResprout) DBHcambium = x.above.DBH_stump[j];
+            deltaSAsink = (3.141592*DBHcambium*x.paramsGrowth.RGRcambiummax[j]*(rcambiumcell/rcellmax));
+            if(!sinkLimitation) deltaSAsink = 3.141592*DBHcambium*x.paramsGrowth.RGRcambiummax[j]; //Deactivates temperature and turgor limitation
           } else { // Shrubs
             deltaSAsink = (SA[j]*x.paramsGrowth.RGRsapwoodmax[j]*(rcambiumcell/rcellmax));
             if(!sinkLimitation) deltaSAsink = SA[j]*x.paramsGrowth.RGRsapwoodmax[j]; //Deactivates temperature and turgor limitation
@@ -1432,6 +1451,8 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
   ///// D. PLANT MORTALITY AND FIRE EFFECTS BY COHORT /////
   /////////////////////////////////////////////////////////
   // Rcpp::Rcout<< "mortality and fire effects\n";
+  // Biomass (g dry/ind) lost by self-thinning of resprouts, total and corresponding to sapwood
+  std::vector<double> ResproutThinningLoss(numCohorts, 0.0), ResproutThinningSapwoodLoss(numCohorts, 0.0);
   for(int j=0;j<numCohorts;j++){
     if(N[j] > 0.0) {
 
@@ -1588,7 +1609,61 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
           x.internalMortality.N_dessication[j] = x.internalMortality.N_dessication[j] + Ndead_day;
           N_resprouting_stump_day = Ndead_day*x.paramsMortalityRegeneration.RespDist[j];
         } else if(ctype[j]=="tree") { // Self-thinning occurring in tree cohorts
-          if(DBH[j] < x.paramsMortalityRegeneration.IngrowthTreeDBH[j]) {
+          bool isResprout = !std::isnan(x.above.DBH_stump[j]) && !std::isnan(x.above.N_resprouts[j]);
+          if(isResprout) {
+            // Self-thinning of resprouts: the summed cross-sectional area of resprouts cannot exceed the stump section
+            // so that the number of resprouts per stump decreases until one when DBH reaches DBH_stump
+            double Nr = x.above.N_resprouts[j];
+            double Nr_target = std::max(1.0, pow(x.above.DBH_stump[j]/DBH[j], 2.0));
+            if(Nr > Nr_target) {
+              double Nr_new = Nr - std::min(Nr - Nr_target, 0.01*Nr); //A maximum of 1% per day, to avoid massive self-thinning
+              double f = (Nr - Nr_new)/Nr; // Fraction of stems lost
+              double N_surv = N[j] - Ndead_day; // Stumps that remain alive
+              CarbonCompartments& ccIni = GROWTHcomm.initialFinalCC.ccIni_g_ind;
+              std::vector<double> Lj(nlayers), Vj(nlayers);
+              for(int l=0;l<nlayers;l++) {
+                Lj[l] = x.belowLayers.L(j,l);
+                Vj[l] = x.belowLayers.V(j,l);
+              }
+              // Decrease in sapwood biomass (g dry / ind), above and belowground, is due to thinning (not to individual growth)
+              ResproutThinningSapwoodLoss[j] = f*sapwoodStructuralBiomass_c(SA[j], H[j], Lj, Vj, WoodDensity[j], DBH[j], Nr);
+              // Belowground wood is only lost if resprout sapwood area exceeds the stump section (otherwise sapwood becomes heartwood)
+              double belowWoodBefore = belowgroundSapwoodStructuralBiomass_c(SA[j], Lj, Vj, WoodDensity[j]) + 
+                belowgroundHeartwoodStructuralBiomass_c(DBH[j], SA[j], Lj, Vj, WoodDensity[j], x.above.DBH_stump[j]);
+              double belowWoodAfter = belowgroundSapwoodStructuralBiomass_c(SA[j]*(1.0 - f), Lj, Vj, WoodDensity[j]) + 
+                belowgroundHeartwoodStructuralBiomass_c(DBH[j], SA[j]*(1.0 - f), Lj, Vj, WoodDensity[j], x.above.DBH_stump[j]);
+              double belowWoodLoss = std::max(0.0, belowWoodBefore - belowWoodAfter);
+              addCoarseRootLitter_c(x.cohorts.SpeciesName[j], (N_surv/10000.0)*belowWoodLoss*x.paramsGrowth.WoodC[j], x.internalLitter);
+              // Biomass of lost stems (g dry / ind), for the plant biomass balance 
+              // (leaves and twigs of lost stems are not included because they remain in the cohort as dead leaves)
+              ResproutThinningLoss[j] = f*(AbovegroundWoodBiomass[j] + ccIni.FineRootBiomass[j] + ccIni.LabileBiomass[j]) + belowWoodLoss;
+              // Aboveground wood of lost stems goes to standing deadwood (g C / m2)
+              double stem_wood_C = (N_surv/10000.0)*f*AbovegroundWoodBiomass[j]*x.paramsGrowth.WoodC[j];
+              if(!std::isnan(stem_wood_C)) {
+                if(DBH[j] < 7.5) {
+                  x.internalMortality.Snag_smallbranches[j] += stem_wood_C;
+                } else {
+                  x.internalMortality.Snag_smallbranches[j] += 0.2*stem_wood_C;
+                  x.internalMortality.Snag_largewood[j] += 0.8*stem_wood_C;
+                }
+              }
+              // Fine roots of lost stems go to litter (g C / m2)
+              double fineroot_thinning = f*fineRootBiomass[j];
+              addFineRootLitter_c(x.cohorts.SpeciesName[j], rootCperDry*(N_surv/10000.0)*fineroot_thinning,
+                                  x.internalLitter, x.paramsLitterDecomposition,
+                                  x.internalSOC);
+              fineRootBiomass[j] -= fineroot_thinning;
+              // Leaf area of lost stems (surviving stumps only) becomes dead leaf area
+              double surv_frac = N_surv/N[j];
+              double LAI_thinning = f*LAI_expanded[j]*surv_frac;
+              LAI_expanded[j] -= LAI_thinning;
+              LAI_dead[j] += LAI_thinning;
+              LAI_live[j] -= f*LAI_live[j]*surv_frac;
+              // Sapwood area per stump decreases in proportion to the stems lost
+              SA[j] = SA[j]*(1.0 - f);
+              x.above.N_resprouts[j] = Nr_new;
+            }
+          } else if(DBH[j] < x.paramsMortalityRegeneration.IngrowthTreeDBH[j]) {
             double b_st = log(x.paramsMortalityRegeneration.RecrTreeDensity[j]/x.paramsMortalityRegeneration.IngrowthTreeDensity[j])/log(x.paramsMortalityRegeneration.RecrTreeDBH[j]/x.paramsMortalityRegeneration.IngrowthTreeDBH[j]);
             double a_st = x.paramsMortalityRegeneration.IngrowthTreeDensity[j]/pow(x.paramsMortalityRegeneration.IngrowthTreeDBH[j], b_st);
             double N_st = a_st*pow(DBH[j], b_st);
@@ -1749,7 +1824,8 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
   ///// E4. CLOSE PLANT BIOMASS BALANCE //////
   ////////////////////////////////////////////
   closePlantBiomassBalance_c(GROWTHcomm.initialFinalCC, GROWTHres.PBBres, x,
-                             GROWTHres.LCBres.LabileCarbonBalance, LeafBiomassBalance, FineRootBiomassBalance);
+                             GROWTHres.LCBres.LabileCarbonBalance, LeafBiomassBalance, FineRootBiomassBalance,
+                             ResproutThinningLoss, ResproutThinningSapwoodLoss);
   fillCarbonCompartments_c(GROWTHcomm.initialFinalCC.ccFin_gC_m2, x, units_gC_m2);
   double finalStand_gC_m2 = vecsum(GROWTHcomm.initialFinalCC.ccFin_gC_m2.TotalBiomass);
   finalStand_gC_m2 += vecsum(x.internalLitter.Leaves) + vecsum(x.internalLitter.Twigs) + vecsum(x.internalLitter.SmallBranches);
