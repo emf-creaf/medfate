@@ -52,7 +52,7 @@
   bslib::card(
     bslib::card_header(
       class = "d-flex justify-content-between align-items-center",
-      if(zoom) span(class = "small text-muted", "Drag to zoom · double-click to reset") else span(),
+      if(zoom) span(class = "small text-muted", "Drag to zoom \u00b7 double-click to reset") else span(),
       .shiny_download_button(outputId)
     ),
     plotOutput(outputId, height = "100%",
