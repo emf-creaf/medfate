@@ -9,11 +9,11 @@
 using namespace Rcpp;
 
 double sapwoodStorageVolume(double SA, double H, NumericVector L, NumericVector V, 
-                              double woodDensity, double conduit2sapwood) { 
+                              double woodDensity, double conduit2sapwood, double DBH, double N_resprouts) { 
   return(sapwoodStorageVolume_c(SA, H,
                                 Rcpp::as<std::vector<double>>(L),
                                 Rcpp::as<std::vector<double>>(V),
-                                woodDensity, conduit2sapwood));
+                                woodDensity, conduit2sapwood, DBH, N_resprouts));
 }
 
 //' @rdname carbon
@@ -31,44 +31,44 @@ double belowgroundSapwoodStructuralBiomass(double SA, NumericVector L, NumericVe
 //' @keywords internal
 // [[Rcpp::export("carbon_sapwoodStructuralBiomass")]]
 double sapwoodStructuralBiomass(double SA, double H, NumericVector L, NumericVector V, 
-                                double woodDensity) {
+                                double woodDensity, double DBH = NA_REAL, double N_resprouts = NA_REAL) {
   return(sapwoodStructuralBiomass_c(SA, H,
                                     Rcpp::as<std::vector<double>>(L),
                                     Rcpp::as<std::vector<double>>(V),
-                                    woodDensity));
+                                    woodDensity, DBH, N_resprouts));
 }
 
 //' @rdname carbon
 //' @keywords internal
 // [[Rcpp::export("carbon_belowgroundHeartwoodStructuralBiomass")]]
 double belowgroundHeartwoodStructuralBiomass(double DBH, double SA, NumericVector L, NumericVector V, 
-                                             double woodDensity) {
+                                             double woodDensity, double DBH_stump = NA_REAL) {
   return(belowgroundHeartwoodStructuralBiomass_c(DBH, SA,
                                                  Rcpp::as<std::vector<double>>(L),
                                                  Rcpp::as<std::vector<double>>(V),
-                                                 woodDensity));
+                                                 woodDensity, DBH_stump));
 }
 
 //' @rdname carbon
 //' @keywords internal
 // [[Rcpp::export("carbon_heartwoodStructuralBiomass")]]
 double heartwoodStructuralBiomass(double DBH, double SA, double H, NumericVector L, NumericVector V, 
-                                  double woodDensity) {
+                                  double woodDensity, double DBH_stump = NA_REAL, double N_resprouts = NA_REAL) {
   return(heartwoodStructuralBiomass_c(DBH, SA, H,
                                       Rcpp::as<std::vector<double>>(L),
                                       Rcpp::as<std::vector<double>>(V),
-                                      woodDensity));
+                                      woodDensity, DBH_stump, N_resprouts));
 }
 
 //' @rdname carbon
 //' @keywords internal
 // [[Rcpp::export("carbon_sapwoodStarchCapacity")]]
 double sapwoodStarchCapacity(double SA, double H, NumericVector L, NumericVector V, 
-                             double woodDensity, double conduit2sapwood) {
+                             double woodDensity, double conduit2sapwood, double DBH = NA_REAL, double N_resprouts = NA_REAL) {
   return(sapwoodStarchCapacity_c(SA, H,
                                  Rcpp::as<std::vector<double>>(L),
                                  Rcpp::as<std::vector<double>>(V),
-                                 woodDensity, conduit2sapwood));
+                                 woodDensity, conduit2sapwood, DBH, N_resprouts));
 }
 
 void fillCarbonCompartments(DataFrame cc, List x, String biomassUnits) {
@@ -83,6 +83,9 @@ void fillCarbonCompartments(DataFrame cc, List x, String biomassUnits) {
   NumericVector SA = above["SA"];
   NumericVector DBH = above["DBH"];
   int numCohorts = above.nrow();
+  NumericVector DBH_stump(numCohorts, NA_REAL), N_resprouts(numCohorts, NA_REAL);
+  if(above.containsElementNamed("DBH_stump")) DBH_stump = above["DBH_stump"];
+  if(above.containsElementNamed("N_resprouts")) N_resprouts = above["N_resprouts"];
   CharacterVector ctype = cohortType(above.attr("row.names"));
   
   DataFrame belowdf = Rcpp::as<Rcpp::DataFrame>(x["below"]);
@@ -147,21 +150,21 @@ void fillCarbonCompartments(DataFrame cc, List x, String biomassUnits) {
     deadLeafStructBiomass[j] = leafStructuralBiomass_c(LAI_dead[j],N[j],SLA[j]);
     deadTwigStructBiomass[j] = twigStructuralBiomass_c(LAI_dead[j],N[j],SLA[j], r635[j]);
     twigStructLivingBiomass[j] = twigStructBiomass[j]*(1.0 - StemPLC[j])*(1.0-conduit2sapwood[j]);
-    sapwoodStructBiomass[j] = sapwoodStructuralBiomass(SA[j], H[j], L(j,_),V(j,_), WoodDensity[j]);
+    sapwoodStructBiomass[j] = sapwoodStructuralBiomass(SA[j], H[j], L(j,_),V(j,_), WoodDensity[j], DBH[j], N_resprouts[j]);
     sapwoodStructLivingBiomass[j] = sapwoodStructBiomass[j]*(1.0 - StemPLC[j])*(1.0-conduit2sapwood[j]);
-    abovegroundWoodBiomass[j] = abovegroundSapwoodStructuralBiomass_c(SA[j], H[j], WoodDensity[j]);
+    abovegroundWoodBiomass[j] = abovegroundSapwoodStructuralBiomass_c(SA[j], H[j], WoodDensity[j], DBH[j], N_resprouts[j]);
     belowgroundWoodBiomass[j] = belowgroundSapwoodStructuralBiomass(SA[j], L(j,_), V(j,_), WoodDensity[j]);
     if(ctype[j] =="tree") {
-      heartwoodStructBiomass[j] = heartwoodStructuralBiomass(DBH[j], SA[j], H[j], L(j,_),V(j,_), WoodDensity[j]);
-      abovegroundWoodBiomass[j] += abovegroundHeartwoodStructuralBiomass_c(DBH[j], SA[j], H[j], WoodDensity[j]);
-      belowgroundWoodBiomass[j] += belowgroundHeartwoodStructuralBiomass(DBH[j], SA[j], L(j,_),V(j,_), WoodDensity[j]);
+      heartwoodStructBiomass[j] = heartwoodStructuralBiomass(DBH[j], SA[j], H[j], L(j,_),V(j,_), WoodDensity[j], DBH_stump[j], N_resprouts[j]);
+      abovegroundWoodBiomass[j] += abovegroundHeartwoodStructuralBiomass_c(DBH[j], SA[j], H[j], WoodDensity[j], N_resprouts[j]);
+      belowgroundWoodBiomass[j] += belowgroundHeartwoodStructuralBiomass(DBH[j], SA[j], L(j,_),V(j,_), WoodDensity[j], DBH_stump[j]);
     } else {
       heartwoodStructBiomass[j] = 0.0;
     }
     Volume_leaves[j] = leafStorageVolume_c(LAI_expanded[j],  N[j], SLA[j], LeafDensity[j]);
-    Volume_sapwood[j] = sapwoodStorageVolume(SA[j], H[j], L(j,_),V(j,_),WoodDensity[j], conduit2sapwood[j]);
+    Volume_sapwood[j] = sapwoodStorageVolume(SA[j], H[j], L(j,_),V(j,_),WoodDensity[j], conduit2sapwood[j], DBH[j], N_resprouts[j]);
     LeafStarchCapacity[j] = leafStarchCapacity_c(LAI_expanded[j],  N[j], SLA[j], LeafDensity[j]);
-    SapwoodStarchCapacity[j] =  sapwoodStarchCapacity(SA[j], H[j], L(j,_), V(j,_),WoodDensity[j], conduit2sapwood[j]);
+    SapwoodStarchCapacity[j] =  sapwoodStarchCapacity(SA[j], H[j], L(j,_), V(j,_),WoodDensity[j], conduit2sapwood[j], DBH[j], N_resprouts[j]);
     Starch_max_leaves[j] = LeafStarchCapacity[j]/Volume_leaves[j];
     Starch_max_sapwood[j] = SapwoodStarchCapacity[j]/Volume_sapwood[j];
     if(Volume_leaves[j]==0.0) Starch_max_leaves[j] = 0.0;

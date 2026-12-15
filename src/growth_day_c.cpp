@@ -753,7 +753,7 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
       ///// B1. COSTS AND DERIVED VARIABLES /////
       double costPerLA = 1000.0*x.paramsGrowth.CCleaf[j]/SLA[j]; // Construction cost in g gluc · m-2 of leaf area
       double twigCostPerLA = 1000.0*x.paramsGrowth.CCsapwood[j]*(r635[j] - 1.0)/SLA[j];// Include cost of twigs i<n g gluc · m-2 of leaf area
-      double costPerSA = x.paramsGrowth.CCsapwood[j]*sapwoodStructuralBiomass_c(1.0, H[j], Lj, Vj,WoodDensity[j]); // Construction cost in g gluc · cm-2 of sapwood area
+      double costPerSA = x.paramsGrowth.CCsapwood[j]*sapwoodStructuralBiomass_c(1.0, H[j], Lj, Vj,WoodDensity[j], medfate::NA_DOUBLE, medfate::NA_DOUBLE); // Construction cost in g gluc · cm-2 of sapwood area (marginal, not limited by resprout section)
       if(ctype[j]=="tree") {
         double section_cm2 = pow(DBH[j]/2.0, 2.0)*M_PI;
         double deltaDBH = 2.0*sqrt(pow(DBH[j]/2.0,2.0)+(1.0/M_PI)) - DBH[j];
@@ -1354,7 +1354,7 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
       GROWTHres.PSres.CrownFoliageCompleteness[j] = LAexpanded/x.internalAllocation.leafAreaTarget[j];
       GROWTHres.PSres.SapwoodArea[j] = SA[j];
       GROWTHres.PSres.FineRootArea[j] = fineRootBiomass[j]*specificRootSurfaceArea_c(x.paramsAnatomy.SRL[j], x.paramsAnatomy.FineRootDensity[j])*1e-4;
-      GROWTHres.PSres.SapwoodBiomass[j] = sapwoodStructuralBiomass_c(SA[j], H[j], Lj, Vj,WoodDensity[j]);
+      GROWTHres.PSres.SapwoodBiomass[j] = sapwoodStructuralBiomass_c(SA[j], H[j], Lj, Vj,WoodDensity[j], DBH[j], x.above.N_resprouts[j]);
       GROWTHres.PSres.LeafBiomass[j] = leafStructuralBiomass_c(LAI_expanded[j],N[j],SLA[j]);
       GROWTHres.PSres.RootAreaLeafArea[j] = GROWTHres.PSres.FineRootArea[j]/LAlive;
       GROWTHres.PSres.HuberValue[j] = SA[j]/LAlive;
@@ -1376,7 +1376,8 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
       Vj[l] = x.belowLayers.V(j,l);
       Lj[l] = x.belowLayers.L(j,l);
     }
-    double newVolumeSapwood = sapwoodStorageVolume_c(SA[j], H[j], Lj, Vj, WoodDensity[j], x.paramsAnatomy.conduit2sapwood[j]);
+    double newVolumeSapwood = sapwoodStorageVolume_c(SA[j], H[j], Lj, Vj, WoodDensity[j], x.paramsAnatomy.conduit2sapwood[j], 
+                                                     x.above.DBH[j], x.above.N_resprouts[j]);
     double newVolumeLeaves = leafStorageVolume_c(LAI_expanded[j],  N[j], SLA[j], LeafDensity[j]);
     if(newVolumeLeaves > 0.0) {
       sugarLeaf[j] = std::max(0.0, sugarLeaf[j]*(Volume_leaves[j]/newVolumeLeaves));

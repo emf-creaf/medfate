@@ -1103,6 +1103,8 @@ DataFrame internalCarbonDataFrame(DataFrame above,
   NumericVector H = above["H"];
   NumericVector CR = above["CR"];
   NumericVector SA = above["SA"];
+  NumericVector N_resprouts(numCohorts, NA_REAL);
+  if(above.containsElementNamed("N_resprouts")) N_resprouts = above["N_resprouts"];
 
   // NumericVector sugar(numCohorts,0.0);
   // NumericVector starch(numCohorts,0.0);
@@ -1113,11 +1115,11 @@ DataFrame internalCarbonDataFrame(DataFrame above,
   // NumericVector longtermStorage(numCohorts,0.0);
   for(int c=0;c<numCohorts;c++){
     double lvol = leafStorageVolume_c(LAI_expanded[c],  N[c], SLA[c], LeafDensity[c]);
-    double svol = sapwoodStorageVolume(SA[c], H[c], L(c,_), V(c,_),WoodDensity[c], conduit2sapwood[c]);
+    double svol = sapwoodStorageVolume(SA[c], H[c], L(c,_), V(c,_),WoodDensity[c], conduit2sapwood[c], DBH[c], N_resprouts[c]);
     
     // 70% in starch storage for sapwood and 1% in leaves
     if(LAI_expanded[c]>0.0) starchLeaf[c] = (0.01/(lvol))*leafStarchCapacity_c(LAI_expanded[c], N[c], SLA[c], LeafDensity[c]);
-    starchSapwood[c] = (0.7/(svol))*sapwoodStarchCapacity(SA[c], H[c], L, V(c,_), WoodDensity[c], conduit2sapwood[c]);
+    starchSapwood[c] = (0.7/(svol))*sapwoodStarchCapacity(SA[c], H[c], L, V(c,_), WoodDensity[c], conduit2sapwood[c], DBH[c], N_resprouts[c]);
     // starch[c] = starchLeaf[c]+starchSapwood[c];
     
     //Sugar storage from PI0
@@ -1676,6 +1678,8 @@ List growthInputInner(DataFrame above, NumericVector Z50, NumericVector Z95, Num
   NumericVector LAI_mistletoe = above["LAI_mistletoe"];
   NumericVector N = above["N"];
   NumericVector DBH = above["DBH"];
+  NumericVector DBH_stump = above["DBH_stump"];
+  NumericVector N_resprouts = above["N_resprouts"];
   NumericVector Cover = above["Cover"];
   NumericVector H = above["H"];
   NumericVector CR = above["CR"];
@@ -1738,6 +1742,8 @@ List growthInputInner(DataFrame above, NumericVector Z50, NumericVector Z95, Num
   DataFrame plantsdf = DataFrame::create(_["SP"]=SP, 
                                          _["N"]=N,
                                          _["DBH"]=DBH, 
+                                         _["DBH_stump"] = DBH_stump,
+                                         _["N_resprouts"] = N_resprouts,
                                          _["Cover"] = Cover, 
                                          _["H"]=H, 
                                          _["CR"]=CR,

@@ -322,8 +322,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // sapwoodStructuralBiomass
-double sapwoodStructuralBiomass(double SA, double H, NumericVector L, NumericVector V, double woodDensity);
-RcppExport SEXP _medfate_sapwoodStructuralBiomass(SEXP SASEXP, SEXP HSEXP, SEXP LSEXP, SEXP VSEXP, SEXP woodDensitySEXP) {
+double sapwoodStructuralBiomass(double SA, double H, NumericVector L, NumericVector V, double woodDensity, double DBH, double N_resprouts);
+RcppExport SEXP _medfate_sapwoodStructuralBiomass(SEXP SASEXP, SEXP HSEXP, SEXP LSEXP, SEXP VSEXP, SEXP woodDensitySEXP, SEXP DBHSEXP, SEXP N_resproutsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -332,13 +332,15 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericVector >::type L(LSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type V(VSEXP);
     Rcpp::traits::input_parameter< double >::type woodDensity(woodDensitySEXP);
-    rcpp_result_gen = Rcpp::wrap(sapwoodStructuralBiomass(SA, H, L, V, woodDensity));
+    Rcpp::traits::input_parameter< double >::type DBH(DBHSEXP);
+    Rcpp::traits::input_parameter< double >::type N_resprouts(N_resproutsSEXP);
+    rcpp_result_gen = Rcpp::wrap(sapwoodStructuralBiomass(SA, H, L, V, woodDensity, DBH, N_resprouts));
     return rcpp_result_gen;
 END_RCPP
 }
 // belowgroundHeartwoodStructuralBiomass
-double belowgroundHeartwoodStructuralBiomass(double DBH, double SA, NumericVector L, NumericVector V, double woodDensity);
-RcppExport SEXP _medfate_belowgroundHeartwoodStructuralBiomass(SEXP DBHSEXP, SEXP SASEXP, SEXP LSEXP, SEXP VSEXP, SEXP woodDensitySEXP) {
+double belowgroundHeartwoodStructuralBiomass(double DBH, double SA, NumericVector L, NumericVector V, double woodDensity, double DBH_stump);
+RcppExport SEXP _medfate_belowgroundHeartwoodStructuralBiomass(SEXP DBHSEXP, SEXP SASEXP, SEXP LSEXP, SEXP VSEXP, SEXP woodDensitySEXP, SEXP DBH_stumpSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -347,13 +349,14 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericVector >::type L(LSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type V(VSEXP);
     Rcpp::traits::input_parameter< double >::type woodDensity(woodDensitySEXP);
-    rcpp_result_gen = Rcpp::wrap(belowgroundHeartwoodStructuralBiomass(DBH, SA, L, V, woodDensity));
+    Rcpp::traits::input_parameter< double >::type DBH_stump(DBH_stumpSEXP);
+    rcpp_result_gen = Rcpp::wrap(belowgroundHeartwoodStructuralBiomass(DBH, SA, L, V, woodDensity, DBH_stump));
     return rcpp_result_gen;
 END_RCPP
 }
 // heartwoodStructuralBiomass
-double heartwoodStructuralBiomass(double DBH, double SA, double H, NumericVector L, NumericVector V, double woodDensity);
-RcppExport SEXP _medfate_heartwoodStructuralBiomass(SEXP DBHSEXP, SEXP SASEXP, SEXP HSEXP, SEXP LSEXP, SEXP VSEXP, SEXP woodDensitySEXP) {
+double heartwoodStructuralBiomass(double DBH, double SA, double H, NumericVector L, NumericVector V, double woodDensity, double DBH_stump, double N_resprouts);
+RcppExport SEXP _medfate_heartwoodStructuralBiomass(SEXP DBHSEXP, SEXP SASEXP, SEXP HSEXP, SEXP LSEXP, SEXP VSEXP, SEXP woodDensitySEXP, SEXP DBH_stumpSEXP, SEXP N_resproutsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -363,13 +366,15 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericVector >::type L(LSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type V(VSEXP);
     Rcpp::traits::input_parameter< double >::type woodDensity(woodDensitySEXP);
-    rcpp_result_gen = Rcpp::wrap(heartwoodStructuralBiomass(DBH, SA, H, L, V, woodDensity));
+    Rcpp::traits::input_parameter< double >::type DBH_stump(DBH_stumpSEXP);
+    Rcpp::traits::input_parameter< double >::type N_resprouts(N_resproutsSEXP);
+    rcpp_result_gen = Rcpp::wrap(heartwoodStructuralBiomass(DBH, SA, H, L, V, woodDensity, DBH_stump, N_resprouts));
     return rcpp_result_gen;
 END_RCPP
 }
 // sapwoodStarchCapacity
-double sapwoodStarchCapacity(double SA, double H, NumericVector L, NumericVector V, double woodDensity, double conduit2sapwood);
-RcppExport SEXP _medfate_sapwoodStarchCapacity(SEXP SASEXP, SEXP HSEXP, SEXP LSEXP, SEXP VSEXP, SEXP woodDensitySEXP, SEXP conduit2sapwoodSEXP) {
+double sapwoodStarchCapacity(double SA, double H, NumericVector L, NumericVector V, double woodDensity, double conduit2sapwood, double DBH, double N_resprouts);
+RcppExport SEXP _medfate_sapwoodStarchCapacity(SEXP SASEXP, SEXP HSEXP, SEXP LSEXP, SEXP VSEXP, SEXP woodDensitySEXP, SEXP conduit2sapwoodSEXP, SEXP DBHSEXP, SEXP N_resproutsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -379,7 +384,9 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericVector >::type V(VSEXP);
     Rcpp::traits::input_parameter< double >::type woodDensity(woodDensitySEXP);
     Rcpp::traits::input_parameter< double >::type conduit2sapwood(conduit2sapwoodSEXP);
-    rcpp_result_gen = Rcpp::wrap(sapwoodStarchCapacity(SA, H, L, V, woodDensity, conduit2sapwood));
+    Rcpp::traits::input_parameter< double >::type DBH(DBHSEXP);
+    Rcpp::traits::input_parameter< double >::type N_resprouts(N_resproutsSEXP);
+    rcpp_result_gen = Rcpp::wrap(sapwoodStarchCapacity(SA, H, L, V, woodDensity, conduit2sapwood, DBH, N_resprouts));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -501,21 +508,23 @@ BEGIN_RCPP
 END_RCPP
 }
 // abovegroundSapwoodStructuralBiomass_c
-double abovegroundSapwoodStructuralBiomass_c(double SA, double H, double woodDensity);
-RcppExport SEXP _medfate_abovegroundSapwoodStructuralBiomass_c(SEXP SASEXP, SEXP HSEXP, SEXP woodDensitySEXP) {
+double abovegroundSapwoodStructuralBiomass_c(double SA, double H, double woodDensity, double DBH, double N_resprouts);
+RcppExport SEXP _medfate_abovegroundSapwoodStructuralBiomass_c(SEXP SASEXP, SEXP HSEXP, SEXP woodDensitySEXP, SEXP DBHSEXP, SEXP N_resproutsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< double >::type SA(SASEXP);
     Rcpp::traits::input_parameter< double >::type H(HSEXP);
     Rcpp::traits::input_parameter< double >::type woodDensity(woodDensitySEXP);
-    rcpp_result_gen = Rcpp::wrap(abovegroundSapwoodStructuralBiomass_c(SA, H, woodDensity));
+    Rcpp::traits::input_parameter< double >::type DBH(DBHSEXP);
+    Rcpp::traits::input_parameter< double >::type N_resprouts(N_resproutsSEXP);
+    rcpp_result_gen = Rcpp::wrap(abovegroundSapwoodStructuralBiomass_c(SA, H, woodDensity, DBH, N_resprouts));
     return rcpp_result_gen;
 END_RCPP
 }
 // abovegroundHeartwoodStructuralBiomass_c
-double abovegroundHeartwoodStructuralBiomass_c(double DBH, double SA, double H, double woodDensity);
-RcppExport SEXP _medfate_abovegroundHeartwoodStructuralBiomass_c(SEXP DBHSEXP, SEXP SASEXP, SEXP HSEXP, SEXP woodDensitySEXP) {
+double abovegroundHeartwoodStructuralBiomass_c(double DBH, double SA, double H, double woodDensity, double N_resprouts);
+RcppExport SEXP _medfate_abovegroundHeartwoodStructuralBiomass_c(SEXP DBHSEXP, SEXP SASEXP, SEXP HSEXP, SEXP woodDensitySEXP, SEXP N_resproutsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -523,7 +532,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type SA(SASEXP);
     Rcpp::traits::input_parameter< double >::type H(HSEXP);
     Rcpp::traits::input_parameter< double >::type woodDensity(woodDensitySEXP);
-    rcpp_result_gen = Rcpp::wrap(abovegroundHeartwoodStructuralBiomass_c(DBH, SA, H, woodDensity));
+    Rcpp::traits::input_parameter< double >::type N_resprouts(N_resproutsSEXP);
+    rcpp_result_gen = Rcpp::wrap(abovegroundHeartwoodStructuralBiomass_c(DBH, SA, H, woodDensity, N_resprouts));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -6126,10 +6136,10 @@ static const R_CallMethodDef CallEntries[] = {
     {"_medfate_waterDynamicViscosity_c", (DL_FUNC) &_medfate_waterDynamicViscosity_c, 1},
     {"_medfate_CO2Solubility_c", (DL_FUNC) &_medfate_CO2Solubility_c, 1},
     {"_medfate_belowgroundSapwoodStructuralBiomass", (DL_FUNC) &_medfate_belowgroundSapwoodStructuralBiomass, 4},
-    {"_medfate_sapwoodStructuralBiomass", (DL_FUNC) &_medfate_sapwoodStructuralBiomass, 5},
-    {"_medfate_belowgroundHeartwoodStructuralBiomass", (DL_FUNC) &_medfate_belowgroundHeartwoodStructuralBiomass, 5},
-    {"_medfate_heartwoodStructuralBiomass", (DL_FUNC) &_medfate_heartwoodStructuralBiomass, 6},
-    {"_medfate_sapwoodStarchCapacity", (DL_FUNC) &_medfate_sapwoodStarchCapacity, 6},
+    {"_medfate_sapwoodStructuralBiomass", (DL_FUNC) &_medfate_sapwoodStructuralBiomass, 7},
+    {"_medfate_belowgroundHeartwoodStructuralBiomass", (DL_FUNC) &_medfate_belowgroundHeartwoodStructuralBiomass, 6},
+    {"_medfate_heartwoodStructuralBiomass", (DL_FUNC) &_medfate_heartwoodStructuralBiomass, 8},
+    {"_medfate_sapwoodStarchCapacity", (DL_FUNC) &_medfate_sapwoodStarchCapacity, 8},
     {"_medfate_carbonCompartments", (DL_FUNC) &_medfate_carbonCompartments, 2},
     {"_medfate_sugarStarchDynamicsLeaf_c", (DL_FUNC) &_medfate_sugarStarchDynamicsLeaf_c, 3},
     {"_medfate_sugarStarchDynamicsStem_c", (DL_FUNC) &_medfate_sugarStarchDynamicsStem_c, 3},
@@ -6139,8 +6149,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_medfate_leafStructuralBiomass_c", (DL_FUNC) &_medfate_leafStructuralBiomass_c, 3},
     {"_medfate_twigStructuralBiomass_c", (DL_FUNC) &_medfate_twigStructuralBiomass_c, 4},
     {"_medfate_leafStarchCapacity_c", (DL_FUNC) &_medfate_leafStarchCapacity_c, 4},
-    {"_medfate_abovegroundSapwoodStructuralBiomass_c", (DL_FUNC) &_medfate_abovegroundSapwoodStructuralBiomass_c, 3},
-    {"_medfate_abovegroundHeartwoodStructuralBiomass_c", (DL_FUNC) &_medfate_abovegroundHeartwoodStructuralBiomass_c, 4},
+    {"_medfate_abovegroundSapwoodStructuralBiomass_c", (DL_FUNC) &_medfate_abovegroundSapwoodStructuralBiomass_c, 5},
+    {"_medfate_abovegroundHeartwoodStructuralBiomass_c", (DL_FUNC) &_medfate_abovegroundHeartwoodStructuralBiomass_c, 5},
     {"_medfate_copyModelOutput", (DL_FUNC) &_medfate_copyModelOutput, 3},
     {"_medfate_testControlListToStructure", (DL_FUNC) &_medfate_testControlListToStructure, 1},
     {"_medfate_pHEffect", (DL_FUNC) &_medfate_pHEffect, 2},

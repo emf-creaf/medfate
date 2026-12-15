@@ -39,7 +39,10 @@ double sugarStarchDynamics_c(double sugarConc, double starchConc,
 //' 
 //' @param LAI Leaf area index.
 //' @param N Density (ind·ha-1).
-//' @param DBH Tree diameter (cm).
+//' @param DBH Tree diameter (cm). For resprouting trees, diameter of each resprout stem.
+//' @param DBH_stump Stump diameter (cm) of resprouting trees, used for the belowground wood section. \code{NA} for non-resprouting trees (\code{DBH} is used instead).
+//' @param N_resprouts Number of resprout stems per individual (stump) of resprouting trees. \code{NA} for non-resprouting trees (a single stem is assumed). 
+//' When not missing, aboveground sapwood area is limited by the sum of cross-sectional areas of resprouts.
 //' @param SLA Specific leaf area (mm2/mg = m2/kg).
 //' @param leafDensity  Density of leaf tissue (dry weight over volume).
 //' @param SA Sapwood area (cm2).
@@ -223,8 +226,16 @@ double belowgroundWoodVolume_c(double area, const std::vector<double>& L, const 
   return(vBelow);
 }
 
-double abovegroundSapwoodVolume_c(double SA, double H) {
-  return(abovegroundWoodVolume_c(SA, H));
+/**
+ * Aboveground sapwood volume in l = dm3
+ * 
+ * For resprouting trees (N_resprouts not NA), sapwood area is limited by the 
+ * sum of cross-sectional areas of resprouts (N_resprouts stems of diameter DBH).
+ */
+double abovegroundSapwoodVolume_c(double SA, double H, double DBH, double N_resprouts) {
+  double SAabove = SA;
+  if(!std::isnan(N_resprouts)) SAabove = std::min(SA, N_resprouts*pow(DBH/2.0, 2.0)*M_PI);
+  return(abovegroundWoodVolume_c(SAabove, H));
 }
 double belowgroundSapwoodVolume_c(double SA, const std::vector<double>& L, const std::vector<double>& V) {
   return(belowgroundWoodVolume_c(SA, L, V));
@@ -235,21 +246,39 @@ double belowgroundSapwoodVolume_c(double SA, const std::vector<double>& L, const
  * SA - cm2
  * H - cm
  * Z - mm
+ * DBH - cm
+ * N_resprouts - number of resprout stems per individual (NA for non-resprouting trees)
  */
-double sapwoodVolume_c(double SA, double H, const std::vector<double>& L, const std::vector<double>& V) {
-  double vAbove = abovegroundSapwoodVolume_c(SA, H);
+double sapwoodVolume_c(double SA, double H, const std::vector<double>& L, const std::vector<double>& V,
+                       double DBH, double N_resprouts) {
+  double vAbove = abovegroundSapwoodVolume_c(SA, H, DBH, N_resprouts);
   double vBelow = belowgroundSapwoodVolume_c(SA, L, V);
   return(vAbove+vBelow);
 }
 
-double abovegroundHeartwoodVolume_c(double DBH, double SA, double H) {
-  double section_cm2 = pow(DBH/2.0, 2.0)*M_PI;
+/**
+ * Aboveground heartwood volume in l = dm3
+ * 
+ * For resprouting trees, an individual is a stump with N_resprouts stems of diameter DBH
+ * (N_resprouts = NA means a single stem). SA is the total sapwood area of the individual.
+ */
+double abovegroundHeartwoodVolume_c(double DBH, double SA, double H, double N_resprouts) {
+  double nStems = std::isnan(N_resprouts) ? 1.0 : N_resprouts;
+  double section_cm2 = nStems*pow(DBH/2.0, 2.0)*M_PI;
   double vAbove = abovegroundWoodVolume_c(section_cm2, H);
-  double vAboveSap = abovegroundSapwoodVolume_c(SA, H);
+  double vAboveSap = abovegroundSapwoodVolume_c(SA, H, DBH, N_resprouts);
   return(std::max(0.0,vAbove- vAboveSap));
 }
-double belowgroundHeartwoodVolume_c(double DBH, double SA, const std::vector<double>& L, const std::vector<double>& V) {
-  double section_cm2 = pow(DBH/2.0, 2.0)*M_PI;
+/**
+ * Belowground heartwood volume in l = dm3
+ * 
+ * For resprouting trees, the coarse root section is defined by the stump diameter (DBH_stump)
+ * (DBH_stump = NA means that DBH is used).
+ */
+double belowgroundHeartwoodVolume_c(double DBH, double SA, const std::vector<double>& L, const std::vector<double>& V, 
+                                    double DBH_stump) {
+  double d = std::isnan(DBH_stump) ? DBH : DBH_stump;
+  double section_cm2 = pow(d/2.0, 2.0)*M_PI;
   double vBelow = belowgroundWoodVolume_c(section_cm2, L, V);
   double vBelowSap = belowgroundSapwoodVolume_c(SA, L, V);
   return(std::max(0.0,vBelow - vBelowSap));
@@ -261,10 +290,13 @@ double belowgroundHeartwoodVolume_c(double DBH, double SA, const std::vector<dou
  * DBH - cm
  * H - cm
  * Z - mm
+ * DBH_stump - cm (NA for non-resprouting trees)
+ * N_resprouts - number of resprout stems per individual (NA for non-resprouting trees)
  */
-double heartwoodVolume(double DBH, double SA, double H, const std::vector<double>& L, const std::vector<double>& V) {
-  double vAbove = abovegroundHeartwoodVolume_c(DBH, SA, H);
-  double vBelow = belowgroundHeartwoodVolume_c(DBH, SA, L, V);
+double heartwoodVolume(double DBH, double SA, double H, const std::vector<double>& L, const std::vector<double>& V,
+                       double DBH_stump, double N_resprouts) {
+  double vAbove = abovegroundHeartwoodVolume_c(DBH, SA, H, N_resprouts);
+  double vBelow = belowgroundHeartwoodVolume_c(DBH, SA, L, V, DBH_stump);
   return(vAbove+vBelow);
 }
 
@@ -277,9 +309,10 @@ double heartwoodVolume(double DBH, double SA, double H, const std::vector<double
  *  woodDensity - g/cm3
  */
 double sapwoodStorageVolume_c(double SA, double H, const std::vector<double>& L, const std::vector<double>& V, 
-                            double woodDensity, double conduit2sapwood) { 
+                            double woodDensity, double conduit2sapwood,
+                            double DBH, double N_resprouts) { 
   double woodPorosity = (1.0- (woodDensity/1.54));
-  return((1.0 - conduit2sapwood)*sapwoodVolume_c(SA,H,L,V)*woodPorosity);
+  return((1.0 - conduit2sapwood)*sapwoodVolume_c(SA,H,L,V, DBH, N_resprouts)*woodPorosity);
 }
 
 
@@ -288,8 +321,9 @@ double sapwoodStorageVolume_c(double SA, double H, const std::vector<double>& L,
 //' @rdname carbon
 //' @keywords internal
 // [[Rcpp::export("carbon_abovegroundSapwoodStructuralBiomass")]]
-double abovegroundSapwoodStructuralBiomass_c(double SA, double H, double woodDensity) {
-   return(1000.0*abovegroundSapwoodVolume_c(SA, H)*woodDensity);
+double abovegroundSapwoodStructuralBiomass_c(double SA, double H, double woodDensity,
+                                             double DBH = NA_REAL, double N_resprouts = NA_REAL) {
+   return(1000.0*abovegroundSapwoodVolume_c(SA, H, DBH, N_resprouts)*woodDensity);
 }
 
 double belowgroundSapwoodStructuralBiomass_c(double SA, const std::vector<double>& L, const std::vector<double>& V, 
@@ -306,8 +340,8 @@ double belowgroundSapwoodStructuralBiomass_c(double SA, const std::vector<double
  *  woodDensity - g/cm3
  */
 double sapwoodStructuralBiomass_c(double SA, double H, const std::vector<double>& L, const std::vector<double>& V, 
-                                double woodDensity) {
-  double B_above = abovegroundSapwoodStructuralBiomass_c(SA,H,woodDensity);
+                                double woodDensity, double DBH, double N_resprouts) {
+  double B_above = abovegroundSapwoodStructuralBiomass_c(SA,H,woodDensity, DBH, N_resprouts);
   double B_below = belowgroundSapwoodStructuralBiomass_c(SA,L, V,woodDensity);
   return(B_above + B_below);
 }
@@ -315,19 +349,20 @@ double sapwoodStructuralBiomass_c(double SA, double H, const std::vector<double>
 //' @rdname carbon
 //' @keywords internal
 // [[Rcpp::export("carbon_abovegroundHeartwoodStructuralBiomass")]]
-double abovegroundHeartwoodStructuralBiomass_c(double DBH, double SA, double H, double woodDensity) {
-  return(1000.0*abovegroundHeartwoodVolume_c(DBH, SA, H)*woodDensity);
+double abovegroundHeartwoodStructuralBiomass_c(double DBH, double SA, double H, double woodDensity, 
+                                               double N_resprouts = NA_REAL) {
+  return(1000.0*abovegroundHeartwoodVolume_c(DBH, SA, H, N_resprouts)*woodDensity);
 }
 
 double belowgroundHeartwoodStructuralBiomass_c(double DBH, double SA, const std::vector<double>& L, const std::vector<double>& V, 
-                                             double woodDensity) {
-  return(1000.0*belowgroundHeartwoodVolume_c(DBH, SA, L, V)*woodDensity);
+                                             double woodDensity, double DBH_stump) {
+  return(1000.0*belowgroundHeartwoodVolume_c(DBH, SA, L, V, DBH_stump)*woodDensity);
 }
 
 double heartwoodStructuralBiomass_c(double DBH, double SA, double H, const std::vector<double>& L, const std::vector<double>& V, 
-                                    double woodDensity) {
-  double B_above = abovegroundHeartwoodStructuralBiomass_c(DBH, SA,H,woodDensity);
-  double B_below = belowgroundHeartwoodStructuralBiomass_c(DBH, SA,L, V,woodDensity);
+                                    double woodDensity, double DBH_stump, double N_resprouts) {
+  double B_above = abovegroundHeartwoodStructuralBiomass_c(DBH, SA,H,woodDensity, N_resprouts);
+  double B_below = belowgroundHeartwoodStructuralBiomass_c(DBH, SA,L, V,woodDensity, DBH_stump);
   return(B_above + B_below);
 }
 
@@ -342,8 +377,8 @@ double heartwoodStructuralBiomass_c(double DBH, double SA, double H, const std::
  *  woodDensity - g/cm3
  */
 double sapwoodStarchCapacity_c(double SA, double H, const std::vector<double>& L, const std::vector<double>& V, 
-                               double woodDensity, double conduit2sapwood) {
-  return(0.5*1000.0*sapwoodStorageVolume_c(SA,H,L,V,woodDensity,conduit2sapwood)*starchDensity/starchMolarMass);
+                               double woodDensity, double conduit2sapwood, double DBH, double N_resprouts) {
+  return(0.5*1000.0*sapwoodStorageVolume_c(SA,H,L,V,woodDensity,conduit2sapwood, DBH, N_resprouts)*starchDensity/starchMolarMass);
 }
 
 
@@ -361,6 +396,8 @@ void fillCarbonCompartments_c(CarbonCompartments& cc, ModelInput& x, const std::
   std::vector<double>& LAI_dead = x.above.LAI_dead;
   std::vector<double>& SA = x.above.SA;
   std::vector<double>& DBH = x.above.DBH;
+  std::vector<double>& DBH_stump = x.above.DBH_stump;
+  std::vector<double>& N_resprouts = x.above.N_resprouts;
   
   std::vector<std::string> ctype = cohortType_c(x.cohorts.CohortCode);
 
@@ -389,21 +426,21 @@ void fillCarbonCompartments_c(CarbonCompartments& cc, ModelInput& x, const std::
     cc.DeadLeafStructuralBiomass[j] = leafStructuralBiomass_c(LAI_dead[j],N[j],SLA[j]);
     cc.DeadTwigStructuralBiomass[j] = twigStructuralBiomass_c(LAI_dead[j],N[j],SLA[j], r635[j]);
     cc.TwigLivingStructuralBiomass[j] = cc.TwigStructuralBiomass[j]*(1.0 - x.internalWater.StemPLC[j])*(1.0-conduit2sapwood[j]);
-    cc.SapwoodStructuralBiomass[j] = sapwoodStructuralBiomass_c(SA[j], H[j], Lj,Vj, WoodDensity[j]);
+    cc.SapwoodStructuralBiomass[j] = sapwoodStructuralBiomass_c(SA[j], H[j], Lj,Vj, WoodDensity[j], DBH[j], N_resprouts[j]);
     cc.SapwoodLivingStructuralBiomass[j] = cc.SapwoodStructuralBiomass[j]*(1.0 - x.internalWater.StemPLC[j])*(1.0-conduit2sapwood[j]);
-    cc.AbovegroundWoodBiomass[j] = abovegroundSapwoodStructuralBiomass_c(SA[j], H[j], WoodDensity[j]);
+    cc.AbovegroundWoodBiomass[j] = abovegroundSapwoodStructuralBiomass_c(SA[j], H[j], WoodDensity[j], DBH[j], N_resprouts[j]);
     cc.BelowgroundWoodBiomass[j] = belowgroundSapwoodStructuralBiomass_c(SA[j], Lj, Vj, WoodDensity[j]);
     if(ctype[j] =="tree") {
-      cc.HeartwoodStructuralBiomass[j] = heartwoodStructuralBiomass_c(DBH[j], SA[j], H[j], Lj, Vj, WoodDensity[j]);
-      cc.AbovegroundWoodBiomass[j] += abovegroundHeartwoodStructuralBiomass_c(DBH[j], SA[j], H[j], WoodDensity[j]);
-      cc.BelowgroundWoodBiomass[j] += belowgroundHeartwoodStructuralBiomass_c(DBH[j], SA[j], Lj,Vj, WoodDensity[j]);
+      cc.HeartwoodStructuralBiomass[j] = heartwoodStructuralBiomass_c(DBH[j], SA[j], H[j], Lj, Vj, WoodDensity[j], DBH_stump[j], N_resprouts[j]);
+      cc.AbovegroundWoodBiomass[j] += abovegroundHeartwoodStructuralBiomass_c(DBH[j], SA[j], H[j], WoodDensity[j], N_resprouts[j]);
+      cc.BelowgroundWoodBiomass[j] += belowgroundHeartwoodStructuralBiomass_c(DBH[j], SA[j], Lj,Vj, WoodDensity[j], DBH_stump[j]);
     } else {
       cc.HeartwoodStructuralBiomass[j] = 0.0;
     }
     cc.LeafStorageVolume[j] = leafStorageVolume_c(LAI_expanded[j],  N[j], SLA[j], LeafDensity[j]);
-    cc.SapwoodStorageVolume[j] = sapwoodStorageVolume_c(SA[j], H[j], Lj, Vj, WoodDensity[j], conduit2sapwood[j]);
+    cc.SapwoodStorageVolume[j] = sapwoodStorageVolume_c(SA[j], H[j], Lj, Vj, WoodDensity[j], conduit2sapwood[j], DBH[j], N_resprouts[j]);
     cc.LeafStarchCapacity[j] = leafStarchCapacity_c(LAI_expanded[j],  N[j], SLA[j], LeafDensity[j]);
-    cc.SapwoodStarchCapacity[j] =  sapwoodStarchCapacity_c(SA[j], H[j], Lj, Vj, WoodDensity[j], conduit2sapwood[j]);
+    cc.SapwoodStarchCapacity[j] =  sapwoodStarchCapacity_c(SA[j], H[j], Lj, Vj, WoodDensity[j], conduit2sapwood[j], DBH[j], N_resprouts[j]);
     cc.LeafStarchMaximumConcentration[j] = cc.LeafStarchCapacity[j]/cc.LeafStorageVolume[j];
     cc.SapwoodStarchMaximumConcentration[j] = cc.SapwoodStarchCapacity[j]/cc.SapwoodStorageVolume[j];
     if(cc.LeafStorageVolume[j]==0.0) cc.LeafStarchMaximumConcentration[j] = 0.0;

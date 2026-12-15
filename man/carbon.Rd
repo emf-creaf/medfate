@@ -22,13 +22,46 @@
 \usage{
 carbon_belowgroundSapwoodStructuralBiomass(SA, L, V, woodDensity)
 
-carbon_sapwoodStructuralBiomass(SA, H, L, V, woodDensity)
+carbon_sapwoodStructuralBiomass(
+  SA,
+  H,
+  L,
+  V,
+  woodDensity,
+  DBH = NA_real_,
+  N_resprouts = NA_real_
+)
 
-carbon_belowgroundHeartwoodStructuralBiomass(DBH, SA, L, V, woodDensity)
+carbon_belowgroundHeartwoodStructuralBiomass(
+  DBH,
+  SA,
+  L,
+  V,
+  woodDensity,
+  DBH_stump = NA_real_
+)
 
-carbon_heartwoodStructuralBiomass(DBH, SA, H, L, V, woodDensity)
+carbon_heartwoodStructuralBiomass(
+  DBH,
+  SA,
+  H,
+  L,
+  V,
+  woodDensity,
+  DBH_stump = NA_real_,
+  N_resprouts = NA_real_
+)
 
-carbon_sapwoodStarchCapacity(SA, H, L, V, woodDensity, conduit2sapwood)
+carbon_sapwoodStarchCapacity(
+  SA,
+  H,
+  L,
+  V,
+  woodDensity,
+  conduit2sapwood,
+  DBH = NA_real_,
+  N_resprouts = NA_real_
+)
 
 carbon_carbonCompartments(x, biomassUnits = "g_m2")
 
@@ -48,9 +81,21 @@ carbon_twigStructuralBiomass(LAI, N, SLA, r635)
 
 carbon_leafStarchCapacity(LAI, N, SLA, leafDensity)
 
-carbon_abovegroundSapwoodStructuralBiomass(SA, H, woodDensity)
+carbon_abovegroundSapwoodStructuralBiomass(
+  SA,
+  H,
+  woodDensity,
+  DBH = NA_real_,
+  N_resprouts = NA_real_
+)
 
-carbon_abovegroundHeartwoodStructuralBiomass(DBH, SA, H, woodDensity)
+carbon_abovegroundHeartwoodStructuralBiomass(
+  DBH,
+  SA,
+  H,
+  woodDensity,
+  N_resprouts = NA_real_
+)
 }
 \arguments{
 \item{SA}{Sapwood area (cm2).}
@@ -63,7 +108,12 @@ carbon_abovegroundHeartwoodStructuralBiomass(DBH, SA, H, woodDensity)
 
 \item{H}{Plant height (cm).}
 
-\item{DBH}{Tree diameter (cm).}
+\item{DBH}{Tree diameter (cm). For resprouting trees, diameter of each resprout stem.}
+
+\item{N_resprouts}{Number of resprout stems per individual (stump) of resprouting trees. \code{NA} for non-resprouting trees (a single stem is assumed).
+When not missing, aboveground sapwood area is limited by the sum of cross-sectional areas of resprouts.}
+
+\item{DBH_stump}{Stump diameter (cm) of resprouting trees, used for the belowground wood section. \code{NA} for non-resprouting trees (\code{DBH} is used instead).}
 
 \item{conduit2sapwood}{Proportion of sapwood corresponding to conducive elements (vessels or tracheids) as opposed to parenchymatic tissue.}
 

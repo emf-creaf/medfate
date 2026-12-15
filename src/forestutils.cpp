@@ -1961,11 +1961,13 @@ DataFrame forest2aboveground(List x, DataFrame SpParams, double gdd = NA_REAL, b
     }
   }
   
-  NumericVector LAI_dead(ntree+nshrub+nherb, 0.0);
-  NumericVector LAI_mistletoe(ntree+nshrub+nherb, 0.0);
-  NumericVector DBH(ntree+nshrub+nherb, NA_REAL);
-  NumericVector Age(ntree+nshrub+nherb, NA_REAL);
-  CharacterVector ObsID(ntree+nshrub+nherb, NA_STRING);
+  int ncoh = ntree+nshrub+nherb;
+  NumericVector LAI_dead(ncoh, 0.0);
+  NumericVector LAI_mistletoe(ncoh, 0.0);
+  NumericVector DBH(ncoh, NA_REAL);
+  NumericVector Age(ncoh, NA_REAL);
+  CharacterVector ObsID(ncoh, NA_STRING);
+  NumericVector DBH_stump(ncoh, NA_REAL), N_resprouts(ncoh, NA_REAL);
   
   for(int i=0;i<ntree;i++) {
     DBH[i] = treeDBH[i];
@@ -1989,8 +1991,21 @@ DataFrame forest2aboveground(List x, DataFrame SpParams, double gdd = NA_REAL, b
     ObsID[ntree+nshrub+i] = herbObsID[i];
     LAI_mistletoe[ntree+nshrub+i] = herbLAImistletoe[i];
   }
+  // Resprouting trees (optional columns, NA for shrubs, herbs and non-resprouting trees)
+  if(treeData.containsElementNamed("DBH_stump") && treeData.containsElementNamed("N_resprouts")) {
+    if(treeData.containsElementNamed("DBH_stump")) {
+      NumericVector treeDBHstump = treeData["DBH_stump"];
+      for(int i=0;i<ntree;i++) DBH_stump[i] = treeDBHstump[i];
+    }
+    if(treeData.containsElementNamed("N_resprouts")) {
+      NumericVector treeNresprouts = treeData["N_resprouts"];
+      for(int i=0;i<ntree;i++) N_resprouts[i] = treeNresprouts[i];
+    }
+  }
   
-  DataFrame above = DataFrame::create(_["SP"]=SP, _["N"] = N,  _["DBH"] = DBH,_["Cover"] = Cover, _["H"]=H, _["CR"] = CR, 
+  DataFrame above = DataFrame::create(_["SP"]=SP, _["N"] = N, _["DBH"] = DBH,
+                                      _["DBH_stump"] = DBH_stump, _["N_resprouts"] = N_resprouts,
+                                      _["Cover"] = Cover, _["H"]=H, _["CR"] = CR, 
                     _["LAI_live"]=LAI_live, _["LAI_expanded"] = LAI_expanded, _["LAI_dead"] = LAI_dead, 
                     _["LAI_nocomp"] = LAI_nocomp, _["LAI_mistletoe"] = LAI_mistletoe, _["Age"] = Age, _["ObsID"] = ObsID);
   if(loading) {

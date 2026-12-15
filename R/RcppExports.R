@@ -184,26 +184,26 @@ carbon_belowgroundSapwoodStructuralBiomass <- function(SA, L, V, woodDensity) {
 
 #' @rdname carbon
 #' @keywords internal
-carbon_sapwoodStructuralBiomass <- function(SA, H, L, V, woodDensity) {
-    .Call(`_medfate_sapwoodStructuralBiomass`, SA, H, L, V, woodDensity)
+carbon_sapwoodStructuralBiomass <- function(SA, H, L, V, woodDensity, DBH = NA_real_, N_resprouts = NA_real_) {
+    .Call(`_medfate_sapwoodStructuralBiomass`, SA, H, L, V, woodDensity, DBH, N_resprouts)
 }
 
 #' @rdname carbon
 #' @keywords internal
-carbon_belowgroundHeartwoodStructuralBiomass <- function(DBH, SA, L, V, woodDensity) {
-    .Call(`_medfate_belowgroundHeartwoodStructuralBiomass`, DBH, SA, L, V, woodDensity)
+carbon_belowgroundHeartwoodStructuralBiomass <- function(DBH, SA, L, V, woodDensity, DBH_stump = NA_real_) {
+    .Call(`_medfate_belowgroundHeartwoodStructuralBiomass`, DBH, SA, L, V, woodDensity, DBH_stump)
 }
 
 #' @rdname carbon
 #' @keywords internal
-carbon_heartwoodStructuralBiomass <- function(DBH, SA, H, L, V, woodDensity) {
-    .Call(`_medfate_heartwoodStructuralBiomass`, DBH, SA, H, L, V, woodDensity)
+carbon_heartwoodStructuralBiomass <- function(DBH, SA, H, L, V, woodDensity, DBH_stump = NA_real_, N_resprouts = NA_real_) {
+    .Call(`_medfate_heartwoodStructuralBiomass`, DBH, SA, H, L, V, woodDensity, DBH_stump, N_resprouts)
 }
 
 #' @rdname carbon
 #' @keywords internal
-carbon_sapwoodStarchCapacity <- function(SA, H, L, V, woodDensity, conduit2sapwood) {
-    .Call(`_medfate_sapwoodStarchCapacity`, SA, H, L, V, woodDensity, conduit2sapwood)
+carbon_sapwoodStarchCapacity <- function(SA, H, L, V, woodDensity, conduit2sapwood, DBH = NA_real_, N_resprouts = NA_real_) {
+    .Call(`_medfate_sapwoodStarchCapacity`, SA, H, L, V, woodDensity, conduit2sapwood, DBH, N_resprouts)
 }
 
 #' @rdname carbon
@@ -220,7 +220,10 @@ carbon_carbonCompartments <- function(x, biomassUnits = "g_m2") {
 #' 
 #' @param LAI Leaf area index.
 #' @param N Density (ind·ha-1).
-#' @param DBH Tree diameter (cm).
+#' @param DBH Tree diameter (cm). For resprouting trees, diameter of each resprout stem.
+#' @param DBH_stump Stump diameter (cm) of resprouting trees, used for the belowground wood section. \code{NA} for non-resprouting trees (\code{DBH} is used instead).
+#' @param N_resprouts Number of resprout stems per individual (stump) of resprouting trees. \code{NA} for non-resprouting trees (a single stem is assumed). 
+#' When not missing, aboveground sapwood area is limited by the sum of cross-sectional areas of resprouts.
 #' @param SLA Specific leaf area (mm2/mg = m2/kg).
 #' @param leafDensity  Density of leaf tissue (dry weight over volume).
 #' @param SA Sapwood area (cm2).
@@ -323,14 +326,14 @@ carbon_leafStarchCapacity <- function(LAI, N, SLA, leafDensity) {
 
 #' @rdname carbon
 #' @keywords internal
-carbon_abovegroundSapwoodStructuralBiomass <- function(SA, H, woodDensity) {
-    .Call(`_medfate_abovegroundSapwoodStructuralBiomass_c`, SA, H, woodDensity)
+carbon_abovegroundSapwoodStructuralBiomass <- function(SA, H, woodDensity, DBH = NA_real_, N_resprouts = NA_real_) {
+    .Call(`_medfate_abovegroundSapwoodStructuralBiomass_c`, SA, H, woodDensity, DBH, N_resprouts)
 }
 
 #' @rdname carbon
 #' @keywords internal
-carbon_abovegroundHeartwoodStructuralBiomass <- function(DBH, SA, H, woodDensity) {
-    .Call(`_medfate_abovegroundHeartwoodStructuralBiomass_c`, DBH, SA, H, woodDensity)
+carbon_abovegroundHeartwoodStructuralBiomass <- function(DBH, SA, H, woodDensity, N_resprouts = NA_real_) {
+    .Call(`_medfate_abovegroundHeartwoodStructuralBiomass_c`, DBH, SA, H, woodDensity, N_resprouts)
 }
 
 #' Internal communication

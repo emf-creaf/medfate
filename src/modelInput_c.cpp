@@ -107,6 +107,16 @@ ModelInput::ModelInput(Rcpp::List x) : WaterBalanceModelInput(x){
   }
   if(aboveDF.containsElementNamed("N")) above.N = Rcpp::as< std::vector<double> >(aboveDF["N"]);
   if(aboveDF.containsElementNamed("DBH")) above.DBH = Rcpp::as< std::vector<double> >(aboveDF["DBH"]);
+  if(aboveDF.containsElementNamed("DBH_stump")) {
+    above.DBH_stump = Rcpp::as< std::vector<double> >(aboveDF["DBH_stump"]);
+  } else {
+    above.DBH_stump = std::vector<double>(aboveDF.nrows(), medfate::NA_DOUBLE);
+  }
+  if(aboveDF.containsElementNamed("N_resprouts")) {
+    above.N_resprouts = Rcpp::as< std::vector<double> >(aboveDF["N_resprouts"]);
+  } else {
+    above.N_resprouts = std::vector<double>(aboveDF.nrows(), medfate::NA_DOUBLE);
+  }
   if(aboveDF.containsElementNamed("Cover")) above.Cover = Rcpp::as< std::vector<double> >(aboveDF["Cover"]);
   if(aboveDF.containsElementNamed("SA")) above.SA = Rcpp::as< std::vector<double> >(aboveDF["SA"]);
   if(aboveDF.containsElementNamed("Loading")) above.Loading = Rcpp::as< std::vector<double> >(aboveDF["Loading"]);
@@ -659,6 +669,14 @@ void ModelInput::copyStateToList(Rcpp::List x) {
       DBH[c] = above.DBH[c];
       // Rcpp::Rcout<< above.DBH[c]<<"\n";
     }
+  }
+  if(aboveDF.containsElementNamed("DBH_stump")) {
+    Rcpp::NumericVector DBH_stump = aboveDF["DBH_stump"];
+    for(int c = 0;c < numCohorts; c++) DBH_stump[c] = above.DBH_stump[c];
+  }
+  if(aboveDF.containsElementNamed("N_resprouts")) {
+    Rcpp::NumericVector N_resprouts = aboveDF["N_resprouts"];
+    for(int c = 0;c < numCohorts; c++) N_resprouts[c] = above.N_resprouts[c];
   }
   if(aboveDF.containsElementNamed("SA")) {
     Rcpp::NumericVector SA = aboveDF["SA"];

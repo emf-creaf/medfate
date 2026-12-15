@@ -78,23 +78,26 @@ double leafStarchCapacity_c(double LAI, double N, double SLA, double leafDensity
 
 double twigStructuralBiomass_c(double LAI, double N, double SLA, double r635);
 
-double abovegroundSapwoodStructuralBiomass_c(double SA, double H, double woodDensity);
+// DBH_stump and N_resprouts describe resprouting trees (stump diameter and number of resprout stems per stump);
+// use NA (medfate::NA_DOUBLE) for non-resprouting trees. When N_resprouts is not NA, aboveground sapwood area
+// is limited by the cross-sectional area of resprouts (N_resprouts * pi * (DBH/2)^2)
+double abovegroundSapwoodStructuralBiomass_c(double SA, double H, double woodDensity, 
+                                             double DBH, double N_resprouts);
 double belowgroundSapwoodStructuralBiomass_c(double SA, const std::vector<double>& L, const std::vector<double>& V, 
                                              double woodDensity);
 double sapwoodStructuralBiomass_c(double SA, double H, const std::vector<double>& L, const std::vector<double>& V, 
-                                  double woodDensity);
-double abovegroundHeartwoodStructuralBiomass_c(double DBH, double SA, double H, double woodDensity);
+                                  double woodDensity, double DBH, double N_resprouts);
+double abovegroundHeartwoodStructuralBiomass_c(double DBH, double SA, double H, double woodDensity, 
+                                               double N_resprouts);
 double belowgroundHeartwoodStructuralBiomass_c(double DBH, double SA, const std::vector<double>& L, const std::vector<double>& V, 
-                                               double woodDensity);
+                                               double woodDensity, double DBH_stump);
 double heartwoodStructuralBiomass_c(double DBH, double SA, double H, const std::vector<double>& L, const std::vector<double>& V, 
-                                    double woodDensity);
+                                    double woodDensity, double DBH_stump, double N_resprouts);
 
 double sapwoodStorageVolume_c(double SA, double H, const std::vector<double>& L, const std::vector<double>& V, 
-                            double woodDensity, double conduit2sapwood);
-double sapwoodStructuralBiomass_c(double SA, double H, const std::vector<double>& L, const std::vector<double>& V, 
-                                double woodDensity);
+                            double woodDensity, double conduit2sapwood, double DBH, double N_resprouts);
 double sapwoodStarchCapacity_c(double SA, double H, const std::vector<double>& L, const std::vector<double>& V, 
-                             double woodDensity, double conduit2sapwood);
+                             double woodDensity, double conduit2sapwood, double DBH, double N_resprouts);
 
 double sugarStarchDynamicsLeaf_c(double sugarConc, double starchConc, double eqSugarConc);
 double sugarStarchDynamicsStem_c(double sugarConc, double starchConc, double eqSugarConc);

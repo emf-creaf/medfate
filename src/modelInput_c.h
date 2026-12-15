@@ -17,6 +17,8 @@ Rcpp::DataFrame copyCohorts_c(const Cohorts& cohorts);
 struct Above {
   std::vector<double> N;
   std::vector<double> DBH;
+  std::vector<double> DBH_stump; // Stump diameter of resprouting trees (NA otherwise)
+  std::vector<double> N_resprouts; // Number of resprout stems per stump (NA otherwise)
   std::vector<double> Cover;
   std::vector<double> H;
   std::vector<double> CR;
