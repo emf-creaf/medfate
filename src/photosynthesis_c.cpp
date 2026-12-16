@@ -325,7 +325,8 @@ void photosynthesisBaldocchi_inner_c(BaldocchiPhoto &photoOut,
                                      double leafWidth,
                                      double Gsw_AC_slope,
                                      double Gsw_AC_intercept,
-                                     bool tempGamma, bool tempKc, bool tempKo, bool tempVmax, bool tempJmax) {
+                                     bool tempGamma, bool tempKc, bool tempKo, bool tempVmax, bool tempJmax, 
+                                     bool tempWUEBald) {
   
   //Corrections per leaf temperature on maximum carboxilation and electron-transport rates
   double Vmax, Jmax;
@@ -342,11 +343,8 @@ void photosynthesisBaldocchi_inner_c(BaldocchiPhoto &photoOut,
   double Gbound = gLeafBoundary_c(u, leafWidth); // mol boundary layer conductance
   double Gbc = Gbound/1.6;
   
-  //Translate stomatal model to carbon units
-  double b_prime = Gsw_AC_intercept/1.6;
-  double mrh = Gsw_AC_slope/1.6;
   
-  //Corrections per leaf temperature on compensation point and Michaelis menten constant
+  //Corrections per leaf temperature on compensation point and Michaelis menten constant (Farquhar's parameters)
   double Gamma_comp, Kc, Ko;
   if(tempGamma) Gamma_comp = gammaTemp_c(Tleaf);
   else Gamma_comp = gammaTemp_c(25.0);
@@ -358,6 +356,22 @@ void photosynthesisBaldocchi_inner_c(BaldocchiPhoto &photoOut,
   else Ko = KoTemp_c(25.0);
   
   double Km = Kc*(1.0+(O2_conc/Ko));
+  
+  //Corrections per leaf temperature on water use efficiency according to Cheesman et al. (2026), eq. 8
+  //https://doi.org/10.1111/nph.71249
+  if(tempWUEBald) {
+    double Tref = 25.0; //Reference temperature. Should correspond to measurement of Gsw_AC_slope
+    double relCompensationPoint = gammaTemp_c(Tleaf)/gammaTemp_c(Tref);
+    double relViscosity = waterDynamicViscosity_c(Tleaf)/waterDynamicViscosity_c(Tref);
+    double relSolubility = CO2Solubility_c(Tleaf)/CO2Solubility_c(Tref);
+    double tempWUEfactor = std::sqrt(relCompensationPoint/(relViscosity*relSolubility));
+    Gsw_AC_slope = Gsw_AC_slope*tempWUEfactor;
+  }
+  
+  //Translate stomatal model to carbon units
+  double b_prime = Gsw_AC_intercept/1.6;
+  double mrh = Gsw_AC_slope/1.6;
+  
   
   //Coefficients when Rubisco limits (c)
   double a_c = Vmax;

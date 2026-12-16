@@ -57,7 +57,8 @@ void photosynthesisBaldocchi_inner_c(BaldocchiPhoto &photoOut,
                                      double leafWidth,
                                      double Gsw_AC_slope,
                                      double Gsw_AC_intercept,
-                                     bool tempGamma = true, bool tempKc = true, bool tempKo = true, bool tempVmax = true, bool tempJmax = true);
+                                     bool tempGamma = true, bool tempKc = true, bool tempKo = true, bool tempVmax = true, bool tempJmax = true,
+                                     bool tempWUEBald = false);
 
 void leafPhotosynthesisOneFunction2_c(PhotoFunction& photo, 
                                       double E, double psiLeaf, double Catm, double Patm, double Tair, double vpa, double u, 

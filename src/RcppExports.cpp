@@ -296,6 +296,17 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// CO2Solubility_c
+double CO2Solubility_c(double temp);
+RcppExport SEXP _medfate_CO2Solubility_c(SEXP tempSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< double >::type temp(tempSEXP);
+    rcpp_result_gen = Rcpp::wrap(CO2Solubility_c(temp));
+    return rcpp_result_gen;
+END_RCPP
+}
 // belowgroundSapwoodStructuralBiomass
 double belowgroundSapwoodStructuralBiomass(double SA, NumericVector L, NumericVector V, double woodDensity);
 RcppExport SEXP _medfate_belowgroundSapwoodStructuralBiomass(SEXP SASEXP, SEXP LSEXP, SEXP VSEXP, SEXP woodDensitySEXP) {
@@ -6113,6 +6124,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_medfate_leafVapourPressure_c", (DL_FUNC) &_medfate_leafVapourPressure_c, 2},
     {"_medfate_irradianceToPhotonFlux_c", (DL_FUNC) &_medfate_irradianceToPhotonFlux_c, 2},
     {"_medfate_waterDynamicViscosity_c", (DL_FUNC) &_medfate_waterDynamicViscosity_c, 1},
+    {"_medfate_CO2Solubility_c", (DL_FUNC) &_medfate_CO2Solubility_c, 1},
     {"_medfate_belowgroundSapwoodStructuralBiomass", (DL_FUNC) &_medfate_belowgroundSapwoodStructuralBiomass, 4},
     {"_medfate_sapwoodStructuralBiomass", (DL_FUNC) &_medfate_sapwoodStructuralBiomass, 5},
     {"_medfate_belowgroundHeartwoodStructuralBiomass", (DL_FUNC) &_medfate_belowgroundHeartwoodStructuralBiomass, 5},

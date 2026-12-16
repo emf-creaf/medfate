@@ -105,6 +105,7 @@ struct AdvancedWBParams {
   bool tempKo = true; 
   bool tempVmax = true; 
   bool tempJmax = true;
+  bool tempWUEBald = false;
   double rootRadialConductance;
   double averageFracRhizosphereResistance;
   double thermalCapacityLAI;

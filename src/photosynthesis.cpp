@@ -52,7 +52,7 @@ NumericVector photosynthesisBaldocchi(double Q,
                                       double Gsw_AC_intercept) {
   BaldocchiPhoto photoOut;
   photosynthesisBaldocchi_inner_c(photoOut, Q, Catm, Tleaf, u,Vmax298,Jmax298, leafWidth,Gsw_AC_slope,Gsw_AC_intercept,
-                                  true, true, true, true, true);
+                                  true, true, true, true, true, false);
   NumericVector res = {photoOut.Gsw, 
                        photoOut.Cs,
                        photoOut.Ci,

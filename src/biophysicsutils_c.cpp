@@ -179,3 +179,16 @@ double waterDynamicViscosity_c(double temp) {
   return(exp(-3.7188+(578.919/(-137.546+ temp + 273.15))));
 }
 
+/*
+ * Henry's Law coefficient (mol m-3 Pa-1) for CO2 solubility in aqueous phase
+ * From Cheesman et al. (2026), eqn 5
+ * https://doi.org/10.1111/nph.71249
+ */
+//' @rdname biophysics
+//' @param temp Temperature (ºC).
+//' @keywords internal
+// [[Rcpp::export("biophysics_CO2Solubility")]]
+double CO2Solubility_c(double temp) {
+  double HS25 = 0.00034; //mol m-3 Pa-1
+  return(HS25*exp(2300.0*((1.0/(temp+273.15)) - (1.0/298.15))));
+}

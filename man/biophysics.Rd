@@ -9,6 +9,7 @@
 \alias{biophysics_leafVapourPressure}
 \alias{biophysics_irradianceToPhotonFlux}
 \alias{biophysics_waterDynamicViscosity}
+\alias{biophysics_CO2Solubility}
 \title{Physical and biophysical utility functions}
 \usage{
 biophysics_radiationDiurnalPattern(t, daylength)
@@ -39,6 +40,8 @@ biophysics_leafVapourPressure(leafTemp, leafPsi)
 biophysics_irradianceToPhotonFlux(I, lambda = 546.6507)
 
 biophysics_waterDynamicViscosity(temp)
+
+biophysics_CO2Solubility(temp)
 }
 \arguments{
 \item{t}{Time of the day (in seconds).}

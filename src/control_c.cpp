@@ -114,6 +114,7 @@ ControlParameters::ControlParameters(List x) {
   if(x.containsElementNamed("tempKo")) advancedWB.tempKo = as<bool>(x["tempKo"]);
   if(x.containsElementNamed("tempVmax")) advancedWB.tempVmax = as<bool>(x["tempVmax"]);
   if(x.containsElementNamed("tempJmax")) advancedWB.tempJmax = as<bool>(x["tempJmax"]);
+  if(x.containsElementNamed("tempWUEBald")) advancedWB.tempWUEBald = as<bool>(x["tempWUEBald"]);
   advancedWB.rootRadialConductance = as<double>(x["rootRadialConductance"]);
   advancedWB.averageFracRhizosphereResistance = as<double>(x["averageFracRhizosphereResistance"]);
   advancedWB.thermalCapacityLAI = as<double>(x["thermalCapacityLAI"]);

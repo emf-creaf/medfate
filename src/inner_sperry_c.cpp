@@ -787,7 +787,7 @@ void innerSperry_c(ModelInput& x,
                                           x.control.mistletoe.Gsw_AC_slope_Baldocchi,
                                           gsNight/1000.0,
                                           x.control.advancedWB.tempGamma, x.control.advancedWB.tempKc, x.control.advancedWB.tempKo, 
-                                          x.control.advancedWB.tempVmax, x.control.advancedWB.tempJmax);
+                                          x.control.advancedWB.tempVmax, x.control.advancedWB.tempJmax, x.control.advancedWB.tempWUEBald);
           double gs_SL_mist = PB_SL.Gsw*1000.0; //From mmol to mol
           gs_SL_mist = std::max(gsNight, gs_SL_mist)*regul_mist_sunlit;
           // Rcout<<c << " "<<n << " Bald gs: "<< PB_SL.Gsw << " regul: "<< regul << " gs_SL: "<< gs_SL<<"\n";
@@ -802,7 +802,7 @@ void innerSperry_c(ModelInput& x,
                                           x.control.mistletoe.Gsw_AC_slope_Baldocchi,
                                           gsNight/1000.0,
                                           x.control.advancedWB.tempGamma, x.control.advancedWB.tempKc, x.control.advancedWB.tempKo, 
-                                          x.control.advancedWB.tempVmax, x.control.advancedWB.tempJmax);
+                                          x.control.advancedWB.tempVmax, x.control.advancedWB.tempJmax, x.control.advancedWB.tempWUEBald);
           double gs_SH_mist = PB_SH.Gsw*1000.0; //From mmol to mol
           gs_SH_mist = std::max(gsNight, gs_SH_mist)*regul_mist_shade;
           

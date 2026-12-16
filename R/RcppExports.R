@@ -169,6 +169,13 @@ biophysics_waterDynamicViscosity <- function(temp) {
     .Call(`_medfate_waterDynamicViscosity_c`, temp)
 }
 
+#' @rdname biophysics
+#' @param temp Temperature (ºC).
+#' @keywords internal
+biophysics_CO2Solubility <- function(temp) {
+    .Call(`_medfate_CO2Solubility_c`, temp)
+}
+
 #' @rdname carbon
 #' @keywords internal
 carbon_belowgroundSapwoodStructuralBiomass <- function(SA, L, V, woodDensity) {

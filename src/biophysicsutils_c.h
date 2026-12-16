@@ -14,4 +14,5 @@ double radiationDiurnalPattern_c(double t, double daylength);
 double irradianceToPhotonFlux_c(double I, double lambda);
 double saturationVapourPressure_c(double temperature);
 double waterDynamicViscosity_c(double temp);
+double CO2Solubility_c(double temp);
 #endif
