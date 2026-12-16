@@ -1,6 +1,7 @@
 # medfate 5.3.0
 * Resprouting shrub cover limited to maximum recruitment cover
 * Resprouting tree cohorts created in `fordyn()` have density equal to the number of surviving stumps, with `DBHStump` and `NResprouts` (resprouts per stump, between 1 and control parameter `maxResproutsPerStump`, by default 50)
+* In `fordyn()`, resprouting tree cohorts whose resprout DBH reaches `DBHStump` become regular tree cohorts, with density equal to stem density (N x NResprouts)
 * `forest_mergeTrees()` keeps resprouting and non-resprouting tree cohorts separate and aggregates `DBHStump` and `NResprouts`
 * `fordyn()` summaries include tree stem density (`TreeStemDensityLive`), live tree basal area is calculated from stem density, and tree tables include `DBHStump` and `NResprouts`
 * Tree basal area, crown ratio, foliar biomass and LAI use stem density (N x NResprouts) for resprouting trees (non-missing `DBHStump` and `NResprouts` in forest objects, stored as `DBH_stump` and `N_resprouts` in initialized inputs), both in forest-level functions and in growth simulations

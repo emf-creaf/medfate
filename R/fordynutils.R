@@ -94,6 +94,34 @@
   }
   return(list(snagData = snagData, litterData = litterData))
 }
+# Converts resprouting tree cohorts whose resprouts have reached the stump diameter into regular tree cohorts,
+# where density is stem density. Per-individual state variables are rescaled from per stump to per stem.
+.convertMatureResprouts <- function(forest, xo) {
+  if(!all(c("DBH_stump", "N_resprouts") %in% names(xo$above))) return(list(forest = forest, xo = xo))
+  nt <- nrow(forest$treeData)
+  if(nt == 0) return(list(forest = forest, xo = xo))
+  at <- xo$above[1:nt, , drop = FALSE]
+  conv <- !is.na(at$DBH_stump) & !is.na(at$N_resprouts) & !is.na(at$DBH) & (at$DBH >= at$DBH_stump)
+  if(sum(conv) == 0) return(list(forest = forest, xo = xo))
+  iconv <- which(conv) # Tree cohorts come first in xo, in the same order as forest$treeData
+  nr <- xo$above$N_resprouts[iconv]
+  # Forest object
+  forest$treeData$N[iconv] <- forest$treeData$N[iconv]*nr
+  if("DBHStump" %in% names(forest$treeData)) forest$treeData$DBHStump[iconv] <- NA
+  if("NResprouts" %in% names(forest$treeData)) forest$treeData$NResprouts[iconv] <- NA
+  # Growth input object (densities and per-individual state)
+  xo$above$N[iconv] <- xo$above$N[iconv]*nr
+  xo$above$DBH_stump[iconv] <- NA
+  xo$above$N_resprouts[iconv] <- NA
+  xo$above$SA[iconv] <- xo$above$SA[iconv]/nr
+  for(v in c("fineRootBiomass", "coarseRootSoilVolume")) {
+    if(v %in% names(xo$below)) xo$below[[v]][iconv] <- xo$below[[v]][iconv]/nr
+  }
+  for(v in c("leafAreaTarget", "leafAreaPreformed", "leafAreaSenescence", "sapwoodAreaTarget", "fineRootBiomassTarget")) {
+    if(v %in% names(xo$internalAllocation)) xo$internalAllocation[[v]][iconv] <- xo$internalAllocation[[v]][iconv]/nr
+  }
+  return(list(forest = forest, xo = xo))
+}
 .nextYearForest<-function(forest, xo, SpParams, control,
                           planted_forest = emptyforest(addcolumns = c("Z100", "Age", "ObsID")),
                           recr_forest = emptyforest(addcolumns = c("Z100", "Age", "ObsID")),
@@ -141,7 +169,12 @@
     }
   }
   emptyCohorts <- c(emptyTrees, emptyShrubs)
-  
+
+  # 1.1 Convert resprouting tree cohorts reaching stump diameter into regular tree cohorts
+  conv <- .convertMatureResprouts(forest, xo)
+  forest <- conv$forest
+  xo <- conv$xo
+
   # print(emptyTrees)
   # print(emptyShrubs)
   if(sum(emptyCohorts)>0) {
