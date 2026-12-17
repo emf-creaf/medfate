@@ -325,3 +325,43 @@ test_that("resprouting vigour is reset when resprouts become regular trees",{
   expect_true(is.na(conv$xo$above$DBH_stump))
   expect_equal(conv$xo$internalAllocation$resproutingVigour, 1)
 })
+
+test_that("growth of resprouting trees is consistent between daily and subdaily carbon balance",{
+  f <- emptyforest(ntree = 2, addcolumns = c("DBHStump", "NResprouts"))
+  f$treeData$Species <- "Quercus ilex"
+  f$treeData$N <- c(300, 500)
+  f$treeData$DBH <- c(20, 1)
+  f$treeData$Height <- c(900, 160)
+  f$treeData$DBHStump <- c(NA, 15)
+  f$treeData$NResprouts <- c(NA, 15)
+  f$treeData$Z50 <- 300
+  f$treeData$Z95 <- 1500
+  control_sperry <- defaultControl("Sperry")
+  control_sperry$verbose <- FALSE
+  grow <- function(x, days) growth(x, examplemeteo[days,], latitude = 41.82592, elevation = 100, slope = 0, aspect = 0)
+  # State in the growing season, after the expansion of preformed leaves
+  x <- grow(growthInput(f, examplesoil, SpParamsMED, control_sperry), 1:150)$growthOutput
+  # Growth of resprouts during one day without carbon limitation, given the proportion of potential leaf area
+  grow_day <- function(subdaily, vigour = 1, prop_LAI = 0.5) {
+    x$control$subdailyCarbonBalance <- subdaily
+    x$internalAllocation$resproutingVigour[2] <- vigour
+    x$above$LAI_expanded[2] <- prop_LAI*x$above$LAI_live[2]
+    x$above$LAI_nocomp[2] <- 1e-6 # So that cambium growth is not limited by the proportion of leaf area
+    x$internalAllocation$sapwoodAreaTarget[2] <- 1000
+    x$internalCarbon$starchSapwood[2] <- 100
+    g <- grow(x, 151)
+    list(LA = unname(g$GrowthMortality$LAgrowth[1,2]), SA = unname(g$GrowthMortality$SAgrowth[1,2]),
+         LAI_ratio_end = g$growthOutput$above$LAI_expanded[2]/x$above$LAI_live[2])
+  }
+  daily <- grow_day(FALSE)
+  subdaily <- grow_day(TRUE)
+  expect_gt(daily$LA, 0)
+  expect_gt(daily$SA, 0)
+  expect_equal(subdaily$LA, daily$LA, tolerance = 0.05)
+  expect_equal(subdaily$SA, daily$SA, tolerance = 0.05)
+  # Vigour limits sapwood growth in both cases
+  expect_equal(grow_day(TRUE, vigour = 0.5)$SA/subdaily$SA, 0.5, tolerance = 0.05)
+  # Leaf area does not grow beyond its potential value during the day
+  expect_lte(grow_day(FALSE, prop_LAI = 0.999)$LAI_ratio_end, 1 + 1e-6)
+  expect_lte(grow_day(TRUE, prop_LAI = 0.999)$LAI_ratio_end, 1 + 1e-6)
+})

@@ -767,6 +767,14 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
 
       // Resprouting trees (individuals are stumps with N_resprouts stems)
       bool isResprout = !std::isnan(x.above.DBH_stump[j]) && !std::isnan(x.above.N_resprouts[j]);
+      // Area (cm2) determining leaf growth capacity and diameter (cm) determining cambium growth capacity. For resprouting trees, 
+      // the stump section area replaces sapwood area and the stump diameter (limited by resprouting vigour) replaces DBH
+      double SAleafSink = SA[j];
+      double DBHcambium = DBH[j];
+      if(isResprout) {
+        SAleafSink = M_PI*pow(x.above.DBH_stump[j]/2.0, 2.0);
+        DBHcambium = std::max(DBH[j], x.internalAllocation.resproutingVigour[j]*x.above.DBH_stump[j]);
+      }
 
       std::vector<double> Vj(nlayers);
       std::vector<double> Lj(nlayers);
@@ -903,9 +911,6 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
             if(x.internalPhenology.phi[j]==1.0) x.internalAllocation.leafAreaPreformed[j] = 0.0;
           } else if((x.paramsPhenology.growthDeterminacy[j] == "intermediate") || (x.paramsPhenology.growthDeterminacy[j] == "indeterminate")) {
             deltaLApheno = std::max(LAlive - LAexpanded, 0.0);
-            // For resprouting trees, the stump section area replaces sapwood area in determining leaf growth capacity
-            double SAleafSink = SA[j];
-            if(isResprout) SAleafSink = M_PI*pow(x.above.DBH_stump[j]/2.0, 2.0);
             deltaLAsink = std::min(deltaLApheno, (crownBudPercent[j]/100.0)*SAleafSink*x.paramsGrowth.RGRleafmax[j]*(rleafcell/rcellmax));
             if(!sinkLimitation) deltaLAsink = std::min(deltaLApheno, (crownBudPercent[j]/100.0)*SAleafSink*x.paramsGrowth.RGRleafmax[j]); //Deactivates temperature and turgor limitation
             // if(j==1) Rcpp::Rcout << " preformed "<<x.internalAllocation.leafAreaPreformed[j];
@@ -925,9 +930,6 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
           double deltaSAsink = NA_REAL;
           
           if(!std::isnan(DBH[j])) { //Trees
-            // For resprouting trees, the stump diameter (limited by resprouting vigour) replaces DBH in determining cambium growth capacity
-            double DBHcambium = DBH[j];
-            if(isResprout) DBHcambium = std::max(DBH[j], x.internalAllocation.resproutingVigour[j]*x.above.DBH_stump[j]);
             deltaSAsink = (3.141592*DBHcambium*x.paramsGrowth.RGRcambiummax[j]*(rcambiumcell/rcellmax));
             if(!sinkLimitation) deltaSAsink = 3.141592*DBHcambium*x.paramsGrowth.RGRcambiummax[j]; //Deactivates temperature and turgor limitation
           } else { // Shrubs
@@ -1034,9 +1036,9 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
               }
               if(x.internalPhenology.phi[j]==1.0) x.internalAllocation.leafAreaPreformed[j] = 0.0;
             } else if(x.paramsPhenology.growthDeterminacy[j] == "intermediate" || x.paramsPhenology.growthDeterminacy[j] == "indeterminate") { // For intermediate or indeterminate growth species, once leaf area preformed is elongated they can continue growing
-              deltaLApheno = std::max(LAlive - LAexpanded, 0.0);
-              deltaLAsink = std::min(deltaLApheno, (crownBudPercent[j]/100.0)*(1.0/((double) ntimesteps))*SA[j]*x.paramsGrowth.RGRleafmax[j]*(rleafcell/rcellmax));
-              if(!sinkLimitation) deltaLAsink = std::min(deltaLApheno, (crownBudPercent[j]/100.0)*(1.0/((double) ntimesteps))*SA[j]*x.paramsGrowth.RGRleafmax[j]); //Deactivates temperature and turgor limitation
+              deltaLApheno = std::max(LAlive - LAexpanded - deltaLAgrowth[j], 0.0); // Accounts for growth in previous steps of the day
+              deltaLAsink = std::min(deltaLApheno, (crownBudPercent[j]/100.0)*(1.0/((double) ntimesteps))*SAleafSink*x.paramsGrowth.RGRleafmax[j]*(rleafcell/rcellmax));
+              if(!sinkLimitation) deltaLAsink = std::min(deltaLApheno, (crownBudPercent[j]/100.0)*(1.0/((double) ntimesteps))*SAleafSink*x.paramsGrowth.RGRleafmax[j]); //Deactivates temperature and turgor limitation
             }
             //Grow at expense of stem sugar
             double deltaLAavailable = std::max(0.0, (starchSapwood[j]-minimumStarchForPrimaryGrowth)*(glucoseMolarMass*Volume_sapwood[j])/costPerLA);
@@ -1052,8 +1054,8 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
           if(SA[j]*(1.0 - StemPLC[j]) < x.internalAllocation.sapwoodAreaTarget[j]) {
             double deltaSAsink = NA_REAL;
             if(!std::isnan(DBH[j])) { //Trees
-              deltaSAsink = (3.141592*DBH[j]*x.paramsGrowth.RGRcambiummax[j]*(rcambiumcell/rcellmax))/((double) ntimesteps);
-              if(!sinkLimitation) deltaSAsink = 3.141592*DBH[j]*x.paramsGrowth.RGRcambiummax[j]/((double) ntimesteps); //Deactivates temperature and turgor limitation
+              deltaSAsink = (3.141592*DBHcambium*x.paramsGrowth.RGRcambiummax[j]*(rcambiumcell/rcellmax))/((double) ntimesteps);
+              if(!sinkLimitation) deltaSAsink = 3.141592*DBHcambium*x.paramsGrowth.RGRcambiummax[j]/((double) ntimesteps); //Deactivates temperature and turgor limitation
             } else { // Shrubs
               deltaSAsink = (SA[j]*x.paramsGrowth.RGRsapwoodmax[j]*(rcambiumcell/rcellmax))/((double) ntimesteps);
               if(!sinkLimitation) deltaSAsink = SA[j]*x.paramsGrowth.RGRsapwoodmax[j]/((double) ntimesteps); //Deactivates temperature and turgor limitation

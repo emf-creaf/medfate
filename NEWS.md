@@ -10,6 +10,8 @@
 * Tree basal area, crown ratio, foliar biomass and LAI use stem density (N x NResprouts) for resprouting trees (non-missing `DBHStump` and `NResprouts` in forest objects, stored as `DBH_stump` and `N_resprouts` in initialized inputs), both in forest-level functions and in growth simulations
 * In growth simulations, sapwood area growth of resprouting trees is split among resprouts when updating DBH
 * In growth simulations of resprouting trees, the stump section area and stump diameter replace sapwood area and DBH in leaf and sapwood growth sinks, and leaf area target is at least that of a tree with the stump diameter
+* Stump size and resprouting vigour also determine leaf and sapwood growth capacity of resprouting trees when `subdailyCarbonBalance = TRUE`
+* Bug fix: With `subdailyCarbonBalance = TRUE`, daily leaf growth could exceed the leaf area needed to reach its potential value
 * Self-thinning of resprouts in growth simulations: the number of resprouts per stump decreases (at most 1% per day) towards the ratio between stump diameter and resprout DBH, until a single stem remains when DBH reaches the stump diameter. Sapwood area, leaf area and fine roots of lost stems are removed, with their biomass going to dead leaves, snags and litter
 * New plot types `"StandStemDensity"`, `"SpeciesStemDensity"` and `"CohortStemDensity"` for `fordyn()` results, showing the density of tree stems (i.e. accounting for resprouts)
 * Bug fix: In `fordyn()`, the leaf area of cut trees is now removed when management actions reduce tree density
