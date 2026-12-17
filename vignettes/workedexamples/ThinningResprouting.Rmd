@@ -1,0 +1,358 @@
+---
+title: "Thinning and recovery of resprouting species"
+author: "Miquel De Caceres (CREAF)"
+date: "`r Sys.Date()`"
+description: >
+   Simulation of thinning in a holm oak stand and its recovery by resprouting
+output:
+  rmarkdown::html_document:
+    toc: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, fig.align = "center", fig.width = 7.5, fig.height = 4, dpi = 120)
+library(medfate)
+library(ggplot2)
+```
+
+## About this vignette
+
+Many Mediterranean broadleaved species, such as holm oak (*Quercus ilex*), resprout from the stump after being cut. The aim of this vignette is to illustrate how function `fordyn()` simulates the recovery of a holm oak stand after thinning, in terms of **leaf area index** (LAI), **stem density** and **basal area**. We address two questions:
+
+ 1. How much of the recovery is due to resprouting, and how much to the growth of the remaining trees?
+ 2. How does recovery depend on thinning intensity?
+
+The reader is assumed to be familiar with vignette [*Forest dynamics*](https://emf-creaf.github.io/medfate/articles/runmodels/ForestDynamics.html).
+
+## How resprouting is simulated
+
+When trees are cut, `fordyn()` creates a new cohort of resprouting trees at the end of the year:
+
++ **Stumps**. The density of the new cohort (`N`) is the density of cut trees multiplied by the species resprouting survival after clipping (parameter `RespClip`). An individual is therefore a *stump*, not a stem.
++ **Resprouts**. Each stump has a diameter (`DBHStump`) and a number of stems (`NResprouts`) that is proportional to stump perimeter, up to `control$maxResproutsPerStump`. Resprouts have an initial diameter of 1 cm by default.
++ **Self-thinning of resprouts**. The number of resprouts per stump decreases, by at most 1% per day, towards the ratio `DBHStump/DBH`. When resprouts reach the diameter of the stump, the cohort becomes a regular tree cohort.
+
+As a result, *tree density* (trees and stumps) differs from *stem density* (`N` x `NResprouts` in resprouting cohorts). Basal area is calculated from stem density.
+
+## Simulation set-up
+
+### Stand, soil and weather
+
+We define a pure holm oak stand with four diameter classes:
+
+```{r}
+data(SpParamsMED)
+oak_forest <- emptyforest(ntree = 4)
+oak_forest$treeData$Species <- "Quercus ilex"
+oak_forest$treeData$DBH <- c(7.5, 12.5, 17.5, 22.5)
+oak_forest$treeData$Height <- c(500, 650, 780, 880)
+oak_forest$treeData$N <- c(700, 600, 250, 80)
+oak_forest$treeData$Z50 <- 300
+oak_forest$treeData$Z95 <- 1500
+summary(oak_forest, SpParamsMED)
+```
+
+The resprouting survival of the species after clipping is:
+
+```{r}
+species_parameter("Quercus ilex", SpParamsMED, "RespClip")
+```
+
+We build a 40-year weather series by repeating the example year included in the package. Differences between years are therefore due to stand dynamics only:
+
+```{r}
+data(examplemeteo)
+n_years <- 40
+dates <- seq(as.Date("2001-01-01"), as.Date(paste0(2000 + n_years, "-12-31")), by = "day")
+day_of_year <- pmin(as.numeric(format(dates, "%j")), 365)
+meteo <- examplemeteo[day_of_year, ]
+meteo$dates <- dates
+row.names(meteo) <- NULL
+```
+
+### Management
+
+We use `defaultManagementFunction()` with a *systematic* thinning, which removes the same proportion of trees from all diameter classes. To obtain a single intervention, the basal area threshold is set to a low value, and the minimum interval between thinning operations to a value longer than the simulation. The initial value of `yearsSinceThinning` then determines the year of the intervention:
+
+```{r}
+thinning_step <- 5 # Thinning is done at the end of this year
+thinning_args <- function(percent) {
+  args <- defaultManagementArguments()
+  args$thinning <- "systematic"
+  args$thinningPerc <- percent # Percentage of basal area to be removed
+  args$thinningThreshold <- 1
+  args$minThinningInterval <- 1000
+  args$yearsSinceThinning <- 1000 - (thinning_step - 1)
+  args
+}
+```
+
+### Simulation function
+
+Recruitment from seeds is deactivated, so that all new stems come from stumps:
+
+```{r}
+simulate_stand <- function(percent = 0, resprouting = TRUE) {
+  control <- defaultControl("Granier")
+  control$verbose <- FALSE
+  control$allowRecruitment <- FALSE
+  control$allowSeedBankDynamics <- FALSE
+  control$allowResprouting <- resprouting
+  management_function <- NULL
+  management_args <- NULL
+  if (percent > 0) {
+    management_function <- defaultManagementFunction
+    management_args <- thinning_args(percent)
+  }
+  set.seed(1234) # The fall of snags is stochastic
+  fordyn(oak_forest, defaultSoilParams(4), SpParamsMED, meteo, control,
+         latitude = 41.82592, elevation = 100,
+         management_function = management_function,
+         management_args = management_args)
+}
+```
+
+## Contribution of resprouting to recovery
+
+We compare three simulations: an unmanaged stand, a stand where 50% of basal area is removed, and the same thinning with resprouting deactivated. The last one is not realistic for holm oak, but shows the recovery due to the growth of remaining trees alone.
+
+```{r}
+scenarios <- list(
+  "Unmanaged" = simulate_stand(),
+  "Thinned, resprouting" = simulate_stand(50),
+  "Thinned, no resprouting" = simulate_stand(50, resprouting = FALSE)
+)
+```
+
+The trees cut were:
+
+```{r}
+fd_thin <- scenarios[["Thinned, resprouting"]]
+fd_thin$CutTreeTable[, c("Step", "Year", "Species", "DBH", "Height", "N")]
+```
+
+and the resprouting cohort that originates from their stumps, just after thinning and at later stages, is:
+
+```{r}
+resprouts <- subset(fd_thin$TreeTable, !is.na(DBHStump))
+subset(resprouts, Step %in% (thinning_step + c(0, 1, 5, 15, 35)))[
+  , c("Step", "Cohort", "N", "DBH", "Height", "DBHStump", "NResprouts")]
+```
+
+```{r helpers, echo = FALSE}
+# Stand structure at the end of each year
+get_structure <- function(fd_list) {
+  do.call(rbind, lapply(names(fd_list), function(s) {
+    ss <- fd_list[[s]]$StandSummary
+    data.frame(Scenario = s, Step = ss$Step, StemDensity = ss$TreeStemDensityLive,
+               TreeDensity = ss$TreeDensityLive, BasalArea = ss$TreeBasalAreaLive)
+  })) |> transform(Scenario = factor(Scenario, levels = names(fd_list)))
+}
+# Daily stand LAI
+get_daily_lai <- function(fd_list) {
+  do.call(rbind, lapply(names(fd_list), function(s) {
+    do.call(rbind, lapply(seq_along(fd_list[[s]]$GrowthResults), function(i) {
+      st <- fd_list[[s]]$GrowthResults[[i]]$Stand
+      data.frame(Scenario = s, Step = i, Date = as.Date(row.names(st)), LAI = st$LAI)
+    }))
+  })) |> transform(Scenario = factor(Scenario, levels = names(fd_list)))
+}
+is_august <- function(d) format(d, "%m") == "08"
+get_august_lai <- function(daily) {
+  aggregate(LAI ~ Scenario + Step, data = daily[is_august(daily$Date), ], FUN = mean)
+}
+# Split between remaining trees and resprouts in one simulation
+get_components <- function(fd) {
+  tt <- fd$TreeTable
+  resp_cohorts <- unique(tt$Cohort[!is.na(tt$DBHStump)])
+  origin <- function(coh) factor(ifelse(coh %in% resp_cohorts, "Resprouts", "Remaining trees"),
+                                 levels = c("Resprouts", "Remaining trees"))
+  stems <- tt$N * ifelse(is.na(tt$NResprouts), 1, tt$NResprouts)
+  ba <- aggregate(list(y = stems * pi * (tt$DBH / 200)^2),
+                  list(Step = tt$Step, Origin = origin(tt$Cohort)), sum)
+  lai <- do.call(rbind, lapply(seq_along(fd$GrowthResults), function(i) {
+    l <- fd$GrowthResults[[i]]$Plants$LAI
+    l <- colMeans(l[is_august(as.Date(row.names(l))), , drop = FALSE])
+    aggregate(list(y = l), list(Step = rep(i, length(l)), Origin = origin(names(l))), sum)
+  }))
+  rbind(cbind(Variable = "August LAI (m2/m2)", lai),
+        cbind(Variable = "Basal area (m2/ha)", ba))
+}
+
+ink <- "#52514e"
+scenario_colors <- c("Unmanaged" = "#257de0", "Thinned, resprouting" = "#f47230",
+                     "Thinned, no resprouting" = "#00b894")
+theme_report <- theme_minimal(base_size = 11) +
+  theme(legend.position = "top", legend.title = element_blank(),
+        panel.grid.minor = element_blank(), panel.grid.major.x = element_blank(),
+        axis.title = element_text(colour = ink))
+thinning_line <- function(x = thinning_step) {
+  geom_vline(xintercept = x, linetype = "dashed", colour = "grey50", linewidth = 0.4)
+}
+plot_lines <- function(df, y, ylab, colors, x = "Step", xlab = "Year of simulation") {
+  ggplot(df, aes(x = .data[[x]], y = .data[[y]], colour = Scenario)) +
+    thinning_line() +
+    geom_line(linewidth = 0.8) +
+    scale_colour_manual(values = colors) +
+    scale_x_continuous(limits = c(0, n_years)) +
+    labs(x = xlab, y = ylab) + theme_report
+}
+value_at <- function(df, scenario, step, var) df[[var]][df$Scenario == scenario & df$Step == step]
+# First year after thinning when a variable recovers its value before thinning
+recovery_year <- function(df, scenario, var, ref_step) {
+  ref <- value_at(df, scenario, ref_step, var)
+  d <- df[df$Scenario == scenario & df$Step > thinning_step, ]
+  s <- d$Step[d[[var]] >= ref]
+  if (length(s) == 0) NA else min(s) - thinning_step
+}
+```
+
+```{r, echo = FALSE}
+structure_df <- get_structure(scenarios)
+daily_df <- get_daily_lai(scenarios)
+august_df <- get_august_lai(daily_df)
+```
+
+In all figures, the dashed line indicates the thinning, at the end of year `r thinning_step`. Stem density and basal area are recorded at the end of each year, so that values of year `r thinning_step` are those just after thinning, whereas August LAI of the same year corresponds to the stand before thinning.
+
+### Leaf area index
+
+```{r lai, echo = FALSE, fig.alt = "August LAI over time for the three scenarios"}
+plot_lines(august_df, "LAI", expression("August LAI "(m^2 %.% m^-2)), scenario_colors) +
+  expand_limits(y = 0)
+```
+
+```{r, echo = FALSE}
+r_lai <- recovery_year(august_df, "Thinned, resprouting", "LAI", thinning_step)
+```
+
+With resprouting, August LAI recovers its value before thinning in `r r_lai` years, because the established root system of stumps supports a fast development of leaf area. Without resprouting, it reaches `r round(value_at(august_df, "Thinned, no resprouting", n_years, "LAI"), 1)` at the end of the simulation, compared to `r round(value_at(august_df, "Thinned, no resprouting", thinning_step, "LAI"), 1)` before thinning.
+
+Daily values show the years around the intervention in more detail:
+
+```{r lai_daily, echo = FALSE, fig.alt = "Daily LAI in the years around the thinning"}
+daily_zoom <- subset(daily_df, Step >= thinning_step - 1 & Step <= thinning_step + 5)
+ggplot(daily_zoom, aes(Date, LAI, colour = Scenario)) +
+  thinning_line(as.Date(paste0(2000 + thinning_step, "-12-31"))) +
+  geom_line(linewidth = 0.8) +
+  scale_colour_manual(values = scenario_colors) +
+  scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
+  expand_limits(y = 0) +
+  labs(x = NULL, y = expression("Daily LAI "(m^2 %.% m^-2))) + theme_report
+```
+
+Thinning removes half of the LAI at the end of the year. Resprouts start without leaves and develop most of their leaf area during the first three growing seasons.
+
+### Stem density
+
+```{r stems, echo = FALSE, fig.alt = "Stem density over time for the three scenarios, in logarithmic scale"}
+plot_lines(structure_df, "StemDensity", "Stem density (stems/ha, log scale)", scenario_colors) +
+  scale_y_log10(breaks = c(500, 1000, 2000, 5000, 10000, 20000, 50000),
+                labels = function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE))
+```
+
+```{r, echo = FALSE}
+sd_at <- function(step) format(round(value_at(structure_df, "Thinned, resprouting", step, "StemDensity"), -2), big.mark = ",")
+```
+
+Resprouting increases stem density to `r sd_at(thinning_step)` stems/ha just after thinning. Self-thinning reduces it to `r sd_at(thinning_step + 1)` stems/ha in one year, and more slowly afterwards, as the decrease depends on the diameter growth of resprouts. At the end of the simulation there are still `r sd_at(n_years)` stems/ha, more than in the unmanaged stand. Tree density, which counts stumps, hardly changes:
+
+```{r, echo = FALSE}
+sel <- c(thinning_step - 1, thinning_step, thinning_step + 1, thinning_step + 10, n_years)
+tab <- subset(structure_df, Scenario == "Thinned, resprouting" & Step %in% sel)
+knitr::kable(tab[, c("Step", "TreeDensity", "StemDensity", "BasalArea")], digits = c(0, 0, 0, 1),
+             row.names = FALSE, format.args = list(big.mark = ","),
+             col.names = c("Year", "Trees and stumps (ind./ha)", "Stems (stems/ha)", "Basal area (m2/ha)"))
+```
+
+### Basal area
+
+```{r ba, echo = FALSE, fig.alt = "Stand basal area over time for the three scenarios"}
+plot_lines(structure_df, "BasalArea", expression("Basal area "(m^2 %.% ha^-1)), scenario_colors) +
+  expand_limits(y = 0)
+```
+
+```{r, echo = FALSE}
+r_ba <- recovery_year(structure_df, "Thinned, resprouting", "BasalArea", thinning_step - 1)
+r_ba_no <- recovery_year(structure_df, "Thinned, no resprouting", "BasalArea", thinning_step - 1)
+txt <- function(r) if (is.na(r)) "is not recovered during the simulation" else paste("is recovered after", r, "years")
+```
+
+Basal area recovers much more slowly than LAI. With resprouting, the value before thinning `r txt(r_ba)`; without resprouting, it `r txt(r_ba_no)`.
+
+The basal area just after thinning includes all the resprouts created, each with a diameter of 1 cm. The decrease during the following year corresponds to the self-thinning of resprouts, not to the mortality of remaining trees.
+
+### Remaining trees and resprouts
+
+The following figure splits LAI and basal area of the thinned stand with resprouting between the two components of the stand:
+
+```{r components, echo = FALSE, fig.height = 3.8, fig.alt = "LAI and basal area of resprouts and remaining trees after thinning"}
+comp_df <- get_components(fd_thin)
+ggplot(comp_df, aes(Step, y, fill = Origin)) +
+  geom_col(width = 0.8) +
+  thinning_line(thinning_step + 0.5) +
+  facet_wrap(~Variable, scales = "free_y") +
+  scale_fill_manual(values = c("Resprouts" = "#f47230", "Remaining trees" = "#257de0")) +
+  labs(x = "Year of simulation", y = NULL) + theme_report
+```
+
+```{r, echo = FALSE}
+share <- function(v) {
+  d <- comp_df[comp_df$Variable == v & comp_df$Step == n_years, ]
+  round(100 * d$y[d$Origin == "Resprouts"] / sum(d$y))
+}
+```
+
+At the end of the simulation, resprouts represent `r share("August LAI (m2/m2)")`% of LAI but `r share("Basal area (m2/ha)")`% of basal area.
+
+## Effect of thinning intensity
+
+We now compare thinning intensities from 25% to 100% of basal area. The last one corresponds to a coppice clear-cut, where all regrowth comes from stumps.
+
+```{r}
+intensities <- list(
+  "25%" = simulate_stand(25),
+  "50%" = fd_thin,
+  "75%" = simulate_stand(75),
+  "100%" = simulate_stand(100)
+)
+```
+
+```{r intensity, echo = FALSE, fig.height = 8, fig.alt = "August LAI, stem density and basal area for four thinning intensities"}
+int_structure <- get_structure(intensities)
+int_august <- get_august_lai(get_daily_lai(intensities))
+int_colors <- c("25%" = "#84b9f3", "50%" = "#338ced", "75%" = "#1b64be", "100%" = "#0e3d7e")
+p_lai <- plot_lines(int_august, "LAI", expression("August LAI "(m^2 %.% m^-2)), int_colors, xlab = NULL) +
+  expand_limits(y = 0)
+p_sd <- plot_lines(int_structure, "StemDensity", "Stem density (stems/ha, log)", int_colors, xlab = NULL) +
+  scale_y_log10(labels = function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)) +
+  theme(legend.position = "none")
+p_ba <- plot_lines(int_structure, "BasalArea", expression("Basal area "(m^2 %.% ha^-1)), int_colors) +
+  expand_limits(y = 0) + theme(legend.position = "none")
+cowplot::plot_grid(p_lai, p_sd, p_ba, ncol = 1, align = "v", axis = "lr", rel_heights = c(1.15, 1, 1.05))
+```
+
+```{r, echo = FALSE}
+int_tab <- do.call(rbind, lapply(names(intensities), function(s) {
+  data.frame(Intensity = s,
+             LAI = recovery_year(int_august, s, "LAI", thinning_step),
+             BA = recovery_year(int_structure, s, "BasalArea", thinning_step - 1),
+             FinalSD = value_at(int_structure, s, n_years, "StemDensity"),
+             FinalBA = value_at(int_structure, s, n_years, "BasalArea"))
+}))
+options(knitr.kable.NA = "Not recovered")
+knitr::kable(int_tab, digits = c(0, 0, 0, 0, 1), format.args = list(big.mark = ","),
+             col.names = c("Basal area removed", "Years to recover LAI", "Years to recover basal area",
+                           "Final stem density (stems/ha)", "Final basal area (m2/ha)"))
+```
+
+LAI recovers in a few years regardless of thinning intensity, whereas the time needed to recover basal area increases strongly with intensity. After the clear-cut, however, LAI slowly decreases once recovered, while it keeps increasing at lower intensities. Heavier thinning also results in a larger number of stems of smaller size.
+
+## Limitations
+
+These simulations illustrate the behaviour of the model and are not a prediction for a real stand:
+
++ Weather is the same every year, without extreme droughts or climate change.
++ Recruitment from seeds is deactivated.
++ The browsing of resprouts is not considered, nor is the selection of resprouts, a common practice in coppices.
++ The fast recovery of LAI results from allowing stumps to support the leaf area of a tree of the stump diameter. It should be compared with observations before drawing conclusions on management.
