@@ -223,10 +223,13 @@ Finally, the following plots are only available for \code{\link{fordyn}} simulat
 \itemize{
 \item{\code{"StandBasalArea"}: Stand basal area of living trees.}
 \item{\code{"StandDensity"}: Stand density of living trees.}
+\item{\code{"StandStemDensity"}: Stand density of living tree stems (i.e. accounting for resprouts).}
 \item{\code{"SpeciesBasalArea"}: Basal area of living trees by species.}
 \item{\code{"SpeciesDensity"}: Density of living trees by species.}
+\item{\code{"SpeciesStemDensity"}: Density of living tree stems by species (i.e. accounting for resprouts).}
 \item{\code{"CohortBasalArea"}: Basal area of living trees by plant cohort.}
 \item{\code{"CohortDensity"}: Density of living trees by plant cohort.}
+\item{\code{"CohortStemDensity"}: Density of living tree stems by plant cohort (i.e. accounting for resprouts).}
 }
 }
 \examples{

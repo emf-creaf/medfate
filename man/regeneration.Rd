@@ -111,8 +111,9 @@ Species also require a minimum amount of light at the ground level.}
 cutting or burning of the aerial part in a species with resprouting ability,
 but not after carbon starvation or baseline mortality (unspecific mortality causes).
 Resprouting tree cohorts have a density (\code{N}) equal to the number of surviving stumps, a stump diameter (\code{DBHStump}) equal to the diameter of
-the dead or cut trees (or their stump diameter, if they were already resprouts) and a number of resprouts per stump (\code{NResprouts}) that depends on stump area
-(with a minimum of one resprout per stump and a maximum given by control parameter \code{maxResproutsPerStump}).}
+the dead or cut trees (or their stump diameter, if they were already resprouts) and a number of resprouts per stump (\code{NResprouts}) that is proportional to stump perimeter
+(with a minimum of one resprout per stump and a maximum given by control parameter \code{maxResproutsPerStump}).
+Resprout diameter is given by \code{RecrTreeDBH} and resprout height is the product of resprout diameter and a height-to-diameter ratio of 160 (for all species).}
 }
 }
 \examples{

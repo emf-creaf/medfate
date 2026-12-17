@@ -1611,12 +1611,14 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
         } else if(ctype[j]=="tree") { // Self-thinning occurring in tree cohorts
           bool isResprout = !std::isnan(x.above.DBH_stump[j]) && !std::isnan(x.above.N_resprouts[j]);
           if(isResprout) {
-            // Self-thinning of resprouts: the summed cross-sectional area of resprouts cannot exceed the stump section
-            // so that the number of resprouts per stump decreases until one when DBH reaches DBH_stump
+            // Self-thinning of resprouts: the number of resprouts per stump decreases towards the ratio between 
+            // stump diameter and resprout DBH (DBH_stump/DBH), until one when DBH reaches DBH_stump
             double Nr = x.above.N_resprouts[j];
-            double Nr_target = std::max(1.0, pow(x.above.DBH_stump[j]/DBH[j], 2.0));
+            double Nr_target = std::max(1.0, pow(x.above.DBH_stump[j]/DBH[j], 1.0));
             if(Nr > Nr_target) {
               double Nr_new = Nr - std::min(Nr - Nr_target, 0.01*Nr); //A maximum of 1% per day, to avoid massive self-thinning
+              
+              // Rcpp::Rcout << Nr_new<<"\n";
               double f = (Nr - Nr_new)/Nr; // Fraction of stems lost
               double N_surv = N[j] - Ndead_day; // Stumps that remain alive
               CarbonCompartments& ccIni = GROWTHcomm.initialFinalCC.ccIni_g_ind;

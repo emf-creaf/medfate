@@ -24,8 +24,9 @@
 #' cutting or burning of the aerial part in a species with resprouting ability, 
 #' but not after carbon starvation or baseline mortality (unspecific mortality causes). 
 #' Resprouting tree cohorts have a density (\code{N}) equal to the number of surviving stumps, a stump diameter (\code{DBHStump}) equal to the diameter of 
-#' the dead or cut trees (or their stump diameter, if they were already resprouts) and a number of resprouts per stump (\code{NResprouts}) that depends on stump area 
-#' (with a minimum of one resprout per stump and a maximum given by control parameter \code{maxResproutsPerStump}).}
+#' the dead or cut trees (or their stump diameter, if they were already resprouts) and a number of resprouts per stump (\code{NResprouts}) that is proportional to stump perimeter 
+#' (with a minimum of one resprout per stump and a maximum given by control parameter \code{maxResproutsPerStump}). 
+#' Resprout diameter is given by \code{RecrTreeDBH} and resprout height is the product of resprout diameter and a height-to-diameter ratio of 160 (for all species).}
 #' }
 #' 
 #' @return 
@@ -423,11 +424,11 @@ regeneration_resprouting <- function(forest, internalMortality, SpParams, contro
     wasResprout <- !is.na(forest$treeData$DBHStump) & !is.na(forest$treeData$NResprouts)
     DBH_stump[wasResprout] <- forest$treeData$DBHStump[wasResprout]
   }
-  # Number of resprouts per stump: resprouting vigor depends on cm2 of stump area 
+  # Number of resprouts per stump: resprouting vigor depends on cm of stump perimeter 
   # (at least one resprout per stump and at most control$maxResproutsPerStump)
   maxResproutsPerStump <- control$maxResproutsPerStump
-  if(is.null(maxResproutsPerStump)) maxResproutsPerStump <- 50 # Control lists from previous versions
-  N_resprouts <- pmin(maxResproutsPerStump, pmax(1, pi*(DBH_stump/2)^2*1.82*10^(-0.53*2)))
+  if(is.null(maxResproutsPerStump)) maxResproutsPerStump <- 100 # Control lists from previous versions
+  N_resprouts <- pmin(maxResproutsPerStump, pmax(1, 2.0*pi*(DBH_stump/2)*1.82))
   
   # Surviving stumps after mortality (fire + dessication)
   N_resprouting_stumps <- internalMortality$N_resprouting_stumps
@@ -455,8 +456,9 @@ regeneration_resprouting <- function(forest, internalMortality, SpParams, contro
   resp_forest$treeData$NResprouts <- N_resprouts
   resp_forest$treeData$DBH <- species_parameter(resp_forest$treeData$Species, SpParams, "RecrTreeDBH")
   resp_forest$treeData$DBH[is.na(resp_forest$treeData$DBH)] <- control$recrTreeDBH
-  resp_forest$treeData$Height <- species_parameter(resp_forest$treeData$Species, SpParams, "RecrTreeHeight")
-  resp_forest$treeData$Height[is.na(resp_forest$treeData$Height)] <- control$recrTreeHeight
+  # Initial resprout height from initial DBH, assuming a height-to-diameter ratio of 160 for resprouts of all species
+  fHDmax_resprouts <- 160
+  resp_forest$treeData$Height <- resp_forest$treeData$DBH*fHDmax_resprouts
   if("Age" %in% names(resp_forest$treeData)) {
     if(nrow(resp_forest$treeData)>0) resp_forest$treeData$Age <-0
   }

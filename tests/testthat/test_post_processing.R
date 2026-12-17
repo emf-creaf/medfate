@@ -293,6 +293,7 @@ test_that("Can produce all basic growth plots and summaries",{
   expect_s3_class(plot(G1, "FineRootBiomass"), "ggplot")
   expect_s3_class(plot(G1, "DBH"), "ggplot")
   expect_s3_class(plot(G1, "Height"), "ggplot")
+  expect_s3_class(plot(G1, "CrownFoliageCompleteness"), "ggplot")
   expect_s3_class(plot(G1, "SAgrowth"), "ggplot")
   expect_s3_class(plot(G1, "LAgrowth"), "ggplot")
   expect_s3_class(plot(G1, "HuberValue"), "ggplot")
@@ -402,6 +403,41 @@ test_that("Can produce all advanced growth_day plots",{
   }  
 })
 
+test_that("fordyn plots by species work with several cohorts per species",{
+  control <- defaultControl("Granier")
+  control$verbose <- FALSE
+  f <- exampleforest
+  f$treeData <- rbind(f$treeData, f$treeData[2,])
+  f$treeData$DBH[3] <- 8
+  fd <- fordyn(f, examplesoil, SpParamsMED, examplemeteo[1:10,], control,
+               latitude = 41.82592, elevation = 100)
+  for(type in c("CrownFoliageCompleteness", "DBH", "LFMC", "PlantPsi", "PlantTranspiration")) {
+    expect_s3_class(plot(fd, type, bySpecies = TRUE), "ggplot")
+  }
+})
+
+test_that("fordyn sunlit/shade leaf plots work with advanced transpiration modes",{
+  for(mode in c("Sperry", "Sureau")) {
+    control <- defaultControl(mode)
+    control$verbose <- FALSE
+    fd <- fordyn(exampleforest, examplesoil, SpParamsMED, examplemeteo[1:3,], control,
+                 latitude = 41.82592, elevation = 100)
+    for(var in c("LeafPsiMin", "LeafPsiMax", "GSWMin", "GSWMax", "TempMin", "TempMax")) {
+      for(leaf in c("_SL", "_SH")) {
+        expect_s3_class(plot(fd, paste0(var, leaf)), "ggplot")
+        expect_s3_class(plot(fd, paste0(var, leaf), bySpecies = TRUE), "ggplot")
+      }
+    }
+  }
+})
+
+test_that("Species aggregation ignores absent cohorts and handles a single species",{
+  OM <- matrix(c(1,1,NA,3), nrow = 2, dimnames = list(c("d1","d2"), c("A","B")))
+  LAI <- matrix(c(1,1,NA,3), nrow = 2, dimnames = dimnames(OM))
+  expect_equal(medfate:::.averageByLAISpecies(OM, LAI, c("sp","sp"))[,"sp"], c(d1 = 1, d2 = 2.5))
+  expect_equal(medfate:::.sumBySpecies(OM, c("sp","sp"))[,"sp"], c(d1 = 1, d2 = 4))
+})
+
 test_that("Can produce all fordyn plots",{
   control <- defaultControl("Granier")
   control$verbose <- FALSE
@@ -454,6 +490,8 @@ test_that("Can produce all fordyn plots",{
   expect_s3_class(plot(fd, "FineRootBiomass"), "ggplot")
   expect_s3_class(plot(fd, "DBH"), "ggplot")
   expect_s3_class(plot(fd, "Height"), "ggplot")
+  expect_s3_class(plot(fd, "CrownFoliageCompleteness"), "ggplot")
+  expect_s3_class(plot(fd, "LFMC"), "ggplot")
   expect_s3_class(plot(fd, "SAgrowth"), "ggplot")
   expect_s3_class(plot(fd, "LAgrowth"), "ggplot")
   expect_s3_class(plot(fd, "HuberValue"), "ggplot")
@@ -463,12 +501,15 @@ test_that("Can produce all fordyn plots",{
   expect_s3_class(plot(fd, "NumShrubCohorts"), "ggplot")
   expect_s3_class(plot(fd, "StandBasalArea"), "ggplot")
   expect_s3_class(plot(fd, "StandDensity"), "ggplot")
+  expect_s3_class(plot(fd, "StandStemDensity"), "ggplot")
   expect_s3_class(plot(fd, "StandShrubCover"), "ggplot")
   expect_s3_class(plot(fd, "SpeciesBasalArea"), "ggplot")
   expect_s3_class(plot(fd, "SpeciesDensity"), "ggplot")
+  expect_s3_class(plot(fd, "SpeciesStemDensity"), "ggplot")
   expect_s3_class(plot(fd, "SpeciesShrubCover"), "ggplot")
   expect_s3_class(plot(fd, "CohortBasalArea"), "ggplot")
   expect_s3_class(plot(fd, "CohortDensity"), "ggplot")
+  expect_s3_class(plot(fd, "CohortStemDensity"), "ggplot")
   expect_s3_class(plot(fd, "CohortShrubCover"), "ggplot")
   expect_s3_class(plot(fd, "DominantTreeHeight"), "ggplot")
   expect_s3_class(plot(fd, "DominantTreeDiameter"), "ggplot")

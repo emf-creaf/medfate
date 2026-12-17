@@ -129,10 +129,13 @@
 #'   \itemize{
 #'     \item{\code{"StandBasalArea"}: Stand basal area of living trees.}
 #'     \item{\code{"StandDensity"}: Stand density of living trees.}
+#'     \item{\code{"StandStemDensity"}: Stand density of living tree stems (i.e. accounting for resprouts).}
 #'     \item{\code{"SpeciesBasalArea"}: Basal area of living trees by species.}
 #'     \item{\code{"SpeciesDensity"}: Density of living trees by species.}
+#'     \item{\code{"SpeciesStemDensity"}: Density of living tree stems by species (i.e. accounting for resprouts).}
 #'     \item{\code{"CohortBasalArea"}: Basal area of living trees by plant cohort.}
 #'     \item{\code{"CohortDensity"}: Density of living trees by plant cohort.}
+#'     \item{\code{"CohortStemDensity"}: Density of living tree stems by plant cohort (i.e. accounting for resprouts).}
 #'   }
 #'
 #' @author Miquel De \enc{Cáceres}{Caceres} Ainsa, CREAF
@@ -508,16 +511,15 @@ plot.fordyn<-function(x, type="StandBasalArea",
   
   if(type %in% TYPES_GROWTH) {
     
-    if(is.null(cohorts))  {
-      cohorts <- character(0)
-      spnames <- character(0)
-      for(i in 1:length(x$GrowthResults)) {
-        cohorts <- unique(c(cohorts,row.names(x$GrowthResults[[i]]$growthInput$cohorts)))
-        spnames <- unique(c(spnames,as.character(x$GrowthResults[[i]]$growthInput$cohorts[cohorts,"Name"])))
-      }
-    } else {
-      spnames = as.character(x$GrowthResults[[1]]$growthInput$cohorts[cohorts,"Name"])
+    # Species name of each cohort, including cohorts that appear during the simulation
+    cohort_names <- character(0)
+    for(i in 1:length(x$GrowthResults)) {
+      cohorts_i <- x$GrowthResults[[i]]$growthInput$cohorts
+      new_i <- !(row.names(cohorts_i) %in% names(cohort_names))
+      cohort_names[row.names(cohorts_i)[new_i]] <- as.character(cohorts_i$Name)[new_i]
     }
+    if(is.null(cohorts)) cohorts <- names(cohort_names)
+    spnames <- unname(cohort_names[cohorts])
     PlantsLAI = summary(x, freq = "days", output = "Plants$LAI")[,cohorts,drop=FALSE]
     PlantsLAIlive = summary(x, freq = "days", output = "Plants$LAIlive")[,cohorts,drop=FALSE]
     input_soil = x$GrowthResults[[1]]$growthInput$soil
@@ -616,9 +618,20 @@ plot.fordyn<-function(x, type="StandBasalArea",
     } 
     else if(type %in% c("SoilPlantConductance","PlantPsi", "LeafPsiMin",
                         "LeafPsiMax", "StemPsi", "RootPsi", "PlantStress",
-                        "PlantWaterBalance", "FPAR", "AbsorbedSWRFraction")) {
+                        "PlantWaterBalance", "LFMC", "FPAR", "AbsorbedSWRFraction")) {
       if(type=="SoilPlantConductance") OM = summary(x, freq = "days", output = "Plants$dEdP")[,cohorts,drop=FALSE]
       else OM = summary(x, freq = "days", output = paste0("Plants$",type))[,cohorts,drop=FALSE]
+      return(.plot_plant_om(OM, PlantsLAIlive, spnames,
+                            type, bySpecies = bySpecies, dates = dates, 
+                            xlim = xlim, ylim=ylim, xlab=xlab, ylab=ylab, 
+                            summary.freq = summary.freq, ...))
+    } 
+    else if(type %in% c("LeafPsiMin_SL", "LeafPsiMax_SL", "GSWMin_SL", "GSWMax_SL", "TempMin_SL", "TempMax_SL",
+                        "LeafPsiMin_SH", "LeafPsiMax_SH", "GSWMin_SH", "GSWMax_SH", "TempMin_SH", "TempMax_SH")) {
+      subType = strsplit(type,"_")[[1]]
+      leaves = ifelse(subType[2]=="SL", "SunlitLeaves", "ShadeLeaves")
+      # Daily mean keeps missing values as such (a sum would turn them into zeros)
+      OM = summary(x, freq = "days", output = paste0(leaves, "$", subType[1]), FUN = mean)[,cohorts,drop=FALSE]
       return(.plot_plant_om(OM, PlantsLAIlive, spnames,
                             type, bySpecies = bySpecies, dates = dates, 
                             xlim = xlim, ylim=ylim, xlab=xlab, ylab=ylab, 
@@ -708,6 +721,9 @@ plot.fordyn<-function(x, type="StandBasalArea",
                           "HuberValue", "RootAreaLeafArea")) {
         OM = summary(x, freq = "days", output = paste0("PlantStructure$",type))[,cohorts,drop=FALSE]
       } 
+      else if(type == "CrownFoliageCompleteness") {
+        OM = summary(x, freq = "days", output = paste0("PlantStructure$",type))[,cohorts,drop=FALSE]*100
+      } 
       else if(type %in% c("SAgrowth", "LAgrowth", "FRAgrowth", "StarvationRate", "MortalityRate", "DessicationRate")) {
         OM = summary(x, freq = "days", output = paste0("GrowthMortality$",type))[,cohorts,drop=FALSE]
       } 
@@ -732,6 +748,10 @@ plot.fordyn<-function(x, type="StandBasalArea",
     out = x$StandSummary
     var = "TreeDensityLive"
   }
+  else if(type == "StandStemDensity")  {
+    out = x$StandSummary
+    var = "TreeStemDensityLive"
+  }
   else if(type == "StandBasalArea")  {
     out = x$StandSummary
     var = "TreeBasalAreaLive"
@@ -747,6 +767,10 @@ plot.fordyn<-function(x, type="StandBasalArea",
   else if(type == "SpeciesDensity")  {
     out = x$SpeciesSummary
     var = "TreeDensityLive"
+  }
+  else if(type == "SpeciesStemDensity")  {
+    out = x$SpeciesSummary
+    var = "TreeStemDensityLive"
   }
   else if(type == "SpeciesBasalArea")  {
     out = x$SpeciesSummary
@@ -764,6 +788,10 @@ plot.fordyn<-function(x, type="StandBasalArea",
     out = x$CohortSummary
     var = "TreeDensityLive"
   }
+  else if(type == "CohortStemDensity")  {
+    out = x$CohortSummary
+    var = "TreeStemDensityLive"
+  }
   else if(type == "CohortBasalArea")  {
     out = x$CohortSummary
     var = "TreeBasalAreaLive"
@@ -773,9 +801,12 @@ plot.fordyn<-function(x, type="StandBasalArea",
     var = "ShrubCoverLive"
   }
   
+  # Results from versions without resprouts per stump (stem density equals tree density)
+  if(var == "TreeStemDensityLive" && !(var %in% names(out))) var = "TreeDensityLive"
+  
   df = data.frame(Step = out[["Step"]], y = out[[var]])
-  if(type %in% c("SpeciesDensity", "SpeciesBasalArea", "SpeciesShrubCover", "NumCohortsSpecies")) df$group = as.character(out[["Species"]])
-  else if(type %in% c("CohortBasalArea", "CohortDensity", "CohortShrubCover")) {
+  if(type %in% c("SpeciesDensity", "SpeciesStemDensity", "SpeciesBasalArea", "SpeciesShrubCover", "NumCohortsSpecies")) df$group = as.character(out[["Species"]])
+  else if(type %in% c("CohortBasalArea", "CohortDensity", "CohortStemDensity", "CohortShrubCover")) {
     df$group = paste0(as.character(out[["Cohort"]]), " (", as.character(out[["Species"]]),")")
   }
   df = df[!is.na(df$y),]

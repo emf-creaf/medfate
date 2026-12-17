@@ -1,13 +1,18 @@
 # medfate 5.3.0
 * Resprouting shrub cover limited to maximum recruitment cover
-* Resprouting tree cohorts created in `fordyn()` have density equal to the number of surviving stumps, with `DBHStump` and `NResprouts` (resprouts per stump, between 1 and control parameter `maxResproutsPerStump`, by default 50)
+* Resprouting tree cohorts created in `fordyn()` have density equal to the number of surviving stumps, with `DBHStump` and `NResprouts` (resprouts per stump, proportional to stump perimeter and between 1 and control parameter `maxResproutsPerStump`)
+* Initial height of tree resprouts is the product of initial diameter (`RecrTreeDBH`) and a height-to-diameter ratio of 160, for all species
 * In `fordyn()`, resprouting tree cohorts whose resprout DBH reaches `DBHStump` become regular tree cohorts, with density equal to stem density (N x NResprouts)
 * `forest_mergeTrees()` keeps resprouting and non-resprouting tree cohorts separate and aggregates `DBHStump` and `NResprouts`
 * `fordyn()` summaries include tree stem density (`TreeStemDensityLive`), live tree basal area is calculated from stem density, and tree tables include `DBHStump` and `NResprouts`
 * Tree basal area, crown ratio, foliar biomass and LAI use stem density (N x NResprouts) for resprouting trees (non-missing `DBHStump` and `NResprouts` in forest objects, stored as `DBH_stump` and `N_resprouts` in initialized inputs), both in forest-level functions and in growth simulations
 * In growth simulations, sapwood area growth of resprouting trees is split among resprouts when updating DBH
 * In growth simulations of resprouting trees, the stump section area and stump diameter replace sapwood area and DBH in leaf and sapwood growth sinks, and leaf area target is at least that of a tree with the stump diameter
-* Self-thinning of resprouts in growth simulations: the number of resprouts per stump decreases (at most 1% per day) so that their summed cross-sectional area does not exceed the stump section, until a single stem remains when DBH reaches the stump diameter. Sapwood area, leaf area and fine roots of lost stems are removed, with their biomass going to dead leaves, snags and litter
+* Self-thinning of resprouts in growth simulations: the number of resprouts per stump decreases (at most 1% per day) towards the ratio between stump diameter and resprout DBH, until a single stem remains when DBH reaches the stump diameter. Sapwood area, leaf area and fine roots of lost stems are removed, with their biomass going to dead leaves, snags and litter
+* New plot types `"StandStemDensity"`, `"SpeciesStemDensity"` and `"CohortStemDensity"` for `fordyn()` results, showing the density of tree stems (i.e. accounting for resprouts)
+* Bug fix: Plot types `"CrownFoliageCompleteness"` and `"LFMC"` now work for `fordyn()` results
+* Bug fix: Plot types for sunlit and shade leaves (e.g. `"TempMin_SL"` or `"GSWMax_SH"`) now work for `fordyn()` results
+* Bug fix: Plots of `fordyn()` results with `bySpecies = TRUE` now work when species have more than one cohort
 * `emptyforest()` can add empty `DBHStump` and `NResprouts` columns to `treeData` via `addcolumns`
 * `summary.forest()` reports tree stem density (including resprouts) in addition to tree density
 * Carbon compartments (sapwood, heartwood, aboveground and belowground wood) account for resprouting trees: aboveground heartwood uses `N_resprouts` stems of diameter `DBH`, belowground heartwood uses `DBH_stump`, and aboveground sapwood area is limited by the sum of cross-sectional areas of resprouts

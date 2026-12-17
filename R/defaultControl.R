@@ -198,7 +198,7 @@
 #'      \item{\code{allowSeedBankDynamics [= TRUE]}: Boolean flag to indicate that seed production and seed bank dynamics is simulated.}
 #'      \item{\code{allowRecruitment [= TRUE]}: Boolean flag to indicate that recruitment from seeds is allowed.}
 #'      \item{\code{allowResprouting [= TRUE]}: Boolean flag to indicate that resprouting is allowed.}
-#'      \item{\code{maxResproutsPerStump [= 50]}: Maximum number of resprouts per stump in resprouting trees.}
+#'      \item{\code{maxResproutsPerStump [= 100]}: Maximum number of resprouts per stump in resprouting trees.}
 #'      \item{\code{recruitmentMode [= "annual/stochastic"]}: String describing how recruitment from seeds is applied. Current accepted values are "annual/deterministic", "annual/stochastic", "daily/deterministic" or "daily/stochastic".}
 #'      \item{\code{removeEmptyCohorts [= TRUE]}: Boolean flag to indicate the removal of cohorts whose density is too low.}
 #'      \item{\code{minimumTreeCohortDensity [= 1]}: Threshold of tree density resulting in cohort removal.}
@@ -386,7 +386,7 @@ defaultControl<-function(transpirationMode = "Granier",
     allowSeedBankDynamics = TRUE,
     allowRecruitment = TRUE,
     allowResprouting = TRUE,
-    maxResproutsPerStump = 50,
+    maxResproutsPerStump = 100,
     recruitmentMode = "annual/stochastic",
     removeEmptyCohorts=TRUE,
     minimumTreeCohortDensity = 1,

@@ -223,6 +223,7 @@
   # print(resp_forest)
   resp_above <- forest2aboveground(resp_forest, SpParams, NA, TRUE)
   row.names(resp_above) <- plant_ID(resp_forest, SpParams, treeOffset, shrubOffset)
+  resp_above$LAI_expanded <- rep(0.0, nrow(resp_above)) ## Replace estimated LAI by zero to force leaf area growth in resprouts
   treeOffset <- treeOffset + nrow(resp_forest$treeData)
   shrubOffset <- shrubOffset + nrow(resp_forest$shrubData)
   #surviving

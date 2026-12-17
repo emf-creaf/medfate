@@ -252,6 +252,9 @@
            "Stand density of trees" = "StandDensity",
            "Density of trees by species" = "SpeciesDensity",
            "Density of trees by cohort" = "CohortDensity",
+           "Stand density of tree stems" = "StandStemDensity",
+           "Density of tree stems by species" = "SpeciesStemDensity",
+           "Density of tree stems by cohort" = "CohortStemDensity",
            "Stand shrub cover" = "StandShrubCover",
            "Shrub cover by species" = "SpeciesShrubCover",
            "Shrub cover by cohort" = "CohortShrubCover",
@@ -456,14 +459,17 @@
   else if(type=="HartBeckingIndex") ylab = expression(paste("Hart-becking index "))
   else if(type=="StandLAI") ylab = expression(paste("Stand leaf area index ",(m^{-2}%.%m^{-2})))
   else if(type=="StandDensity") ylab = expression(paste("Stand tree density ",(ind%.%ha^{-1})))
+  else if(type=="StandStemDensity") ylab = expression(paste("Stand stem density ",(stems%.%ha^{-1})))
   else if(type=="StandShrubCover") ylab = expression(paste("Stand shrub cover (%)"))
   else if(type=="SpeciesBasalArea") ylab = expression(paste("Species basal area ",(m^{-2}%.%ha^{-1})))
   else if(type=="SpeciesLAI") ylab = expression(paste("Species leaf area index ",(m^{-2}%.%m^{-2})))
   else if(type=="SpeciesDensity") ylab = expression(paste("Species tree density ",(ind%.%ha^{-1})))
+  else if(type=="SpeciesStemDensity") ylab = expression(paste("Species stem density ",(stems%.%ha^{-1})))
   else if(type=="SpeciesShrubCover") ylab = expression(paste("Shrub cover by species (%)"))
   else if(type=="CohortBasalArea") ylab = expression(paste("Cohort basal area ",(m^{-2}%.%ha^{-1})))
   else if(type=="CohortLAI") ylab = expression(paste("Cohort leaf area index ",(m^{-2}%.%m^{-2})))
   else if(type=="CohortDensity") ylab = expression(paste("Cohort tree density ",(ind%.%ha^{-1})))
+  else if(type=="CohortStemDensity") ylab = expression(paste("Cohort stem density ",(stems%.%ha^{-1})))
   else if(type=="CohortShrubCover") ylab = expression(paste("Shrub cover by cohort (%)"))
   else if(type=="FuelLoading") ylab  = expression(paste("Fuel loading ",(kg%.%m^{-2})))
   else if(type=="FuelMoisture") ylab  = expression(paste("Fuel moisture (%)"))
@@ -481,14 +487,20 @@
   return(OM)
 }
 .sumBySpecies<-function(OM, spnames) {
-  if(ncol(OM)>1) OM = t(apply(OM,1, tapply, spnames, sum, na.rm=T))
+  if(ncol(OM)>1) OM = t(rowsum(t(as.matrix(OM)), spnames, na.rm = TRUE))
   else colnames(OM) = spnames[1]
   return(OM)
 }
 .averageByLAISpecies<-function(OM, PlantsLAIlive, spnames) {
   if(ncol(OM)>1) {
-    lai1 = t(apply(PlantsLAIlive,1, tapply, spnames, sum))
-    m1 = t(apply(PlantsLAIlive * OM,1, tapply, spnames, sum))
+    PlantsLAIlive = as.matrix(PlantsLAIlive)
+    OM = as.matrix(OM)
+    # Cohorts not present in a given date (e.g. recruited or resprouted later) do not contribute to the average
+    absent = is.na(PlantsLAIlive)
+    PlantsLAIlive[absent] = 0
+    OM[absent] = 0
+    lai1 = t(rowsum(t(PlantsLAIlive), spnames))
+    m1 = t(rowsum(t(PlantsLAIlive * OM), spnames))
     OM = m1/lai1
     OM[lai1==0] = NA
   }
