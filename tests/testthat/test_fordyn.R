@@ -189,3 +189,37 @@ test_that("shrub clearing reduces shrub density and leaf area in fordyn manageme
   expect_equal(fd$GrowthResults[[2]]$growthInput$above$LAI_live[3], 0)
   expect_false(anyNA(fd$GrowthResults[[2]]$Stand$LAI))
 })
+
+test_that("number of resprouts per stump decreases with shading by remaining plants",{
+  stumps_cut <- 50
+  resprout <- function(forest, ctl = control) {
+    nt <- nrow(forest$treeData)
+    n <- nt + nrow(forest$shrubData)
+    internalMortality <- data.frame(N_resprouting_stumps = rep(0, n), Cover_resprouting_stumps = rep(0, n))
+    management_results <- list(N_tree_cut = rep(stumps_cut, nt), Cover_shrub_cut = rep(0, n - nt))
+    regeneration_resprouting(forest, internalMortality, SpParamsMED, ctl, management_results)$treeData
+  }
+  f_open <- exampleforest
+  f_open$treeData$N <- 0
+  f_open$shrubData$Cover <- 0
+  f_dense <- exampleforest
+  f_dense$treeData$N <- f_dense$treeData$N*2
+  unshaded <- pi*exampleforest$treeData$DBH[2]*1.82
+  # No remaining plants: stumps are not shaded
+  expect_equal(resprout(f_open)$NResprouts, unshaded)
+  # Remaining plants: proportional to PAR at the ground
+  expect_equal(resprout(exampleforest)$NResprouts, 
+               unshaded*light_PARground(exampleforest, SpParamsMED)/100)
+  expect_lt(resprout(f_dense)$NResprouts, resprout(exampleforest)$NResprouts)
+  # The density of stumps does not depend on shading
+  expect_equal(resprout(f_dense)$N, resprout(f_open)$N)
+  # Shading is applied after the maximum, with at least one resprout per stump
+  control_max <- control
+  control_max$maxResproutsPerStump <- 10
+  expect_equal(resprout(f_open, control_max)$NResprouts, 10)
+  expect_equal(resprout(exampleforest, control_max)$NResprouts, 
+               max(1, 10*light_PARground(exampleforest, SpParamsMED)/100))
+  control_max$maxResproutsPerStump <- 2
+  expect_lt(2*light_PARground(f_dense, SpParamsMED)/100, 1)
+  expect_equal(resprout(f_dense, control_max)$NResprouts, 1)
+})

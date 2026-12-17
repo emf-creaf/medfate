@@ -29,8 +29,8 @@ The reader is assumed to be familiar with vignette [*Forest dynamics*](https://e
 When trees are cut, `fordyn()` creates a new cohort of resprouting trees at the end of the year:
 
 + **Stumps**. The density of the new cohort (`N`) is the density of cut trees multiplied by the species resprouting survival after clipping (parameter `RespClip`). An individual is therefore a *stump*, not a stem.
-+ **Resprouts**. Each stump has a diameter (`DBHStump`) and a number of stems (`NResprouts`) that is proportional to stump perimeter, up to `control$maxResproutsPerStump`. Resprouts have an initial diameter of 1 cm by default.
-+ **Self-thinning of resprouts**. The number of resprouts per stump decreases, by at most 1% per day, towards the ratio `DBHStump/DBH`. When resprouts reach the diameter of the stump, the cohort becomes a regular tree cohort.
++ **Resprouts**. Each stump has a diameter (`DBHStump`) and a number of stems (`NResprouts`) that is proportional to stump perimeter, up to `control$maxResproutsPerStump`, and to the percentage of light (PAR) reaching the ground under the remaining plants. Stumps therefore produce fewer resprouts when thinning is light. Resprouts have an initial diameter of 1 cm by default.
++ **Self-thinning of resprouts**. The number of resprouts per stump decreases, by at most 1% per day, towards the ratio `DBHStump/DBH`. This ratio does not depend on light, so that the initial differences caused by shading are soon lost. When resprouts reach the diameter of the stump, the cohort becomes a regular tree cohort.
 
 As a result, *tree density* (trees and stumps) differs from *stem density* (`N` x `NResprouts` in resprouting cohorts). Basal area is calculated from stem density.
 

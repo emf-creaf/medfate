@@ -1,6 +1,7 @@
 # medfate 5.3.0
 * Resprouting shrub cover limited to maximum recruitment cover
 * Resprouting tree cohorts created in `fordyn()` have density equal to the number of surviving stumps, with `DBHStump` and `NResprouts` (resprouts per stump, proportional to stump perimeter and between 1 and control parameter `maxResproutsPerStump`)
+* Number of resprouts per stump scaled by the percentage of PAR reaching the ground under the remaining plants, to represent the effect of shading on resprouting vigor
 * Initial height of tree resprouts is the product of initial diameter (`RecrTreeDBH`) and a height-to-diameter ratio of 160, for all species
 * In `fordyn()`, resprouting tree cohorts whose resprout DBH reaches `DBHStump` become regular tree cohorts, with density equal to stem density (N x NResprouts)
 * `forest_mergeTrees()` keeps resprouting and non-resprouting tree cohorts separate and aggregates `DBHStump` and `NResprouts`
