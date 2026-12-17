@@ -65,6 +65,12 @@ emptyforest(
   - `ObsID` A character vector to label specific cohorts in simulations
     of forest dynamics.
 
+  - `DBHStump`: Stump diameter (cm) of resprouting trees (only added to
+    `treeData`).
+
+  - `NResprouts`: Number of resprout stems per stump of resprouting
+    trees (only added to `treeData`).
+
 - SOC:
 
   A boolean flag to initialize SOC data (see
@@ -137,6 +143,20 @@ emptyforest(ntree = 2, nshrub = 1, addcolumns = "LAI")
 #> $shrubData
 #>   Species Height Cover Z50 Z95 LAI
 #> 1    <NA>     NA    NA  NA  NA  NA
+#> 
+#> attr(,"class")
+#> [1] "forest" "list"  
+
+# Initializes with extra columns for resprouting trees
+emptyforest(ntree = 2, addcolumns = c("DBHStump", "NResprouts"))
+#> $treeData
+#>   Species DBH Height  N Z50 Z95 DBHStump NResprouts
+#> 1    <NA>  NA     NA NA  NA  NA       NA         NA
+#> 2    <NA>  NA     NA NA  NA  NA       NA         NA
+#> 
+#> $shrubData
+#> [1] Species Height  Cover   Z50     Z95    
+#> <0 rows> (or 0-length row.names)
 #> 
 #> attr(,"class")
 #> [1] "forest" "list"  

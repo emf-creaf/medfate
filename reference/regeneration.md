@@ -155,7 +155,19 @@ regeneration_resprouting(
   “mortality” from die-back (including drought- or pathogen-induced
   dessication), cutting or burning of the aerial part in a species with
   resprouting ability, but not after carbon starvation or baseline
-  mortality (unspecific mortality causes).
+  mortality (unspecific mortality causes). Resprouting tree cohorts have
+  a density (`N`) equal to the number of surviving stumps, a stump
+  diameter (`DBHStump`) equal to the diameter of the dead or cut trees
+  (or their stump diameter, if they were already resprouts) and a number
+  of resprouts per stump (`NResprouts`) that is proportional to stump
+  perimeter (with a maximum given by control parameter
+  `maxResproutsPerStump`) and to the square root of the proportion of
+  photosynthetically active radiation (PAR) reaching the ground under
+  the remaining plants (see
+  [`light_PARground`](https://emf-creaf.github.io/medfate/reference/light_basic.md)),
+  with a minimum of one resprout per stump. Resprout diameter is given
+  by `RecrTreeDBH` and resprout height is the product of resprout
+  diameter and a height-to-diameter ratio of 160 (for all species).
 
 ## See also
 

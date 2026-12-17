@@ -169,7 +169,8 @@ The following plots are available for `spwb_day` and `pwb_day`:
 - `"LeafTemperature"`: Leaf temperature (differentiates sunlit and shade
   leaves).
 
-- `"Temperature"`: Above-canopy, inside-canopy and soil temperature.
+- `"TemperatureLayers"`: Above-canopy, inside-canopy and soil
+  temperature.
 
 - `"CanopyEnergyBalance"`: Canopy energy balance components.
 

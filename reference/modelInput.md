@@ -368,6 +368,22 @@ same elements as `spwbInput`, but with additional information.
 
   - `SA`: Live sapwood area per individual (cm2/ind).
 
+  - `DBH_stump`: Stump diameter (cm) of resprouting trees (from column
+    `DBHStump` of `treeData` in
+    [`forest`](https://emf-creaf.github.io/medfate/reference/forest.md)
+    objects). Used to estimate belowground wood. `NA` for shrubs, herbs
+    and non-resprouting trees.
+
+  - `N_resprouts`: Number of resprout stems per individual (stump) of
+    resprouting trees (from column `NResprouts` of `treeData` in
+    [`forest`](https://emf-creaf.github.io/medfate/reference/forest.md)
+    objects). When both `DBH_stump` and `N_resprouts` are non-missing,
+    `N` is the density of stumps, `DBH` the diameter of each resprout
+    and `SA` the sapwood area of all resprouts of the individual;
+    aboveground wood and allometries are then estimated using
+    `N_resprouts` stems per individual. `NA` for shrubs, herbs and
+    non-resprouting trees.
+
 - `paramsGrowth`: A data frame with growth parameters for each cohort:
 
   - `RERleaf`: Maintenance respiration rates (at 20ºC) for leaves (in g
@@ -480,6 +496,17 @@ same elements as `spwbInput`, but with additional information.
 
   - `crownBudPercent`: Percentage of the crown with buds available,
     related to availability of branches and dormant buds.
+
+  - `resproutingVigour`: Factor (between 0 and 1) multiplying the leaf
+    biomass that the stump of a resprouting tree can support, the stump
+    diameter determining sapwood growth capacity and the number of
+    resprouts per stump towards which self-thinning proceeds. In
+    simulations with
+    [`fordyn`](https://emf-creaf.github.io/medfate/reference/fordyn.md)
+    it is the square root of the proportion of photosynthetically active
+    radiation reaching the ground when the resprouting cohort is
+    created. It is equal to one, without effect, for the remaining
+    cohorts.
 
 - `internalCarbon`: A data frame with the concentration (mol·gluc·l-1)
   of metabolic and storage carbon compartments for leaves and sapwood.
@@ -731,6 +758,9 @@ spwbInput(exampleforest, examplesoil, SpParamsMED, control)
 #> $control$defoliationParams$cvLeafTS
 #> [1] 5
 #> 
+#> $control$defoliationParams$leafHeatExposureDuration
+#> [1] 0.33
+#> 
 #> 
 #> $control$hydraulicRedistributionFraction
 #> [1] 0.1
@@ -761,6 +791,24 @@ spwbInput(exampleforest, examplesoil, SpParamsMED, control)
 #> 
 #> $control$Q10_2_gmin
 #> [1] 4.8
+#> 
+#> $control$tempGamma
+#> [1] TRUE
+#> 
+#> $control$tempKc
+#> [1] TRUE
+#> 
+#> $control$tempKo
+#> [1] TRUE
+#> 
+#> $control$tempVmax
+#> [1] TRUE
+#> 
+#> $control$tempJmax
+#> [1] TRUE
+#> 
+#> $control$tempWUEBald
+#> [1] FALSE
 #> 
 #> $control$rootRadialConductance
 #> [1] 4
@@ -963,6 +1011,9 @@ spwbInput(exampleforest, examplesoil, SpParamsMED, control)
 #> 
 #> $control$allowResprouting
 #> [1] TRUE
+#> 
+#> $control$maxResproutsPerStump
+#> [1] 100
 #> 
 #> $control$recruitmentMode
 #> [1] "annual/stochastic"
@@ -1330,7 +1381,7 @@ spwbInput(exampleforest, examplesoil, SpParamsMED, control)
 #> data frame with 0 columns and 0 rows
 #> 
 #> $version
-#> [1] "5.2.1"
+#> [1] "5.3.0"
 #> 
 #> attr(,"class")
 #> [1] "spwbInput" "list"     
@@ -1525,6 +1576,9 @@ spwbInput(exampleforest,examplesoil,SpParamsMED, control)
 #> $control$defoliationParams$cvLeafTS
 #> [1] 5
 #> 
+#> $control$defoliationParams$leafHeatExposureDuration
+#> [1] 0.33
+#> 
 #> 
 #> $control$hydraulicRedistributionFraction
 #> [1] 0.1
@@ -1555,6 +1609,24 @@ spwbInput(exampleforest,examplesoil,SpParamsMED, control)
 #> 
 #> $control$Q10_2_gmin
 #> [1] 4.8
+#> 
+#> $control$tempGamma
+#> [1] TRUE
+#> 
+#> $control$tempKc
+#> [1] TRUE
+#> 
+#> $control$tempKo
+#> [1] TRUE
+#> 
+#> $control$tempVmax
+#> [1] TRUE
+#> 
+#> $control$tempJmax
+#> [1] TRUE
+#> 
+#> $control$tempWUEBald
+#> [1] FALSE
 #> 
 #> $control$rootRadialConductance
 #> [1] 4
@@ -1757,6 +1829,9 @@ spwbInput(exampleforest,examplesoil,SpParamsMED, control)
 #> 
 #> $control$allowResprouting
 #> [1] TRUE
+#> 
+#> $control$maxResproutsPerStump
+#> [1] 100
 #> 
 #> $control$recruitmentMode
 #> [1] "annual/stochastic"
@@ -2166,7 +2241,7 @@ spwbInput(exampleforest,examplesoil,SpParamsMED, control)
 #> data frame with 0 columns and 0 rows
 #> 
 #> $version
-#> [1] "5.2.1"
+#> [1] "5.3.0"
 #> 
 #> attr(,"class")
 #> [1] "spwbInput" "list"     
@@ -2361,6 +2436,9 @@ spwbInput(exampleforest,examplesoil,SpParamsMED, control)
 #> $control$defoliationParams$cvLeafTS
 #> [1] 5
 #> 
+#> $control$defoliationParams$leafHeatExposureDuration
+#> [1] 0.33
+#> 
 #> 
 #> $control$hydraulicRedistributionFraction
 #> [1] 0.1
@@ -2391,6 +2469,24 @@ spwbInput(exampleforest,examplesoil,SpParamsMED, control)
 #> 
 #> $control$Q10_2_gmin
 #> [1] 4.8
+#> 
+#> $control$tempGamma
+#> [1] TRUE
+#> 
+#> $control$tempKc
+#> [1] TRUE
+#> 
+#> $control$tempKo
+#> [1] TRUE
+#> 
+#> $control$tempVmax
+#> [1] TRUE
+#> 
+#> $control$tempJmax
+#> [1] TRUE
+#> 
+#> $control$tempWUEBald
+#> [1] FALSE
 #> 
 #> $control$rootRadialConductance
 #> [1] 4
@@ -2593,6 +2689,9 @@ spwbInput(exampleforest,examplesoil,SpParamsMED, control)
 #> 
 #> $control$allowResprouting
 #> [1] TRUE
+#> 
+#> $control$maxResproutsPerStump
+#> [1] 100
 #> 
 #> $control$recruitmentMode
 #> [1] "annual/stochastic"
@@ -3006,7 +3105,7 @@ spwbInput(exampleforest,examplesoil,SpParamsMED, control)
 #> data frame with 0 columns and 0 rows
 #> 
 #> $version
-#> [1] "5.2.1"
+#> [1] "5.3.0"
 #> 
 #> attr(,"class")
 #> [1] "spwbInput" "list"     
@@ -3202,6 +3301,9 @@ spwbInput(exampleforest2, examplesoil, SpParamsMED, control)
 #> $control$defoliationParams$cvLeafTS
 #> [1] 5
 #> 
+#> $control$defoliationParams$leafHeatExposureDuration
+#> [1] 0.33
+#> 
 #> 
 #> $control$hydraulicRedistributionFraction
 #> [1] 0.1
@@ -3232,6 +3334,24 @@ spwbInput(exampleforest2, examplesoil, SpParamsMED, control)
 #> 
 #> $control$Q10_2_gmin
 #> [1] 4.8
+#> 
+#> $control$tempGamma
+#> [1] TRUE
+#> 
+#> $control$tempKc
+#> [1] TRUE
+#> 
+#> $control$tempKo
+#> [1] TRUE
+#> 
+#> $control$tempVmax
+#> [1] TRUE
+#> 
+#> $control$tempJmax
+#> [1] TRUE
+#> 
+#> $control$tempWUEBald
+#> [1] FALSE
 #> 
 #> $control$rootRadialConductance
 #> [1] 4
@@ -3434,6 +3554,9 @@ spwbInput(exampleforest2, examplesoil, SpParamsMED, control)
 #> 
 #> $control$allowResprouting
 #> [1] TRUE
+#> 
+#> $control$maxResproutsPerStump
+#> [1] 100
 #> 
 #> $control$recruitmentMode
 #> [1] "annual/stochastic"
@@ -3801,7 +3924,7 @@ spwbInput(exampleforest2, examplesoil, SpParamsMED, control)
 #> data frame with 0 columns and 0 rows
 #> 
 #> $version
-#> [1] "5.2.1"
+#> [1] "5.3.0"
 #> 
 #> attr(,"class")
 #> [1] "spwbInput" "list"     

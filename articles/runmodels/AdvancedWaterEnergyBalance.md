@@ -955,11 +955,11 @@ S <- spwb(x, examplemeteo, latitude = 41.82592, elevation = 100)
     ## Final soil water content (mm): 270.014
     ## Final snowpack content (mm): 0
     ## Change in plant water content (mm): -0.00215035
-    ## Plant water balance result (mm): -1.06282e-15
+    ## Plant water balance result (mm): -1.62488e-15
     ## Change in soil water content (mm): -20.8606
     ## Soil water balance result (mm): -20.8606
     ## Change in snowpack water content (mm): 0
-    ## Snowpack water balance result (mm): 0
+    ## Snowpack water balance result (mm): -7.10543e-15
     ## Water balance components:
     ##   Precipitation (mm) 513 Rain (mm) 462 Snow (mm) 51
     ##   Interception (mm) 79 Net rainfall (mm) 383 Runon (mm) 0

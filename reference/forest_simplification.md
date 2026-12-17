@@ -56,9 +56,14 @@ object with simplified structure/composition, depending on the function.
 ## Details
 
 Tree DBH classes are defined in 5-cm intervals, whereas shrub/herb
-height classes are defined in 10-cm intervals. Tree DBH and shrub/herb
-height classes are defined up to a specific size (i.e. larger plants are
-not merged) corresponding to 52.5 cm and 90 cm, respectively.
+height classes are defined in 10-cm intervals. If `treeData` contains
+columns `DBHStump` and `NResprouts`, resprouting tree cohorts
+(non-missing values in both columns) are merged separately from the
+remaining tree cohorts, and their stump diameter (quadratic mean) and
+number of resprouts per stump are aggregated so that stump basal area
+and stem density are preserved. Tree DBH and shrub/herb height classes
+are defined up to a specific size (i.e. larger plants are not merged)
+corresponding to 52.5 cm and 90 cm, respectively.
 
 Function `forest_reduceToDominant` simplifies the input forest to the
 tree cohort of highest LAI, among those of the tree species with highest

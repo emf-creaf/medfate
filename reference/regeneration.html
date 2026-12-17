@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">medfate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">5.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">5.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -178,7 +178,12 @@
 Species also require a minimum amount of light at the ground level.</p></li>
 <li><p><code>regeneration_resprouting</code> evaluates resprouting occurs after “mortality” from die-back (including drought- or pathogen-induced dessication),
 cutting or burning of the aerial part in a species with resprouting ability,
-but not after carbon starvation or baseline mortality (unspecific mortality causes).</p></li>
+but not after carbon starvation or baseline mortality (unspecific mortality causes).
+Resprouting tree cohorts have a density (<code>N</code>) equal to the number of surviving stumps, a stump diameter (<code>DBHStump</code>) equal to the diameter of
+the dead or cut trees (or their stump diameter, if they were already resprouts) and a number of resprouts per stump (<code>NResprouts</code>) that is proportional to stump perimeter
+(with a maximum given by control parameter <code>maxResproutsPerStump</code>) and to the square root of the proportion of photosynthetically active radiation (PAR) reaching the ground
+under the remaining plants (see <code><a href="light_basic.html">light_PARground</a></code>), with a minimum of one resprout per stump.
+Resprout diameter is given by <code>RecrTreeDBH</code> and resprout height is the product of resprout diameter and a height-to-diameter ratio of 160 (for all species).</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -250,7 +255,7 @@ but not after carbon starvation or baseline mortality (unspecific mortality caus
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Miquel De Cáceres, Nicolas Martin-StPaul, Víctor Granda, Antoine Cabon, Arsène Druel, Julien Ruffault.</p>
+  <p>Developed by Miquel De Cáceres, Nicolas Martin-StPaul, Víctor Granda, Antoine Cabon, María González, Margaux Didion-Gency, Arsène Druel, Julien Ruffault.</p>
 </div>
 
 <div class="pkgdown-footer-right">

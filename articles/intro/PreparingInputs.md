@@ -17,9 +17,9 @@ We begin by loading packages **medfate** and **meteoland**:
 ``` r
 
 library(medfate)
-#> Package 'medfate' [ver. 5.2.1]
+#> Package 'medfate' [ver. 5.3.0]
 library(meteoland)
-#> Package 'meteoland' [ver. 2.2.8]
+#> Package 'meteoland' [ver. 2.2.9]
 ```
 
 ## Building/manipulating forest objects

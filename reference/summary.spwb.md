@@ -76,9 +76,10 @@ summary(
 - output:
 
   The data table to be summarized. Accepted values are the path to data
-  tables in `object`, such as 'WaterBalance', 'Soil', 'Stand' or
-  'Plants\$LAI'. It is also possible to use strings like 'Transpiration'
-  and the function will interpret it as 'Plants\$Transpiration'.
+  tables in `object`, such as "weather", 'WaterBalance', 'Soil', 'Stand'
+  or 'Plants\$LAI'. It is also possible to use strings like
+  'Transpiration' and the function will interpret it as
+  'Plants\$Transpiration'.
 
 - FUN:
 

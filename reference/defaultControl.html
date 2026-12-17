@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">medfate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">5.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">5.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -159,6 +159,7 @@ By default synoptic storms (1.5 mm/h) are assumed between December and June, and
 <li><p><code>temperatureInducedDefoliation [=TRUE]</code>: Whether heat stress induces defoliation.</p></li>
 <li><p><code>criticalLeafTS [= 50.0]</code>: Default value for critical leaf temperature associated to heat-induced leaf senescence.</p></li>
 <li><p><code>cvLeafTS [= 5.0]</code>: Coefficient of variation (in percent) of leaf critical senescence temperature within crown.</p></li>
+<li><p><code>leafHeatExposureDuration [= 0.33]</code>: Minimum time of heat exposure to induce leaf senescence, in hours (now 20 minutes).</p></li>
 </ul></li>
 </ul><p><b>Water balance</b> (functions <code><a href="spwb.html">spwb</a></code>, <code><a href="pwb.html">pwb</a></code> or <code><a href="spwb_day.html">spwb_day</a></code> when <code>traspirationMode = "Granier"</code> only):</p><ul><li><p><code>hydraulicRedistributionFraction [= 0.1]</code>: Fraction of plant transpiration corresponding to hydraulic redistribution.</p></li>
 </ul><p><b>Water balance</b> (functions <code><a href="spwb.html">spwb</a></code>, <code><a href="pwb.html">pwb</a></code> or <code><a href="spwb_day.html">spwb_day</a></code> when <code>traspirationMode = "Sperry"</code> or <code>traspirationMode = "Sureau"</code>):</p><ul><li><p><code>nsubsteps_canopy [= 3600]</code>: Number of substeps into which each step is divided for multi-layer canopy energy balance solving.</p></li>
@@ -169,6 +170,8 @@ By default synoptic storms (1.5 mm/h) are assumed between December and June, and
 <li><p><code>TPhase_gmin [= 37.5]</code>: Temperature for transition phase of gmin.</p></li>
 <li><p><code>Q10_1_gmin [= 1.2]</code>: Temperature dependence of gmin when T less than or equal to TPhase.</p></li>
 <li><p><code>Q10_2_gmin [= 4.8]</code>: Temperature dependence of gmin when T greater than TPhase.</p></li>
+<li><p><code>tempGamma, tempKc, tempKo, tempVmax, tempJmax [= TRUE]</code>: Flags to account for temperature dependence of Farquhar's photosynthetic parameters.</p></li>
+<li><p><code>tempWUEBald [= FALSE]</code>: Flag to account for temperature dependence of water use efficiency (<code>Gsw_AC_slope_Baldocchi</code>) when solving for stomatal conductance in the Baldocchi model.</p></li>
 <li><p><code>taper [= TRUE]</code>: Whether taper of xylem conduits is accounted for when calculating aboveground stem conductance from xylem conductivity.</p></li>
 <li><p><code>thermalCapacityLAI [= 1000000]</code>: Thermal canopy capacitance per LAI unit.</p></li>
 <li><p><code>rootRadialConductance [= 4]</code>: Radial conductance in roots (mmol·s-1·m-2·MPa-1).</p></li>
@@ -223,6 +226,7 @@ By default synoptic storms (1.5 mm/h) are assumed between December and June, and
 </ul><p><b>Forest dynamics</b> (function <code><a href="fordyn.html">fordyn</a></code>):</p><ul><li><p><code>allowSeedBankDynamics [= TRUE]</code>: Boolean flag to indicate that seed production and seed bank dynamics is simulated.</p></li>
 <li><p><code>allowRecruitment [= TRUE]</code>: Boolean flag to indicate that recruitment from seeds is allowed.</p></li>
 <li><p><code>allowResprouting [= TRUE]</code>: Boolean flag to indicate that resprouting is allowed.</p></li>
+<li><p><code>maxResproutsPerStump [= 100]</code>: Maximum number of resprouts per stump in resprouting trees.</p></li>
 <li><p><code>recruitmentMode [= "annual/stochastic"]</code>: String describing how recruitment from seeds is applied. Current accepted values are "annual/deterministic", "annual/stochastic", "daily/deterministic" or "daily/stochastic".</p></li>
 <li><p><code>removeEmptyCohorts [= TRUE]</code>: Boolean flag to indicate the removal of cohorts whose density is too low.</p></li>
 <li><p><code>minimumTreeCohortDensity [= 1]</code>: Threshold of tree density resulting in cohort removal.</p></li>
@@ -262,7 +266,7 @@ The relevant parameters are different for each model function.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Miquel De Cáceres, Nicolas Martin-StPaul, Víctor Granda, Antoine Cabon, Arsène Druel, Julien Ruffault.</p>
+  <p>Developed by Miquel De Cáceres, Nicolas Martin-StPaul, Víctor Granda, Antoine Cabon, María González, Margaux Didion-Gency, Arsène Druel, Julien Ruffault.</p>
 </div>
 
 <div class="pkgdown-footer-right">

@@ -70,7 +70,14 @@ columns (rows are identified as specified by function
 - `N`: Cohort density (ind/ha) (see function
   [`plant_density`](https://emf-creaf.github.io/medfate/reference/plant_values.md)).
 
-- `DBH`: Tree diameter at breast height (cm).
+- `DBH`: Tree diameter at breast height (cm). For resprouting trees,
+  diameter of each resprout.
+
+- `DBH_stump`: Stump diameter (cm) of resprouting trees (from column
+  `DBHStump` of `treeData`), `NA` otherwise.
+
+- `N_resprouts`: Number of resprout stems per stump of resprouting trees
+  (from column `NResprouts` of `treeData`), `NA` otherwise.
 
 - `H`: Plant total height (cm).
 
@@ -139,27 +146,27 @@ data(SpParamsMED)
 
 # Aboveground parameters
 forest2aboveground(exampleforest, SpParamsMED)
-#>         SP        N   DBH Cover   H        CR   LAI_live LAI_expanded LAI_dead
-#> T1_158 158 168.0000 37.55    NA 800 0.6534132 0.82389823   0.82389823        0
-#> T2_179 179 384.0000 14.60    NA 660 0.6359169 0.62107792   0.62107792        0
-#> S1_176 176 749.4923    NA  3.75  80 0.8032817 0.05274013   0.05274013        0
-#>        LAI_nocomp LAI_mistletoe Age ObsID
-#> T1_158 1.25922339             0  NA  <NA>
-#> T2_179 0.89735009             0  NA  <NA>
-#> S1_176 0.07406522             0  NA  <NA>
+#>         SP        N   DBH DBH_stump N_resprouts Cover   H        CR   LAI_live
+#> T1_158 158 168.0000 37.55        NA          NA    NA 800 0.6534132 0.82389823
+#> T2_179 179 384.0000 14.60        NA          NA    NA 660 0.6359169 0.62107792
+#> S1_176 176 749.4923    NA        NA          NA  3.75  80 0.8032817 0.05274013
+#>        LAI_expanded LAI_dead LAI_nocomp LAI_mistletoe Age ObsID
+#> T1_158   0.82389823        0 1.25922339             0  NA  <NA>
+#> T2_179   0.62107792        0 0.89735009             0  NA  <NA>
+#> S1_176   0.05274013        0 0.07406522             0  NA  <NA>
 
 # Example of aboveground parameters taken from a forest
 # described using LAI and crown ratio
 data(exampleforest2)
 forest2aboveground(exampleforest2, SpParamsMED)
-#>         SP  N DBH Cover   H   CR LAI_live LAI_expanded LAI_dead LAI_nocomp
-#> T1_158 158 NA  NA    NA 800 0.66     0.80         0.80        0       0.80
-#> T2_179 179 NA  NA    NA 660 0.60     0.50         0.50        0       0.50
-#> S1_176 176 NA  NA    NA  80 0.80     0.03         0.03        0       0.03
-#>        LAI_mistletoe Age ObsID
-#> T1_158             0  NA  <NA>
-#> T2_179             0  NA  <NA>
-#> S1_176             0  NA  <NA>
+#>         SP  N DBH DBH_stump N_resprouts Cover   H   CR LAI_live LAI_expanded
+#> T1_158 158 NA  NA        NA          NA    NA 800 0.66     0.80         0.80
+#> T2_179 179 NA  NA        NA          NA    NA 660 0.60     0.50         0.50
+#> S1_176 176 NA  NA        NA          NA    NA  80 0.80     0.03         0.03
+#>        LAI_dead LAI_nocomp LAI_mistletoe Age ObsID
+#> T1_158        0       0.80             0  NA  <NA>
+#> T2_179        0       0.50             0  NA  <NA>
+#> S1_176        0       0.03             0  NA  <NA>
 
 # Define soil with default soil params (4 layers)
 examplesoil <- defaultSoilParams(4)

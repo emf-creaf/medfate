@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">medfate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">5.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">5.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,9 +48,54 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="5.3.0" id="medfate-530">medfate 5.3.0<a class="anchor" aria-label="anchor" href="#medfate-530"></a></h2>
+<ul><li>Resprouting shrub cover limited to maximum recruitment cover</li>
+<li>Resprouting tree cohorts created in <code><a href="../reference/fordyn.html">fordyn()</a></code> have density equal to the number of surviving stumps, with <code>DBHStump</code> and <code>NResprouts</code> (resprouts per stump, proportional to stump perimeter and between 1 and control parameter <code>maxResproutsPerStump</code>)</li>
+<li>Number of resprouts per stump scaled by the square root of the proportion of PAR reaching the ground under the remaining plants, to represent the effect of shading on resprouting vigor</li>
+<li>New variable <code>resproutingVigour</code> in <code>internalAllocation</code> of growth input objects. In <code><a href="../reference/fordyn.html">fordyn()</a></code> it is set to the square root of the proportion of PAR reaching the ground when a resprouting tree cohort is created, and it limits the leaf area that stumps can support, the sapwood growth capacity and the number of resprouts per stump remaining after self-thinning</li>
+<li>Initial height of tree resprouts is the product of initial diameter (<code>RecrTreeDBH</code>) and a height-to-diameter ratio of 160, for all species</li>
+<li>In <code><a href="../reference/fordyn.html">fordyn()</a></code>, resprouting tree cohorts whose resprout DBH reaches <code>DBHStump</code> become regular tree cohorts, with density equal to stem density (N x NResprouts)</li>
+<li>
+<code><a href="../reference/forest_simplification.html">forest_mergeTrees()</a></code> keeps resprouting and non-resprouting tree cohorts separate and aggregates <code>DBHStump</code> and <code>NResprouts</code>
+</li>
+<li>
+<code><a href="../reference/fordyn.html">fordyn()</a></code> summaries include tree stem density (<code>TreeStemDensityLive</code>), live tree basal area is calculated from stem density, and tree tables include <code>DBHStump</code> and <code>NResprouts</code>
+</li>
+<li>Tree basal area, crown ratio, foliar biomass and LAI use stem density (N x NResprouts) for resprouting trees (non-missing <code>DBHStump</code> and <code>NResprouts</code> in forest objects, stored as <code>DBH_stump</code> and <code>N_resprouts</code> in initialized inputs), both in forest-level functions and in growth simulations</li>
+<li>In growth simulations, sapwood area growth of resprouting trees is split among resprouts when updating DBH</li>
+<li>In growth simulations of resprouting trees, the stump section area and stump diameter replace sapwood area and DBH in leaf and sapwood growth sinks, and leaf area target is at least that of a tree with the stump diameter</li>
+<li>Starch and sugar storage of resprouting trees includes the stump section (<code>DBH_stump</code>) belowground, so that stump reserves support the growth of resprouts and are kept when resprouts self-thin. Resprouts of some species (e.g. <em>Quercus pubescens</em>) stopped producing leaves after the first year without these reserves</li>
+<li>Stump size and resprouting vigour also determine leaf and sapwood growth capacity of resprouting trees when <code>subdailyCarbonBalance = TRUE</code>
+</li>
+<li>Bug fix: With <code>subdailyCarbonBalance = TRUE</code>, daily leaf growth could exceed the leaf area needed to reach its potential value</li>
+<li>Self-thinning of resprouts in growth simulations: the number of resprouts per stump decreases (at most 1% per day) towards the ratio between stump diameter and resprout DBH, until a single stem remains when DBH reaches the stump diameter. Sapwood area, leaf area and fine roots of lost stems are removed, with their biomass going to dead leaves, snags and litter</li>
+<li>New plot types <code>"StandStemDensity"</code>, <code>"SpeciesStemDensity"</code> and <code>"CohortStemDensity"</code> for <code><a href="../reference/fordyn.html">fordyn()</a></code> results, showing the density of tree stems (i.e. accounting for resprouts)</li>
+<li>Bug fix: Initial sapwood starch in <code><a href="../reference/modelInput.html">growthInput()</a></code> is now 70% of storage capacity for all cohorts. Coarse root lengths of other cohorts were used to estimate it, so results of <code><a href="../reference/growth.html">growth()</a></code> and <code><a href="../reference/fordyn.html">fordyn()</a></code> can change slightly for all species</li>
+<li>Bug fix: In <code><a href="../reference/fordyn.html">fordyn()</a></code>, the leaf area of cut trees is now removed when management actions reduce tree density</li>
+<li>Bug fix: In <code><a href="../reference/fordyn.html">fordyn()</a></code>, shrub clearing now reduces shrub density and leaf area in addition to cover, so that cover is not recovered the following year</li>
+<li>Bug fix: Plot types <code>"CrownFoliageCompleteness"</code> and <code>"LFMC"</code> now work for <code><a href="../reference/fordyn.html">fordyn()</a></code> results</li>
+<li>Bug fix: Plot types for sunlit and shade leaves (e.g. <code>"TempMin_SL"</code> or <code>"GSWMax_SH"</code>) now work for <code><a href="../reference/fordyn.html">fordyn()</a></code> results</li>
+<li>Bug fix: Plots of <code><a href="../reference/fordyn.html">fordyn()</a></code> results with <code>bySpecies = TRUE</code> now work when species have more than one cohort</li>
+<li>
+<code><a href="../reference/emptyforest.html">emptyforest()</a></code> can add empty <code>DBHStump</code> and <code>NResprouts</code> columns to <code>treeData</code> via <code>addcolumns</code>
+</li>
+<li>
+<code><a href="../reference/summary.forest.html">summary.forest()</a></code> reports tree stem density (including resprouts) in addition to tree density</li>
+<li>Carbon compartments (sapwood, heartwood, aboveground and belowground wood) account for resprouting trees: aboveground heartwood uses <code>N_resprouts</code> stems of diameter <code>DBH</code>, belowground heartwood uses <code>DBH_stump</code>, and aboveground sapwood area is limited by the sum of cross-sectional areas of resprouts</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="5.2.1" id="medfate-521">medfate 5.2.1<a class="anchor" aria-label="anchor" href="#medfate-521"></a></h2>
-<ul><li>IA-based optimization of soilWaterBalance_inner_c</li>
+<ul><li>IA-assisted optimization of soilWaterBalance_inner_c, securing convergence of Richards solution (Celia et al 1990)</li>
+<li>New plots for weather input</li>
+<li>New layout of shinyplot() apps, based on package ‘bslib’</li>
+<li>Download button and drag-to-zoom in shinyplot() apps</li>
+<li>Control parameters for temperature dependence of Farquhar photosynthesis submodel and Baldocchi’s stomatal conductance submodel</li>
 <li>Bug correction: soil energy balance for the bottom layer</li>
+<li>Bug correction: watershed_runner and accumulate() in communication structures</li>
+<li>Bug correction: Snags with NA values</li>
+<li>Bug correction: Water balance with high water tables and runon processing in non-soil cells</li>
+<li>Bug correction: LAI senescence due to mortality in growth()</li>
+<li>Bug correction: shinyplot() for pwb() results, subdaily plots, empty cohort selection and evaluation of live fuel moisture content</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="5.2.0" id="medfate-520">medfate 5.2.0<a class="anchor" aria-label="anchor" href="#medfate-520"></a></h2><p class="text-muted">CRAN release: 2026-10-27</p>
@@ -910,7 +955,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Miquel De Cáceres, Nicolas Martin-StPaul, Víctor Granda, Antoine Cabon, Arsène Druel, Julien Ruffault.</p>
+  <p>Developed by Miquel De Cáceres, Nicolas Martin-StPaul, Víctor Granda, Antoine Cabon, María González, Margaux Didion-Gency, Arsène Druel, Julien Ruffault.</p>
 </div>
 
 <div class="pkgdown-footer-right">

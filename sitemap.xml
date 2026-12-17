@@ -1,5 +1,6 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://emf-creaf.github.io/medfate/404.html</loc></url>
+<url><loc>https://emf-creaf.github.io/medfate/CLAUDE.html</loc></url>
 <url><loc>https://emf-creaf.github.io/medfate/CONTRIBUTING.html</loc></url>
 <url><loc>https://emf-creaf.github.io/medfate/LICENSE.html</loc></url>
 <url><loc>https://emf-creaf.github.io/medfate/articles/evaluation/CENTURYVerification.html</loc></url>
@@ -18,6 +19,7 @@
 <url><loc>https://emf-creaf.github.io/medfate/articles/runmodels/ForestGrowth.html</loc></url>
 <url><loc>https://emf-creaf.github.io/medfate/articles/workedexamples/FontBlanche.html</loc></url>
 <url><loc>https://emf-creaf.github.io/medfate/articles/workedexamples/PlantWaterPools.html</loc></url>
+<url><loc>https://emf-creaf.github.io/medfate/articles/workedexamples/ThinningResprouting.html</loc></url>
 <url><loc>https://emf-creaf.github.io/medfate/authors.html</loc></url>
 <url><loc>https://emf-creaf.github.io/medfate/index.html</loc></url>
 <url><loc>https://emf-creaf.github.io/medfate/news/index.html</loc></url>

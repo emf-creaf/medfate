@@ -48,6 +48,13 @@ attributes, such as the basal area and LAI of the forest.
 Function `summary.forest` can be used to summarize a `forest` object in
 the console.
 
+Tree density refers to the number of individuals, whereas stem density
+also accounts for resprouts. For resprouting trees (i.e. with
+non-missing values of `DBHStump` and `NResprouts` in `treeData`), stem
+density is `N` x `NResprouts`; for the remaining trees, stem density
+equals tree density. Stem densities are only printed if the forest
+contains resprouting trees.
+
 ## See also
 
 [`forest`](https://emf-creaf.github.io/medfate/reference/forest.md),

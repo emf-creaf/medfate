@@ -287,7 +287,7 @@ x1 <- growthInput(exampleforest, examplesoil, SpParamsMED, control)
 
 #Call simulation function
 G1 <- growth(x1, examplemeteo, latitude = 41.82592, elevation = 100)
-#> Initial plant cohort biomass (g/m2): 14410.3
+#> Initial plant cohort biomass (g/m2): 14426.6
 #> Initial plant water content (mm): 4.67289
 #> Initial soil water content (mm): 290.875
 #> Initial snowpack content (mm): 0
@@ -295,21 +295,21 @@ G1 <- growth(x1, examplemeteo, latitude = 41.82592, elevation = 100)
 #> 
 #>  Year 2001:............
 #> 
-#> Final plant cohort biomass (g/m2): 14663.6
-#> Change in plant cohort biomass (g/m2): 253.249
+#> Final plant cohort biomass (g/m2): 14663.4
+#> Change in plant cohort biomass (g/m2): 236.831
 #> Plant biomass balance result (g/m2): 0
 #> Plant biomass balance components:
-#>   Structural balance (g/m2) 53 Labile balance (g/m2) 140
-#>   Plant individual balance (g/m2) 193 Mortality loss (g/m2) 22
+#>   Structural balance (g/m2) 53 Labile balance (g/m2) 124
+#>   Plant individual balance (g/m2) 177 Mortality loss (g/m2) 22
 #> Final plant water content (mm): 4.69056
-#> Final soil water content (mm): 276.143
+#> Final soil water content (mm): 276.147
 #> Final snowpack content (mm): 0
-#> Change in plant water content (mm): 0.0176779
-#> Plant water balance result (mm): -0.00166477
-#> Change in soil water content (mm): -14.7314
-#> Soil water balance result (mm): -14.7388
+#> Change in plant water content (mm): 0.0176778
+#> Plant water balance result (mm): -0.00166391
+#> Change in soil water content (mm): -14.7282
+#> Soil water balance result (mm): -14.7355
 #> Change in snowpack water content (mm): 0
-#> Snowpack water balance result (mm): -1.42109e-14
+#> Snowpack water balance result (mm): 7.10543e-15
 #> Water balance components:
 #>   Precipitation (mm) 513 Rain (mm) 462 Snow (mm) 51
 #>   Interception (mm) 80 Net rainfall (mm) 383 Runon (mm) 0
@@ -326,7 +326,7 @@ x2 <- growthInput(exampleforest,examplesoil, SpParamsMED, control)
 
 #Call simulation function
 G2 <-growth(x2, examplemeteo, latitude = 41.82592, elevation = 100)
-#> Initial plant cohort biomass (g/m2): 24942.5
+#> Initial plant cohort biomass (g/m2): 25098.9
 #> Initial plant water content (mm): 12.2513
 #> Initial soil water content (mm): 290.875
 #> Initial snowpack content (mm): 0
@@ -334,27 +334,27 @@ G2 <-growth(x2, examplemeteo, latitude = 41.82592, elevation = 100)
 #> 
 #>  Year 2001:............
 #> 
-#> Final plant cohort biomass (g/m2): 25521.6
-#> Change in plant cohort biomass (g/m2): 579.112
+#> Final plant cohort biomass (g/m2): 25563
+#> Change in plant cohort biomass (g/m2): 464.083
 #> Plant biomass balance result (g/m2): 0
 #> Plant biomass balance components:
-#>   Structural balance (g/m2) 108 Labile balance (g/m2) 371
-#>   Plant individual balance (g/m2) 479 Mortality loss (g/m2) 34
+#>   Structural balance (g/m2) 108 Labile balance (g/m2) 256
+#>   Plant individual balance (g/m2) 364 Mortality loss (g/m2) 34
 #> Final plant water content (mm): 12.3155
 #> Final soil water content (mm): 269.107
 #> Final snowpack content (mm): 0
-#> Change in plant water content (mm): 0.0641786
-#> Plant water balance result (mm): -6.2957e-16
+#> Change in plant water content (mm): 0.0641831
+#> Plant water balance result (mm): 8.71032e-16
 #> Change in soil water content (mm): -21.7681
 #> Soil water balance result (mm): -21.614
 #> Change in snowpack water content (mm): 0
-#> Snowpack water balance result (mm): 7.10543e-15
+#> Snowpack water balance result (mm): -7.10543e-15
 #> Water balance components:
 #>   Precipitation (mm) 513 Rain (mm) 462 Snow (mm) 51
 #>   Interception (mm) 80 Net rainfall (mm) 383 Runon (mm) 0
 #>   Infiltration (mm) 412 Infiltration excess (mm) 22 Saturation excess (mm) 0 Capillarity rise (mm) 0
 #>   Soil evaporation (mm) 32  Herbaceous transpiration (mm) 0  Woody plant transpiration (mm) 205  Mistletoe transpiration (mm) 0
-#>   Plant extraction from soil (mm) 205  Plant water balance (mm) -0 Hydraulic redistribution (mm) 4
+#>   Plant extraction from soil (mm) 205  Plant water balance (mm) 0 Hydraulic redistribution (mm) 4
 #>   Runoff (mm) 22 Deep drainage (mm) 196
 
 #Switch to 'Sureau' transpiration mode
@@ -365,7 +365,7 @@ x3 <- growthInput(exampleforest,examplesoil, SpParamsMED, control)
 
 #Call simulation function
 G3 <-growth(x3, examplemeteo, latitude = 41.82592, elevation = 100)
-#> Initial plant cohort biomass (g/m2): 24985.8
+#> Initial plant cohort biomass (g/m2): 25142.2
 #> Initial plant water content (mm): 12.2513
 #> Initial soil water content (mm): 290.875
 #> Initial snowpack content (mm): 0
@@ -373,19 +373,19 @@ G3 <-growth(x3, examplemeteo, latitude = 41.82592, elevation = 100)
 #> 
 #>  Year 2001:............
 #> 
-#> Final plant cohort biomass (g/m2): 25401.4
-#> Change in plant cohort biomass (g/m2): 415.619
+#> Final plant cohort biomass (g/m2): 25572.8
+#> Change in plant cohort biomass (g/m2): 430.585
 #> Plant biomass balance result (g/m2): 0
 #> Plant biomass balance components:
-#>   Structural balance (g/m2) 102 Labile balance (g/m2) 216
-#>   Plant individual balance (g/m2) 318 Mortality loss (g/m2) 34
+#>   Structural balance (g/m2) 103 Labile balance (g/m2) 231
+#>   Plant individual balance (g/m2) 334 Mortality loss (g/m2) 34
 #> Final plant water content (mm): 12.3014
-#> Final soil water content (mm): 282.346
+#> Final soil water content (mm): 282.347
 #> Final snowpack content (mm): 0
-#> Change in plant water content (mm): 0.0500683
-#> Plant water balance result (mm): -0.1242
-#> Change in soil water content (mm): -8.52907
-#> Soil water balance result (mm): -8.50068
+#> Change in plant water content (mm): 0.050081
+#> Plant water balance result (mm): -0.124244
+#> Change in soil water content (mm): -8.5278
+#> Soil water balance result (mm): -8.49939
 #> Change in snowpack water content (mm): 0
 #> Snowpack water balance result (mm): 7.10543e-15
 #> Water balance components:

@@ -292,6 +292,9 @@ A list, with the following options (default values in brackets):
     - `cvLeafTS [= 5.0]`: Coefficient of variation (in percent) of leaf
       critical senescence temperature within crown.
 
+    - `leafHeatExposureDuration [= 0.33]`: Minimum time of heat exposure
+      to induce leaf senescence, in hours (now 20 minutes).
+
   **Water balance** (functions
   [`spwb`](https://emf-creaf.github.io/medfate/reference/spwb.md),
   [`pwb`](https://emf-creaf.github.io/medfate/reference/pwb.md) or
@@ -332,6 +335,14 @@ A list, with the following options (default values in brackets):
 
   - `Q10_2_gmin [= 4.8]`: Temperature dependence of gmin when T greater
     than TPhase.
+
+  - `tempGamma, tempKc, tempKo, tempVmax, tempJmax [= TRUE]`: Flags to
+    account for temperature dependence of Farquhar's photosynthetic
+    parameters.
+
+  - `tempWUEBald [= FALSE]`: Flag to account for temperature dependence
+    of water use efficiency (`Gsw_AC_slope_Baldocchi`) when solving for
+    stomatal conductance in the Baldocchi model.
 
   - `taper [= TRUE]`: Whether taper of xylem conduits is accounted for
     when calculating aboveground stem conductance from xylem
@@ -538,6 +549,9 @@ A list, with the following options (default values in brackets):
 
   - `allowResprouting [= TRUE]`: Boolean flag to indicate that
     resprouting is allowed.
+
+  - `maxResproutsPerStump [= 100]`: Maximum number of resprouts per
+    stump in resprouting trees.
 
   - `recruitmentMode [= "annual/stochastic"]`: String describing how
     recruitment from seeds is applied. Current accepted values are

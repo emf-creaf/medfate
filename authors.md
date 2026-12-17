@@ -12,6 +12,11 @@
 
 - **Antoine Cabon**. Author. [](https://orcid.org/0000-0001-6426-1726)
 
+- **María González**. Author. [](https://orcid.org/0000-0002-2227-8404)
+
+- **Margaux Didion-Gency**. Author.
+  [](https://orcid.org/0000-0001-8967-3655)
+
 - **Arsène Druel**. Author. [](https://orcid.org/0000-0002-3938-0085)
 
 - **Julien Ruffault**. Author. [](https://orcid.org/0000-0003-3647-8172)

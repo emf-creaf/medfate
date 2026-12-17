@@ -192,6 +192,23 @@ contain additional columns (`Z100` is also commonly used for data frame
   `keepCohortsWithObsID` so that these cohorts are not merged or removed
   during simulations.
 
+Data frame `treeData` can also contain the following columns to describe
+resprouting trees:
+
+- `DBHStump`: Diameter (in cm) of the stump from which resprouts emerge.
+
+- `NResprouts`: Number of resprout stems per stump.
+
+When both are non-missing, an individual corresponds to a stump with
+`NResprouts` stems, where `N` is the density of stumps (ind/ha) and
+`DBH` is the diameter of each resprout. Basal area, crown ratio, foliar
+biomass and leaf area index are then estimated using stem density (`N` x
+`NResprouts`), and belowground wood is estimated from `DBHStump`. In
+initialized model inputs (e.g. the result of
+[`growthInput`](https://emf-creaf.github.io/medfate/reference/modelInput.md)),
+these variables appear as columns `DBH_stump` and `N_resprouts` of data
+frame `above`.
+
 Leaf area index (`LAI`), foliar biomass (`FoliarBiomass`), fuel loading
 (`FuelLoading`) and `CrownRatio` are used to override allometry-based
 estimates of those variables when initializing inputs for functions

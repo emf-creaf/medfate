@@ -446,3 +446,9 @@ Examples of model application
 
   Preliminary results comparing simulations with different assumptions
   of root overlap between species
+
+- [Thinning and recovery of resprouting
+  species](https://emf-creaf.github.io/medfate/articles/workedexamples/ThinningResprouting.md):
+
+  Simulation of thinning in a holm oak stand and its recovery by
+  resprouting

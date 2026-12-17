@@ -29,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../../index.html">medfate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">5.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">5.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,7 +80,7 @@
                         <h4 data-toc-skip class="author">Miquel De
 Caceres</h4>
             
-            <h4 data-toc-skip class="date">2026-11-10</h4>
+            <h4 data-toc-skip class="date">2026-12-17</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/emf-creaf/medfate/blob/HEAD/vignettes/modelanalysis/SensitivityCalibration.Rmd" class="external-link"><code>vignettes/modelanalysis/SensitivityCalibration.Rmd</code></a></small>
       <div class="d-none name"><code>SensitivityCalibration.Rmd</code></div>
@@ -111,7 +111,7 @@ to illustrate simulation functions in <strong>medfate</strong>. We begin
 by loading the package and the example forest data:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://emf-creaf.github.io/medfate/">medfate</a></span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Package 'medfate' [ver. 5.2.1]</span></span></code></pre>
+<pre><code><span><span class="co">## Package 'medfate' [ver. 5.3.0]</span></span></code></pre>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">exampleforest</span><span class="op">)</span></span>
 <span><span class="va">exampleforest</span></span></code></pre></div>
@@ -321,7 +321,19 @@ input:</p>
 <pre><code><span><span class="co">## [1] 47.6445</span></span></code></pre>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">of_transp</span><span class="op">(</span><span class="va">parMax</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 303.5366</span></span></code></pre>
+<pre><code><span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -40 V: 148072</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0.033 V: -48949.8</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0.033 V: -937.002</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0.00694853 V: -17.6669</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -40 V: 838.128</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0.033 V: -48949.8</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0.033 V: -937.002</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0.00694853 V: -17.6669</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -40 V: 804.363</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0.033 V: -48949.8</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0.033 V: -937.002</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0.00694853 V: -17.6669</span></span></code></pre>
+<pre><code><span><span class="co">## [1] 22.16459</span></span></code></pre>
 <p>It is important to understand the steps that are done when we call
 <code>of_transp()</code>:</p>
 <ol style="list-style-type: decimal">
@@ -338,7 +350,7 @@ returned as output of <code>of_transp()</code>.</li>
 on plant stress (note that the only difference in the call to the
 factory is in the specification of <code>sf_stress</code> as summary
 function, instead of <code>sf_transp</code>).</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">of_stress</span><span class="op">&lt;-</span><span class="fu"><a href="../../reference/optimization.html">optimization_function</a></span><span class="op">(</span>parNames <span class="op">=</span> <span class="va">parNames</span>,</span>
 <span>                                 x <span class="op">=</span> <span class="va">x1</span>, </span>
 <span>                                 meteo <span class="op">=</span> <span class="va">examplemeteo</span>, </span>
@@ -346,15 +358,27 @@ function, instead of <code>sf_transp</code>).</p>
 <span>                                 summary_function <span class="op">=</span> <span class="va">sf_stress</span><span class="op">)</span></span>
 <span><span class="fu">of_stress</span><span class="op">(</span><span class="va">parMin</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 0.6671779</span></span></code></pre>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">of_stress</span><span class="op">(</span><span class="va">parMax</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 35.07564</span></span></code></pre>
+<pre><code><span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -40 V: 148072</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0.033 V: -48949.8</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0.033 V: -937.002</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0.00694853 V: -17.6669</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -40 V: 838.128</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0.033 V: -48949.8</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0.033 V: -937.002</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0.00694853 V: -17.6669</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -40 V: 804.363</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0.033 V: -48949.8</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0.033 V: -937.002</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0.00694853 V: -17.6669</span></span></code></pre>
+<pre><code><span><span class="co">## [1] 0.3230265</span></span></code></pre>
 <p>As mentioned above, another kind of output function can be the
 evaluation of model performance. Here we will assume that performance in
 terms of predictability of soil water content is desired; and use a data
 set of ‘observed’ values (actually simulated values with gaussian error)
 as reference:</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">exampleobs</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">exampleobs</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##        dates       SWC       ETR   E_T1_158  E_T2_179 FMC_T1_158 FMC_T2_179</span></span>
@@ -375,7 +399,7 @@ as reference:</p>
 model fit to observed data can be measured using the Nash-Sutcliffe
 coefficient, which we calculate for the initial run using function
 <code><a href="../../reference/evaluation.html">evaluation_metric()</a></code>:</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../../reference/evaluation.html">evaluation_metric</a></span><span class="op">(</span><span class="va">S1</span>, measuredData <span class="op">=</span> <span class="va">exampleobs</span>, type <span class="op">=</span> <span class="st">"SWC"</span>, </span>
 <span>                  metric <span class="op">=</span> <span class="st">"NSE"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 0.9276814</span></span></code></pre>
@@ -385,7 +409,7 @@ we defined above. Analogously to the measures of total transpiration and
 average plant stress, we can use a function factory to define a model
 output function that takes input factors as inputs, runs the model and
 performs the evaluation:</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">of_eval</span><span class="op">&lt;-</span><span class="fu"><a href="../../reference/optimization.html">optimization_evaluation_function</a></span><span class="op">(</span>parNames <span class="op">=</span> <span class="va">parNames</span>,</span>
 <span>                x <span class="op">=</span> <span class="va">x1</span>,</span>
 <span>                meteo <span class="op">=</span> <span class="va">examplemeteo</span>, latitude <span class="op">=</span> <span class="fl">41.82592</span>, elevation <span class="op">=</span> <span class="fl">100</span>,</span>
@@ -395,12 +419,24 @@ performs the evaluation:</p>
 needed for conducting simulations and the data needed for evaluating
 simulation results, so that we only need to provide values for the input
 factors:</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">of_eval</span><span class="op">(</span><span class="va">parMin</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 0.4288197</span></span></code></pre>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">of_eval</span><span class="op">(</span><span class="va">parMax</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] -12.05816</span></span></code></pre>
+<pre><code><span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -40 V: 148072</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0.033 V: -48949.8</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0.033 V: -937.002</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0.00694853 V: -17.6669</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -40 V: 838.128</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0.033 V: -48949.8</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0.033 V: -937.002</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0.00694853 V: -17.6669</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -40 V: 804.363</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0.033 V: -48949.8</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0.033 V: -937.002</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0.00694853 V: -17.6669</span></span></code></pre>
+<pre><code><span><span class="co">## [1] -94.44959</span></span></code></pre>
 </div>
 <div class="section level3">
 <h3 id="global-sensitivity-analyses">Global sensitivity analyses<a class="anchor" aria-label="anchor" href="#global-sensitivity-analyses"></a>
@@ -411,7 +447,7 @@ respect to some initial parameter set (local) or the whole space of
 input factors is taken into account (global). Here we will conduct
 global sensitivity analyses using package <strong>sensitivity</strong>
 (Ioss et al. 2020):</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">sensitivity</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## Registered S3 method overwritten by 'sensitivity':</span></span>
 <span><span class="co">##   method    from </span></span>
@@ -427,7 +463,7 @@ implemented in function <code><a href="https://rdrr.io/pkg/sensitivity/man/morri
 analyze sensitivity of total transpiration simulated by
 <code><a href="../../reference/spwb.html">spwb()</a></code> to input factors (500 runs are done, so be
 patient):</p>
-<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sa_transp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/sensitivity/man/morris.html" class="external-link">morris</a></span><span class="op">(</span><span class="va">of_transp</span>, <span class="va">parNames</span>, r <span class="op">=</span> <span class="fl">50</span>, </span>
 <span>             design <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"oat"</span>, levels <span class="op">=</span> <span class="fl">10</span>, grid.jump <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>, </span>
 <span>             binf <span class="op">=</span> <span class="va">parMin</span>, bsup <span class="op">=</span> <span class="va">parMax</span>, scale<span class="op">=</span><span class="cn">TRUE</span>, verbose<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
@@ -436,7 +472,7 @@ space, the call to <code><a href="https://rdrr.io/pkg/sensitivity/man/morris.htm
 function (in our case <code>of_transp</code>), the parameter names and
 parameter value boundaries (i.e. <code>parMin</code> and
 <code>parMax</code>).</p>
-<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">sa_transp</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span>
 <span><span class="co">## Call:</span></span>
@@ -467,17 +503,17 @@ most relevant to determine total transpiration, much more than fine root
 distribution (<code>Z50</code>), the rock fragment content in the soil
 and the water potentials corresponding to whole-plant conductance
 reduction (i.e. <code>Psi_Extract</code>).</p>
-<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sa_transp</span>, xlim<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">150</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="SensitivityCalibration_files/figure-html/unnamed-chunk-22-1.png" class="r-plt" alt="" width="480" style="display: block; margin: auto;"></p>
 <p>We can run the same sensitivity analysis but focusing on the input
 factors relevant for predicted plant drought stress (i.e. using
 <code>of_stress</code> as model output function):</p>
-<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sa_stress</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/sensitivity/man/morris.html" class="external-link">morris</a></span><span class="op">(</span><span class="va">of_stress</span>, <span class="va">parNames</span>, r <span class="op">=</span> <span class="fl">50</span>, </span>
 <span>             design <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"oat"</span>, levels <span class="op">=</span> <span class="fl">10</span>, grid.jump <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>, </span>
 <span>             binf <span class="op">=</span> <span class="va">parMin</span>, bsup <span class="op">=</span> <span class="va">parMax</span>, scale<span class="op">=</span><span class="cn">TRUE</span>, verbose<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">sa_stress</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span>
 <span><span class="co">## Call:</span></span>
@@ -501,17 +537,17 @@ followed by the water potentials corresponding to whole-plant
 conductance reduction (i.e. <code>Psi_Extract</code>), which appear as
 more relevant than parameters of fine root distribution
 (<code>Z50</code>) and rock fragment content (<code>rfc</code>).</p>
-<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sa_stress</span>, xlim<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">300</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="SensitivityCalibration_files/figure-html/unnamed-chunk-26-1.png" class="r-plt" alt="" width="480" style="display: block; margin: auto;"></p>
 <p>Finally, we can study the contribution of input factors to model
 performance in terms of soil water content dynamics (i.e. using
 <code>of_eval</code> as model output function):</p>
-<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sa_eval</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/sensitivity/man/morris.html" class="external-link">morris</a></span><span class="op">(</span><span class="va">of_eval</span>, <span class="va">parNames</span>, r <span class="op">=</span> <span class="fl">50</span>, </span>
 <span>             design <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"oat"</span>, levels <span class="op">=</span> <span class="fl">10</span>, grid.jump <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>, </span>
 <span>             binf <span class="op">=</span> <span class="va">parMin</span>, bsup <span class="op">=</span> <span class="va">parMax</span>, scale<span class="op">=</span><span class="cn">TRUE</span>, verbose<span class="op">=</span><span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">sa_eval</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span>
 <span><span class="co">## Call:</span></span>
@@ -535,7 +571,7 @@ similar to that of parameters of fine root distribution
 (<code>Z50</code>), which appear as more relevant than the water
 potentials corresponding to whole-plant conductance reduction
 (i.e. <code>Psi_Extract</code>).</p>
-<div class="sourceCode" id="cb58"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sa_eval</span>, xlim<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">15</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="SensitivityCalibration_files/figure-html/unnamed-chunk-30-1.png" class="r-plt" alt="" width="480" style="display: block; margin: auto;"></p>
 </div>
@@ -556,7 +592,7 @@ identifiability, we focus here on the calibration of parameter
 <code>Z50</code> of fine root distribution. Below we redefine vectors
 <code>parNames</code>, <code>parMin</code>, and <code>parMax</code>; and
 we specify a vector of initial values.</p>
-<div class="sourceCode" id="cb59"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">#Parameter names of interest</span></span>
 <span><span class="va">parNames</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">PH_coh</span>,<span class="st">"/Z50"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">QI_coh</span>,<span class="st">"/Z50"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">QC_coh</span>,<span class="st">"/Z50"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#Parameter minimum and maximum values</span></span>
@@ -569,7 +605,7 @@ practice to use <em>likelihood functions</em> . We can use the function
 factory <code>optimization_evaluation_function</code> and the ‘observed’
 data to this aim, but in this case we specify a log-likelihood with
 Gaussian error as the evaluation metric for <code>of_eval()</code>.</p>
-<div class="sourceCode" id="cb60"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">of_eval</span><span class="op">&lt;-</span><span class="fu"><a href="../../reference/optimization.html">optimization_evaluation_function</a></span><span class="op">(</span>parNames <span class="op">=</span> <span class="va">parNames</span>,</span>
 <span>                x <span class="op">=</span> <span class="va">x1</span>,</span>
 <span>                meteo <span class="op">=</span> <span class="va">examplemeteo</span>, latitude <span class="op">=</span> <span class="fl">41.82592</span>, elevation <span class="op">=</span> <span class="fl">100</span>,</span>
@@ -592,11 +628,11 @@ performs the minimization of the objective function (here
 <code>of_eval</code>), but we can specify a negative value for control
 parameter <code>fnscale</code> to turn the process into a maximization
 of maximum likelihood:</p>
-<div class="sourceCode" id="cb61"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">opt_cal</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/optim.html" class="external-link">optim</a></span><span class="op">(</span><span class="va">parIni</span>, <span class="va">of_eval</span>, method <span class="op">=</span> <span class="st">"L-BFGS-B"</span>,</span>
 <span>                control <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fnscale <span class="op">=</span> <span class="op">-</span><span class="fl">1</span><span class="op">)</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>The calibration result is the following:</p>
-<div class="sourceCode" id="cb62"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb65"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">opt_cal</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## $par</span></span>
 <span><span class="co">## [1] 2.508173e+02 4.107477e+02 8.954737e-04</span></span>
@@ -615,7 +651,7 @@ of maximum likelihood:</p>
 <span><span class="co">## [1] "ERROR: ABNORMAL_TERMINATION_IN_LNSRCH"</span></span></code></pre>
 <p>Note that the optimized parameters are relatively close to those of
 <code>Z50</code> in the original <code>x1</code>.</p>
-<div class="sourceCode" id="cb64"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span> <span class="va">x1</span><span class="op">$</span><span class="va">below</span><span class="op">[</span>,<span class="st">"Z50"</span>, drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span>, <span class="va">opt_cal</span><span class="op">$</span><span class="va">par</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##        Z50  opt_cal$par</span></span>
 <span><span class="co">## T1_158 100 2.508173e+02</span></span>
@@ -631,7 +667,7 @@ amount of non-systematic error.</p>
 <p>As an example of a more sophisticated model calibration, we will
 conduct a Bayesian calibration analysis using package
 <strong>BayesianTools</strong> (Hartig et al. 2019):</p>
-<div class="sourceCode" id="cb66"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/florianhartig/BayesianTools" class="external-link">BayesianTools</a></span><span class="op">)</span></span></code></pre></div>
 <p>In a Bayesian analysis one evaluates how the uncertainty in model
 parameters is changed (hopefully reduced) after observing some data,
@@ -641,32 +677,32 @@ specify a (log)likelihood function and the prior distribution (i.e. the
 initial uncertainty) of the input factors. The central object in the
 <strong>BayesianTools</strong> package is the
 <code>BayesianSetup</code>. This class, created by calls to
-<code><a href="https://rdrr.io/pkg/BayesianTools/man/createBayesianSetup.html" class="external-link">createBayesianSetup()</a></code>, contains the information about the
+<code><a href="https://florianhartig.github.io/BayesianTools/reference/createBayesianSetup.html" class="external-link">createBayesianSetup()</a></code>, contains the information about the
 model to be fit (likelihood), and the priors for model parameters. In
 absence of previous data, we specify a uniform distribution between the
 minimum and maximum values, which in the <strong>BayesianTools</strong>
 package can be done using function
-<code><a href="https://rdrr.io/pkg/BayesianTools/man/createUniformPrior.html" class="external-link">createUniformPrior()</a></code>:</p>
-<div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">prior</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BayesianTools/man/createUniformPrior.html" class="external-link">createUniformPrior</a></span><span class="op">(</span><span class="va">parMin</span>, <span class="va">parMax</span>, <span class="va">parIni</span><span class="op">)</span></span>
-<span><span class="va">mcmc_setup</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BayesianTools/man/createBayesianSetup.html" class="external-link">createBayesianSetup</a></span><span class="op">(</span>likelihood <span class="op">=</span> <span class="va">of_eval</span>, </span>
+<code><a href="https://florianhartig.github.io/BayesianTools/reference/createUniformPrior.html" class="external-link">createUniformPrior()</a></code>:</p>
+<div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">prior</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://florianhartig.github.io/BayesianTools/reference/createUniformPrior.html" class="external-link">createUniformPrior</a></span><span class="op">(</span><span class="va">parMin</span>, <span class="va">parMax</span>, <span class="va">parIni</span><span class="op">)</span></span>
+<span><span class="va">mcmc_setup</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://florianhartig.github.io/BayesianTools/reference/createBayesianSetup.html" class="external-link">createBayesianSetup</a></span><span class="op">(</span>likelihood <span class="op">=</span> <span class="va">of_eval</span>, </span>
 <span>                                  prior <span class="op">=</span> <span class="va">prior</span>, </span>
 <span>                                  names <span class="op">=</span> <span class="va">parNames</span><span class="op">)</span></span></code></pre></div>
-<p>Function <code><a href="https://rdrr.io/pkg/BayesianTools/man/createBayesianSetup.html" class="external-link">createBayesianSetup()</a></code> automatically creates the
+<p>Function <code><a href="https://florianhartig.github.io/BayesianTools/reference/createBayesianSetup.html" class="external-link">createBayesianSetup()</a></code> automatically creates the
 posterior and various convenience functions for the Markov Chain Monte
-Carlo (MCMC) samplers. The <code><a href="https://rdrr.io/pkg/BayesianTools/man/runMCMC.html" class="external-link">runMCMC()</a></code> function is the main
+Carlo (MCMC) samplers. The <code><a href="https://florianhartig.github.io/BayesianTools/reference/runMCMC.html" class="external-link">runMCMC()</a></code> function is the main
 wrapper for all other implemented MCMC functions. Here we call it with
 nine chains of 1000 iterations each.</p>
-<div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mcmc_out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/BayesianTools/man/runMCMC.html" class="external-link">runMCMC</a></span><span class="op">(</span></span>
+<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mcmc_out</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://florianhartig.github.io/BayesianTools/reference/runMCMC.html" class="external-link">runMCMC</a></span><span class="op">(</span></span>
 <span>  bayesianSetup <span class="op">=</span> <span class="va">mcmc_setup</span>, </span>
 <span>  sampler <span class="op">=</span> <span class="st">"DEzs"</span>,</span>
 <span>  settings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>iterations <span class="op">=</span> <span class="fl">1000</span>, nrChains <span class="op">=</span> <span class="fl">9</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>By default <code><a href="https://rdrr.io/pkg/BayesianTools/man/runMCMC.html" class="external-link">runMCMC()</a></code> uses parallel computation, but the
+<p>By default <code><a href="https://florianhartig.github.io/BayesianTools/reference/runMCMC.html" class="external-link">runMCMC()</a></code> uses parallel computation, but the
 calibration process is nevertheless rather slow.</p>
 <p>A summary function is provided to inspect convergence results and
 correlation between parameters:</p>
-<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb72"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mcmc_out</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## # # # # # # # # # # # # # # # # # # # # # # # # # </span></span>
 <span><span class="co">## ## MCMC chain summary ## </span></span>
@@ -698,7 +734,7 @@ correlation between parameters:</p>
 accepted because the multivariate potential scale reduction factor was ≤
 1.1. We can plot the Markov Chains and the posterior density
 distribution of parameters that they generate using:</p>
-<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mcmc_out</span><span class="op">)</span></span></code></pre></div>
 <p><img src="SensitivityCalibration_files/figure-html/unnamed-chunk-42-1.png" class="r-plt" alt="" width="633.6">
 We can also plot the marginal prior and posterior density distributions
@@ -709,13 +745,13 @@ distribution. In contrast, the posterior distribution of
 one. This happens because the LAI value of kermes oak is low, so that it
 has small influence on soil water dynamics regardless of its root
 distribution.</p>
-<div class="sourceCode" id="cb72"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/BayesianTools/man/marginalPlot.html" class="external-link">marginalPlot</a></span><span class="op">(</span><span class="va">mcmc_out</span>, prior <span class="op">=</span> <span class="cn">T</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb75"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://florianhartig.github.io/BayesianTools/reference/marginalPlot.html" class="external-link">marginalPlot</a></span><span class="op">(</span><span class="va">mcmc_out</span>, prior <span class="op">=</span> <span class="cn">T</span><span class="op">)</span></span></code></pre></div>
 <p><img src="SensitivityCalibration_files/figure-html/unnamed-chunk-43-1.png" class="r-plt" alt="" width="633.6"></p>
 <p>Plots can also be produced to display the correlation between
 parameter values.</p>
-<div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/BayesianTools/man/correlationPlot.html" class="external-link">correlationPlot</a></span><span class="op">(</span><span class="va">mcmc_out</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb76"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://florianhartig.github.io/BayesianTools/reference/correlationPlot.html" class="external-link">correlationPlot</a></span><span class="op">(</span><span class="va">mcmc_out</span><span class="op">)</span></span></code></pre></div>
 <p><img src="SensitivityCalibration_files/figure-html/unnamed-chunk-44-1.png" class="r-plt" alt="" width="633.6">
 Here it can be observed the large correlation between <code>Z50</code>
 of the two tree cohorts. Since their LAI values are similar, a similar
@@ -724,8 +760,8 @@ exchanging their fine root distribution.</p>
 <p>Posterior model prediction distributions can be obtained if we take
 samples from the Markov chains and use them to perform simulations (here
 we use sample size of 100 but a larger value is preferred).</p>
-<div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">s</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/BayesianTools/man/getSample.html" class="external-link">getSample</a></span><span class="op">(</span><span class="va">mcmc_out</span>, numSamples <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb77"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">s</span> <span class="op">=</span> <span class="fu"><a href="https://florianhartig.github.io/BayesianTools/reference/getSample.html" class="external-link">getSample</a></span><span class="op">(</span><span class="va">mcmc_out</span>, numSamples <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##      T1_158/Z50 T2_179/Z50 S1_176/Z50</span></span>
 <span><span class="co">## [1,]  166.57761   290.2396   239.4203</span></span>
@@ -739,34 +775,609 @@ we use sample size of 100 but a larger value is preferred).</p>
 a matrix of parameter values. For example, the following code runs
 <code><a href="../../reference/spwb.html">spwb()</a></code> with all combinations of fine root distribution
 specified in <code>s</code>.</p>
-<div class="sourceCode" id="cb76"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb79"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">MS</span> <span class="op">=</span> <span class="fu"><a href="../../reference/optimization.html">multiple_runs</a></span><span class="op">(</span><span class="va">s</span>, x <span class="op">=</span> <span class="va">x1</span>, meteo <span class="op">=</span> <span class="va">examplemeteo</span>,</span>
 <span>                   latitude <span class="op">=</span> <span class="fl">41.82592</span>, elevation <span class="op">=</span> <span class="fl">100</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 674617</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -669704</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -4860.75</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -51.6135</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 508546</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -504842</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -3664.17</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -38.9077</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 43184.2</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -42869.7</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -311.151</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -3.30393</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.033 V: 1.4574e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0.033 V: -1.4574e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0.033 V: -285283</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0.033 V: -0.0348625</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.033 V: 1.09863e+16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0.033 V: -1.09863e+16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0.033 V: -215055</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0.033 V: -0.0262804</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.033 V: 9.32923e+14</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0.033 V: -9.32923e+14</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0.033 V: -18261.8</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0.033 V: -0.00223165</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 7.51754e+12</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -7.51751e+12</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -2.92226e+07</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -4008.23</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 5.66693e+12</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -5.66691e+12</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -2.20288e+07</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -3021.52</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 4.8122e+11</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -4.81218e+11</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -1.87062e+06</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -256.579</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 299050</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -295882</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -3126.67</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -41.4061</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 225433</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -223044</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -2356.97</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -31.2131</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 19143.1</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -18940.3</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -200.147</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -2.65052</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 493848</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -489694</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -4105.1</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -47.4353</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 372276</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -369146</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -3094.54</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -35.7581</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 31612.6</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -31346.8</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -262.78</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -3.03647</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 2.04595e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -2.03703e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -8851.09</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -69.6476</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 1.54229e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -1.53557e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -6672.2</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -52.5023</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 130967</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -130396</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -566.584</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -4.45835</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.033 V: -1.06848e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0.033 V: 1.06848e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0.033 V: 15.5376</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0.033 V: 7.96687e-09</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.033 V: -8.05449e+15</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0.033 V: 8.05449e+15</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0.033 V: 11.7127</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0.033 V: 6.00565e-09</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.033 V: -6.83964e+14</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0.033 V: 6.83964e+14</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0.033 V: 0.994609</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0.033 V: 5.09982e-10</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.033 V: -3.50593e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0.0330398 V: 3.50593e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0.00501808 V: 2.82177e+09</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: 41520.2</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.033 V: -2.64287e+16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0.0330398 V: 2.64287e+16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0.00501808 V: 2.12713e+09</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: 31299.1</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.033 V: -2.24425e+15</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0.0330398 V: 2.24425e+15</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0.00501808 V: 1.8063e+08</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: 2657.83</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 4.41441e+10</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -4.41422e+10</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -1.86851e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -1013.59</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 3.32771e+10</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -3.32756e+10</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -1.40853e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -764.07</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 2.82579e+09</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -2.82567e+09</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -119608</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -64.8826</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 138774</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -136682</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -2057.77</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -33.6106</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 104612</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -103035</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -1551.21</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -25.3366</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 8883.33</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -8749.41</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -131.724</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -2.15151</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 4.4712e+17</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -4.4712e+17</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -1.97639e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -0.102541</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 3.37052e+17</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -3.37052e+17</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -1.48986e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -0.0772981</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 2.86215e+16</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -2.86215e+16</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -126514</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -0.00656393</span></span></code></pre>
 <p>Function <code><a href="../../reference/optimization.html">multiple_runs()</a></code> determines the model to be
 called inspecting the class of <code>x</code> (here <code>x1</code> is a
 <code>spwbInput</code>). Once we have conducted the simulations we can
 inspect the posterior distribution of several prediction variables, for
 example total transpiration:</p>
-<div class="sourceCode" id="cb77"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb81"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/density.html" class="external-link">density</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">MS</span>, <span class="va">sf_transp</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"Posterior transpiration"</span>, </span>
 <span>     xlab <span class="op">=</span> <span class="st">"Total transpiration (mm)"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="SensitivityCalibration_files/figure-html/unnamed-chunk-47-1.png" class="r-plt" alt="" width="480"></p>
 <p>or average plant drought stress:</p>
-<div class="sourceCode" id="cb78"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb82"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/density.html" class="external-link">density</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">MS</span>, <span class="va">sf_stress</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, </span>
 <span>     xlab <span class="op">=</span> <span class="st">"Average plant stress"</span>, main<span class="op">=</span><span class="st">"Posterior stress"</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Warning in max(lwp, na.rm = T): no non-missing arguments to max; returning -Inf</span></span></code></pre>
 <p><img src="SensitivityCalibration_files/figure-html/unnamed-chunk-48-1.png" class="r-plt" alt="" width="480"></p>
 <p>Finally, we can use object <code>prior</code> to generate another
 sample under the prior parameter distribution, perform simulations:</p>
-<div class="sourceCode" id="cb80"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb83"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s_prior</span> <span class="op">=</span> <span class="va">prior</span><span class="op">$</span><span class="fu">sampler</span><span class="op">(</span><span class="fl">100</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">s_prior</span><span class="op">)</span><span class="op">&lt;-</span> <span class="va">parNames</span></span>
 <span><span class="va">MS_prior</span> <span class="op">=</span> <span class="fu"><a href="../../reference/optimization.html">multiple_runs</a></span><span class="op">(</span><span class="va">s_prior</span>, x <span class="op">=</span> <span class="va">x1</span>, meteo <span class="op">=</span> <span class="va">examplemeteo</span>,</span>
 <span>                         latitude <span class="op">=</span> <span class="fl">41.82592</span>, elevation <span class="op">=</span> <span class="fl">100</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 1.86572e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -1.85723e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -8421.67</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -67.9364</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 1.40643e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -1.40003e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -6348.49</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -51.2124</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 119430</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -118887</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -539.096</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -4.34881</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 1.38654e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -1.3793e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -7175.16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -62.7063</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 1.04521e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -1.03976e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -5408.84</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -47.2698</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 88756.4</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -88293.1</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -459.303</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -4.01401</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 1.89993e+15</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -1.89993e+15</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -5.30036e+08</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -15953.2</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 1.43222e+15</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -1.43222e+15</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -3.99556e+08</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -12025.9</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 1.2162e+14</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -1.2162e+14</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -3.39291e+07</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -1021.21</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 8.7093e+13</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -8.70928e+13</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -1.07997e+08</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -7672.68</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 6.56531e+13</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -6.56531e+13</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -8.14111e+07</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -5783.89</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 5.57507e+12</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -5.57507e+12</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -6.91319e+06</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -491.151</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 1.79191e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -1.7836e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -8240.27</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -67.2006</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 1.35079e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -1.34453e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -6211.75</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -50.6577</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 114705</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -114173</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -527.484</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -4.3017</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.033 V: -1.17399e+17</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0.0336769 V: 1.17399e+17</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0.0298535 V: 0.550103</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: 1.03694e-11</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.033 V: -8.84985e+16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0.0336769 V: 8.84985e+16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0.0298535 V: 0.414683</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: 7.81675e-12</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.033 V: -7.51504e+15</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0.0336769 V: 7.51504e+15</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0.0298535 V: 0.0352137</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: 6.63776e-13</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 1.41258e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -1.41258e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -2.75228</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -4.43637e-10</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 1.06484e+16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -1.06484e+16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -2.07474</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -3.34426e-10</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 9.04235e+14</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -9.04235e+14</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -0.176181</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -2.83985e-11</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 6.59817e+11</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -6.5981e+11</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -7.94769e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -2090.69</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 4.97389e+11</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -4.97383e+11</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -5.9912e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -1576.02</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 4.22368e+10</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -4.22363e+10</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -508755</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -133.831</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.033 V: 9.24625e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0.033 V: -9.24625e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0.033 V: -3.58706e+07</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0.033 V: -24.4663</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.033 V: 6.97008e+16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0.033 V: -6.97008e+16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0.033 V: -2.70403e+07</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0.033 V: -18.4434</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.033 V: 5.91879e+15</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0.033 V: -5.91879e+15</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0.033 V: -2.29618e+06</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0.033 V: -1.56616</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 9.88551e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -9.88551e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -2206.52</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -5.45081e-06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 7.45198e+16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -7.45198e+16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -1663.34</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -4.10898e-06</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 6.32801e+15</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -6.32801e+15</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -141.246</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -3.48923e-07</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 2.5954e+17</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -2.5954e+17</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -3.20566e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -0.300515</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 1.95648e+17</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -1.95648e+17</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -2.41652e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -0.226537</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 1.66139e+16</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -1.66139e+16</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -205204</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -0.0192368</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 4.44106e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -4.42754e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -13437.9</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -85.8273</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 3.3478e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -3.33761e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -10129.9</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -64.699</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 284286</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -283420</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -860.199</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -5.49405</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 2.16173e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -2.16173e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -4.50366</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -7.54477e-10</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 1.62957e+16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -1.62957e+16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -3.39498</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -5.68747e-10</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 1.38379e+15</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -1.38379e+15</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -0.288292</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -4.82963e-11</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 477475</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -473397</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -4030.75</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -47.0042</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 359934</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -356860</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -3038.5</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -35.4331</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 30564.6</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -30303.5</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -258.02</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -3.00888</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 4.65393e+08</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -4.6523e+08</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -163192</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -299.395</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 3.50827e+08</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -3.50703e+08</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -123019</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -225.693</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 2.97912e+07</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -2.97807e+07</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -10446.4</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -19.1652</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 4.0142e+08</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -4.01269e+08</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -150760</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -287.758</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 3.02602e+08</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -3.02488e+08</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -113647</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -216.92</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 2.56961e+07</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -2.56864e+07</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -9650.58</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -18.4202</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 9.93005e+14</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -9.93005e+14</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -3.89389e+08</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -14257.9</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 7.48555e+14</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -7.48555e+14</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -2.93533e+08</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -10748</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 6.35652e+13</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -6.35651e+13</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -2.49259e+07</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -912.689</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 979807</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -973801</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -5948.06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -57.093</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 738606</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -734079</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -4483.82</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -43.0384</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 62720.3</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -62335.8</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -380.753</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -3.65469</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.033 V: 4.25276e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0.033 V: -4.25276e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0.033 V: -5.55706e+09</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0.033 V: -108080</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.033 V: 3.20585e+16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0.033 V: -3.20585e+16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0.033 V: -4.18907e+09</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0.033 V: -81474</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.033 V: 2.72232e+15</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0.033 V: -2.72232e+15</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0.033 V: -3.55724e+08</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0.033 V: -6918.53</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.033 V: -4.02026e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0.033 V: 4.02026e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0.033 V: 150.929</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0.033 V: 1.33602e-07</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.033 V: -3.03058e+16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0.033 V: 3.03058e+16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0.033 V: 113.775</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0.033 V: 1.00713e-07</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.033 V: -2.57348e+15</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0.033 V: 2.57348e+15</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0.033 V: 9.66141</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0.033 V: 8.55225e-09</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 1.45894e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -1.4515e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -7375.05</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -63.5739</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 1.09979e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -1.09418e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -5559.52</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -47.9238</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 93391.1</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -92914.9</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -472.098</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -4.06955</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 2.31402e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -2.30449e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -9458.6</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -71.9992</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 1.74437e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -1.73719e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -7130.16</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -54.275</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 148127</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -147517</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -605.473</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -4.60888</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 2.16151e+07</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -2.15835e+07</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -31461.1</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -131.372</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 1.62941e+07</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -1.62703e+07</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -23716.3</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -99.0318</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 1.38365e+06</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -1.38163e+06</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -2013.92</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -8.40949</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.033 V: -1.10565e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0.033 V: 1.10565e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0.034805 V: 129741</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0.0330141 V: 0.0118091</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.033 V: -8.33467e+15</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0.033 V: 8.33467e+15</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0.034805 V: 97802.8</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0.0330141 V: 0.00890202</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.033 V: -7.07756e+14</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0.033 V: 7.07756e+14</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0.034805 V: 8305.13</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0.0330141 V: 0.000755933</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 1.07863e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -1.07231e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -6265.12</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -58.5948</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 813105</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -808337</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -4722.82</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -44.1704</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 69046.5</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -68641.7</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -401.048</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -3.75082</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.033 V: -1.26829e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0.033 V: 1.26829e+16</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0.033 V: 4.9564e+08</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0.0362908 V: 4811.26</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.033 V: -9.56076e+15</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0.033 V: 9.56076e+15</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0.033 V: 3.73628e+08</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0.0362908 V: 3626.87</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.033 V: -8.11872e+14</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0.033 V: 8.11872e+14</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0.033 V: 3.17274e+07</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0.0362908 V: 307.983</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 8.31921e+08</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -8.31698e+08</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -222770</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -349.836</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 6.27126e+08</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -6.26958e+08</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -167931</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -263.716</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 5.32537e+07</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -5.32394e+07</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -14260.2</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -22.394</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 117119</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -115210</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -1875.47</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -32.0934</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 88287.3</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -86848.9</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -1413.78</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -24.1929</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 7497.1</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -7374.96</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -120.054</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -2.05439</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 1.8674e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -1.8589e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -8425.74</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -67.9529</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 1.4077e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -1.40129e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -6351.56</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -51.2248</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 119537</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -118994</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -539.356</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -4.34986</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 195364</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -192847</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -2480</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -36.8865</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 147271</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -145373</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -1869.49</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -27.8061</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 12505.8</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -12344.7</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -158.752</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -2.36121</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.033 V: -1.59489e+18</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0.033 V: 1.59489e+18</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0.033 V: 4.06228e+08</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0.033 V: 217.469</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.033 V: -1.20227e+18</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0.033 V: 1.20227e+18</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0.033 V: 3.06226e+08</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0.033 V: 163.934</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.033 V: -1.02093e+17</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0.033 V: 1.02093e+17</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0.033 V: 2.60038e+07</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0.033 V: 13.9208</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 1.52332e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -1.5157e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -7548.95</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -64.3192</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 1.14832e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -1.14258e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -5690.62</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -48.4856</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 97512</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -97024.6</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -483.23</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -4.11726</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 3.32942e+07</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -3.32544e+07</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -39672.7</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -147.539</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 2.50981e+07</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -2.50681e+07</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -29906.4</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -111.219</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 2.13126e+06</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -2.12871e+06</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -2539.56</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -9.44437</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 126933</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -124940</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -1959.86</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -32.8044</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 95685.7</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -94183.1</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -1477.4</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -24.7289</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 8125.35</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -7997.76</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -125.457</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -2.09991</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 7.71011e+11</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -7.71002e+11</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -8.63868e+06</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -2179.7</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 5.8121e+11</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -5.81203e+11</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -6.51208e+06</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -1643.12</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 4.93546e+10</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -4.93541e+10</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -552987</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -139.529</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 1.25671e+08</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -1.2559e+08</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -80898.2</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -210.745</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 9.47342e+07</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -9.46731e+07</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -60983.3</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -158.866</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 8.04456e+06</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -8.03936e+06</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -5178.53</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -13.4904</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 0 psiSoilM: -0.00368448 V: 2.07474e+12</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 1 psiSoilM: -0 V: -2.07473e+12</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 2 psiSoilM: -0 V: -1.46736e+07</span></span>
+<span><span class="co">## coh: 0 pool: 0 layer: 3 psiSoilM: -0 V: -2840.73</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 0 psiSoilM: -0.00368448 V: 1.564e+12</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 1 psiSoilM: -0 V: -1.56399e+12</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 2 psiSoilM: -0 V: -1.10613e+07</span></span>
+<span><span class="co">## coh: 0 pool: 1 layer: 3 psiSoilM: -0 V: -2141.43</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 0 psiSoilM: -0.00368448 V: 1.3281e+11</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 1 psiSoilM: -0 V: -1.32809e+11</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 2 psiSoilM: -0 V: -939297</span></span>
+<span><span class="co">## coh: 0 pool: 2 layer: 3 psiSoilM: -0 V: -181.844</span></span></code></pre>
 <p>and compare the prior prediction uncertainty with the posterior
 prediction uncertainty for the same output variables:</p>
-<div class="sourceCode" id="cb81"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb85"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/density.html" class="external-link">density</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">MS_prior</span>, <span class="va">sf_transp</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"Transpiration"</span>, </span>
 <span>     xlab <span class="op">=</span> <span class="st">"Total transpiration (mm)"</span>,</span>
 <span>     xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>,<span class="fl">200</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
@@ -774,14 +1385,12 @@ prediction uncertainty for the same output variables:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>, legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Prior"</span>, <span class="st">"Posterior"</span><span class="op">)</span>, </span>
 <span>       col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>, <span class="st">"red"</span><span class="op">)</span>, lty<span class="op">=</span><span class="fl">1</span>, bty<span class="op">=</span><span class="st">"n"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="SensitivityCalibration_files/figure-html/unnamed-chunk-50-1.png" class="r-plt" alt="" width="480"></p>
-<div class="sourceCode" id="cb82"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb86"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/density.html" class="external-link">density</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">MS_prior</span>, <span class="va">sf_stress</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"Plant stress"</span>, </span>
 <span>     xlab <span class="op">=</span> <span class="st">"Average plant stress"</span>,</span>
 <span>     xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">30</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/density.html" class="external-link">density</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">MS</span>, <span class="va">sf_stress</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Warning in max(lwp, na.rm = T): no non-missing arguments to max; returning -Inf</span></span></code></pre>
-<div class="sourceCode" id="cb84"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>, legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Prior"</span>, <span class="st">"Posterior"</span><span class="op">)</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>, <span class="st">"red"</span><span class="op">)</span>, lty<span class="op">=</span><span class="fl">1</span>, bty<span class="op">=</span><span class="st">"n"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/density.html" class="external-link">density</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">MS</span>, <span class="va">sf_stress</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>, legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Prior"</span>, <span class="st">"Posterior"</span><span class="op">)</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"black"</span>, <span class="st">"red"</span><span class="op">)</span>, lty<span class="op">=</span><span class="fl">1</span>, bty<span class="op">=</span><span class="st">"n"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="SensitivityCalibration_files/figure-html/unnamed-chunk-51-1.png" class="r-plt" alt="" width="480"></p>
 </div>
 </div>
@@ -819,7 +1428,7 @@ Analysis. The Primer. Wiley.</li>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Miquel De Cáceres, Nicolas Martin-StPaul, Víctor Granda, Antoine Cabon, Arsène Druel, Julien Ruffault.</p>
+  <p>Developed by Miquel De Cáceres, Nicolas Martin-StPaul, Víctor Granda, Antoine Cabon, María González, Margaux Didion-Gency, Arsène Druel, Julien Ruffault.</p>
 </div>
 
 <div class="pkgdown-footer-right">

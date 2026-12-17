@@ -1,9 +1,127 @@
 # Changelog
 
+## medfate 5.3.0
+
+- Resprouting shrub cover limited to maximum recruitment cover
+- Resprouting tree cohorts created in
+  [`fordyn()`](https://emf-creaf.github.io/medfate/reference/fordyn.md)
+  have density equal to the number of surviving stumps, with `DBHStump`
+  and `NResprouts` (resprouts per stump, proportional to stump perimeter
+  and between 1 and control parameter `maxResproutsPerStump`)
+- Number of resprouts per stump scaled by the square root of the
+  proportion of PAR reaching the ground under the remaining plants, to
+  represent the effect of shading on resprouting vigor
+- New variable `resproutingVigour` in `internalAllocation` of growth
+  input objects. In
+  [`fordyn()`](https://emf-creaf.github.io/medfate/reference/fordyn.md)
+  it is set to the square root of the proportion of PAR reaching the
+  ground when a resprouting tree cohort is created, and it limits the
+  leaf area that stumps can support, the sapwood growth capacity and the
+  number of resprouts per stump remaining after self-thinning
+- Initial height of tree resprouts is the product of initial diameter
+  (`RecrTreeDBH`) and a height-to-diameter ratio of 160, for all species
+- In
+  [`fordyn()`](https://emf-creaf.github.io/medfate/reference/fordyn.md),
+  resprouting tree cohorts whose resprout DBH reaches `DBHStump` become
+  regular tree cohorts, with density equal to stem density (N x
+  NResprouts)
+- [`forest_mergeTrees()`](https://emf-creaf.github.io/medfate/reference/forest_simplification.md)
+  keeps resprouting and non-resprouting tree cohorts separate and
+  aggregates `DBHStump` and `NResprouts`
+- [`fordyn()`](https://emf-creaf.github.io/medfate/reference/fordyn.md)
+  summaries include tree stem density (`TreeStemDensityLive`), live tree
+  basal area is calculated from stem density, and tree tables include
+  `DBHStump` and `NResprouts`
+- Tree basal area, crown ratio, foliar biomass and LAI use stem density
+  (N x NResprouts) for resprouting trees (non-missing `DBHStump` and
+  `NResprouts` in forest objects, stored as `DBH_stump` and
+  `N_resprouts` in initialized inputs), both in forest-level functions
+  and in growth simulations
+- In growth simulations, sapwood area growth of resprouting trees is
+  split among resprouts when updating DBH
+- In growth simulations of resprouting trees, the stump section area and
+  stump diameter replace sapwood area and DBH in leaf and sapwood growth
+  sinks, and leaf area target is at least that of a tree with the stump
+  diameter
+- Starch and sugar storage of resprouting trees includes the stump
+  section (`DBH_stump`) belowground, so that stump reserves support the
+  growth of resprouts and are kept when resprouts self-thin. Resprouts
+  of some species (e.g. *Quercus pubescens*) stopped producing leaves
+  after the first year without these reserves
+- Stump size and resprouting vigour also determine leaf and sapwood
+  growth capacity of resprouting trees when
+  `subdailyCarbonBalance = TRUE`
+- Bug fix: With `subdailyCarbonBalance = TRUE`, daily leaf growth could
+  exceed the leaf area needed to reach its potential value
+- Self-thinning of resprouts in growth simulations: the number of
+  resprouts per stump decreases (at most 1% per day) towards the ratio
+  between stump diameter and resprout DBH, until a single stem remains
+  when DBH reaches the stump diameter. Sapwood area, leaf area and fine
+  roots of lost stems are removed, with their biomass going to dead
+  leaves, snags and litter
+- New plot types `"StandStemDensity"`, `"SpeciesStemDensity"` and
+  `"CohortStemDensity"` for
+  [`fordyn()`](https://emf-creaf.github.io/medfate/reference/fordyn.md)
+  results, showing the density of tree stems (i.e. accounting for
+  resprouts)
+- Bug fix: Initial sapwood starch in
+  [`growthInput()`](https://emf-creaf.github.io/medfate/reference/modelInput.md)
+  is now 70% of storage capacity for all cohorts. Coarse root lengths of
+  other cohorts were used to estimate it, so results of
+  [`growth()`](https://emf-creaf.github.io/medfate/reference/growth.md)
+  and
+  [`fordyn()`](https://emf-creaf.github.io/medfate/reference/fordyn.md)
+  can change slightly for all species
+- Bug fix: In
+  [`fordyn()`](https://emf-creaf.github.io/medfate/reference/fordyn.md),
+  the leaf area of cut trees is now removed when management actions
+  reduce tree density
+- Bug fix: In
+  [`fordyn()`](https://emf-creaf.github.io/medfate/reference/fordyn.md),
+  shrub clearing now reduces shrub density and leaf area in addition to
+  cover, so that cover is not recovered the following year
+- Bug fix: Plot types `"CrownFoliageCompleteness"` and `"LFMC"` now work
+  for
+  [`fordyn()`](https://emf-creaf.github.io/medfate/reference/fordyn.md)
+  results
+- Bug fix: Plot types for sunlit and shade leaves (e.g. `"TempMin_SL"`
+  or `"GSWMax_SH"`) now work for
+  [`fordyn()`](https://emf-creaf.github.io/medfate/reference/fordyn.md)
+  results
+- Bug fix: Plots of
+  [`fordyn()`](https://emf-creaf.github.io/medfate/reference/fordyn.md)
+  results with `bySpecies = TRUE` now work when species have more than
+  one cohort
+- [`emptyforest()`](https://emf-creaf.github.io/medfate/reference/emptyforest.md)
+  can add empty `DBHStump` and `NResprouts` columns to `treeData` via
+  `addcolumns`
+- [`summary.forest()`](https://emf-creaf.github.io/medfate/reference/summary.forest.md)
+  reports tree stem density (including resprouts) in addition to tree
+  density
+- Carbon compartments (sapwood, heartwood, aboveground and belowground
+  wood) account for resprouting trees: aboveground heartwood uses
+  `N_resprouts` stems of diameter `DBH`, belowground heartwood uses
+  `DBH_stump`, and aboveground sapwood area is limited by the sum of
+  cross-sectional areas of resprouts
+
 ## medfate 5.2.1
 
-- IA-based optimization of soilWaterBalance_inner_c
+- IA-assisted optimization of soilWaterBalance_inner_c, securing
+  convergence of Richards solution (Celia et al 1990)
+- New plots for weather input
+- New layout of shinyplot() apps, based on package ‘bslib’
+- Download button and drag-to-zoom in shinyplot() apps
+- Control parameters for temperature dependence of Farquhar
+  photosynthesis submodel and Baldocchi’s stomatal conductance submodel
 - Bug correction: soil energy balance for the bottom layer
+- Bug correction: watershed_runner and accumulate() in communication
+  structures
+- Bug correction: Snags with NA values
+- Bug correction: Water balance with high water tables and runon
+  processing in non-soil cells
+- Bug correction: LAI senescence due to mortality in growth()
+- Bug correction: shinyplot() for pwb() results, subdaily plots, empty
+  cohort selection and evaluation of live fuel moisture content
 
 ## medfate 5.2.0
 

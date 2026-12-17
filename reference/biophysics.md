@@ -33,6 +33,8 @@ biophysics_leafVapourPressure(leafTemp, leafPsi)
 biophysics_irradianceToPhotonFlux(I, lambda = 546.6507)
 
 biophysics_waterDynamicViscosity(temp)
+
+biophysics_CO2Solubility(temp)
 ```
 
 ## Arguments

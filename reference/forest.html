@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">medfate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">5.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">5.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -134,7 +134,13 @@ A <code>forest</code> object can contain additional information when this is ava
 <li><p><code>ObsID</code>: A string identifying plant cohorts at the stage of forest sampling. Used to track the fate of particular plant cohorts through simulations.
 In <code><a href="fordyn.html">fordyn</a></code>, the use of these identifiers can be combined with the control option <code>keepCohortsWithObsID</code> so that these cohorts are not merged
 or removed during simulations.</p></li>
-</ul><p>Leaf area index (<code>LAI</code>), foliar biomass (<code>FoliarBiomass</code>), fuel loading (<code>FuelLoading</code>) and <code>CrownRatio</code> are used to override allometry-based estimates of those variables
+</ul><p>Data frame <code>treeData</code> can also contain the following columns to describe resprouting trees:</p><ul><li><p><code>DBHStump</code>: Diameter (in cm) of the stump from which resprouts emerge.</p></li>
+<li><p><code>NResprouts</code>: Number of resprout stems per stump.</p></li>
+</ul><p>When both are non-missing, an individual corresponds to a stump with <code>NResprouts</code> stems, where <code>N</code> is the density of stumps (ind/ha)
+and <code>DBH</code> is the diameter of each resprout. Basal area, crown ratio, foliar biomass and leaf area index are then estimated using stem density
+(<code>N</code> x <code>NResprouts</code>), and belowground wood is estimated from <code>DBHStump</code>. In initialized model inputs (e.g. the result of <code><a href="modelInput.html">growthInput</a></code>),
+these variables appear as columns <code>DBH_stump</code> and <code>N_resprouts</code> of data frame <code>above</code>.</p>
+<p>Leaf area index (<code>LAI</code>), foliar biomass (<code>FoliarBiomass</code>), fuel loading (<code>FuelLoading</code>) and <code>CrownRatio</code> are used to override allometry-based estimates of those variables
 when initializing inputs for functions <code><a href="spwb.html">spwb</a></code> or <code><a href="spwb_day.html">spwb_day</a></code>, but they will have no effect in simulations of <code><a href="growth.html">growth</a></code>, <code><a href="growth_day.html">growth_day</a></code> or <code><a href="fordyn.html">fordyn</a></code>.
 Note that leaf area index, foliar biomass and fuel loading are related entities, and they are treated as such in medfate. Therefore, users are expected to supply
 one or the other, and not all of them at the same time.</p>
@@ -189,7 +195,7 @@ using the following list items:</p><ul><li><p><code>herbCover</code>: Percent co
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Miquel De Cáceres, Nicolas Martin-StPaul, Víctor Granda, Antoine Cabon, Arsène Druel, Julien Ruffault.</p>
+  <p>Developed by Miquel De Cáceres, Nicolas Martin-StPaul, Víctor Granda, Antoine Cabon, María González, Margaux Didion-Gency, Arsène Druel, Julien Ruffault.</p>
 </div>
 
 <div class="pkgdown-footer-right">

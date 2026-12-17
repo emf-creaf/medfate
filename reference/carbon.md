@@ -7,13 +7,47 @@ Low-level functions used in the calculation of carbon balance.
 ``` r
 carbon_belowgroundSapwoodStructuralBiomass(SA, L, V, woodDensity)
 
-carbon_sapwoodStructuralBiomass(SA, H, L, V, woodDensity)
+carbon_sapwoodStructuralBiomass(
+  SA,
+  H,
+  L,
+  V,
+  woodDensity,
+  DBH = NA_real_,
+  N_resprouts = NA_real_
+)
 
-carbon_belowgroundHeartwoodStructuralBiomass(DBH, SA, L, V, woodDensity)
+carbon_belowgroundHeartwoodStructuralBiomass(
+  DBH,
+  SA,
+  L,
+  V,
+  woodDensity,
+  DBH_stump = NA_real_
+)
 
-carbon_heartwoodStructuralBiomass(DBH, SA, H, L, V, woodDensity)
+carbon_heartwoodStructuralBiomass(
+  DBH,
+  SA,
+  H,
+  L,
+  V,
+  woodDensity,
+  DBH_stump = NA_real_,
+  N_resprouts = NA_real_
+)
 
-carbon_sapwoodStarchCapacity(SA, H, L, V, woodDensity, conduit2sapwood)
+carbon_sapwoodStarchCapacity(
+  SA,
+  H,
+  L,
+  V,
+  woodDensity,
+  conduit2sapwood,
+  DBH = NA_real_,
+  N_resprouts = NA_real_,
+  DBH_stump = NA_real_
+)
 
 carbon_carbonCompartments(x, biomassUnits = "g_m2")
 
@@ -33,9 +67,21 @@ carbon_twigStructuralBiomass(LAI, N, SLA, r635)
 
 carbon_leafStarchCapacity(LAI, N, SLA, leafDensity)
 
-carbon_abovegroundSapwoodStructuralBiomass(SA, H, woodDensity)
+carbon_abovegroundSapwoodStructuralBiomass(
+  SA,
+  H,
+  woodDensity,
+  DBH = NA_real_,
+  N_resprouts = NA_real_
+)
 
-carbon_abovegroundHeartwoodStructuralBiomass(DBH, SA, H, woodDensity)
+carbon_abovegroundHeartwoodStructuralBiomass(
+  DBH,
+  SA,
+  H,
+  woodDensity,
+  N_resprouts = NA_real_
+)
 ```
 
 ## Arguments
@@ -62,7 +108,21 @@ carbon_abovegroundHeartwoodStructuralBiomass(DBH, SA, H, woodDensity)
 
 - DBH:
 
-  Tree diameter (cm).
+  Tree diameter (cm). For resprouting trees, diameter of each resprout
+  stem.
+
+- N_resprouts:
+
+  Number of resprout stems per individual (stump) of resprouting trees.
+  `NA` for non-resprouting trees (a single stem is assumed). When not
+  missing, aboveground sapwood area is limited by the sum of
+  cross-sectional areas of resprouts.
+
+- DBH_stump:
+
+  Stump diameter (cm) of resprouting trees, used for the belowground
+  wood section and the belowground storage volume. `NA` for
+  non-resprouting trees (`DBH` is used instead).
 
 - conduit2sapwood:
 
@@ -129,7 +189,9 @@ Values returned for each function are:
 - `carbon_leafStructuralBiomass`: Leaf structural biomass (g dry/ind.)
 
 - `carbon_sapwoodStarchCapacity`: Capacity of storing starch in the
-  sapwood compartment (mol gluc/ind.).
+  sapwood compartment (mol gluc/ind.). For resprouting trees (i.e. when
+  both `DBH_stump` and `N_resprouts` are not missing), the belowground
+  part is at least that of the stump section.
 
 - `carbon_sapwoodStructuralBiomass`: Sapwood structural biomass (g
   dry/ind.)
@@ -205,11 +267,11 @@ carbon_carbonCompartments(x1)
 #> 2                    1314.382163                   517.6379
 #> 3                       6.879385                     0.0000
 #>   AbovegroundWoodBiomass BelowgroundWoodBiomass FineRootBiomass LabileBiomass
-#> 1             8930.18145             197.851192       30.622117    127.344570
-#> 2             3776.25018             258.947653       42.239376    477.189379
-#> 3               12.64131               5.769352        3.082293      6.054518
+#> 1             8930.18145             197.851192       30.622117    127.642024
+#> 2             3776.25018             258.947653       42.239376    492.586981
+#> 3               12.64131               5.769352        3.082293      6.575263
 #>   StructuralBiomass DeadBiomass TotalLivingBiomass TotalBiomass
-#> 1        2393.77584   7089.1908          486.11085   9610.31120
-#> 2        3760.77345    517.6379         1978.61208   4755.60070
-#> 3          38.37413      0.0000           26.94233     44.42865
+#> 1        2393.77584   7089.1908          486.40830    9610.6086
+#> 2        3760.77345    517.6379         1994.00968    4770.9983
+#> 3          38.37413      0.0000           27.46308      44.9494
 ```

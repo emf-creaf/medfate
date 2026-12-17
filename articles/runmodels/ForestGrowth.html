@@ -29,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../../index.html">medfate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">5.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">5.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,7 +80,7 @@
                         <h4 data-toc-skip class="author">Miquel De
 Caceres</h4>
             
-            <h4 data-toc-skip class="date">2026-11-10</h4>
+            <h4 data-toc-skip class="date">2026-12-17</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/emf-creaf/medfate/blob/HEAD/vignettes/runmodels/ForestGrowth.Rmd" class="external-link"><code>vignettes/runmodels/ForestGrowth.Rmd</code></a></small>
       <div class="d-none name"><code>ForestGrowth.Rmd</code></div>
@@ -231,14 +231,18 @@ that we already know, but with an additional columns that describes the
 estimated initial amount of <em>sapwood area</em>:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span><span class="op">$</span><span class="va">above</span></span></code></pre></div>
-<pre><code><span><span class="co">##         SP        N   DBH Cover   H        CR         SA   LAI_live</span></span>
-<span><span class="co">## T1_158 158 168.0000 37.55    NA 800 0.6534132 247.352395 0.82389823</span></span>
-<span><span class="co">## T2_179 179 384.0000 14.60    NA 660 0.6359169 145.939304 0.62107792</span></span>
-<span><span class="co">## S1_176 176 749.4923    NA  3.75  80 0.8032817   2.888099 0.05274013</span></span>
-<span><span class="co">##        LAI_expanded LAI_dead LAI_nocomp LAI_mistletoe    Loading Age ObsID</span></span>
-<span><span class="co">## T1_158   0.82389823        0 1.25922339             0 0.32447403  NA  &lt;NA&gt;</span></span>
-<span><span class="co">## T2_179   0.62107792        0 0.89735009             0 0.20102636  NA  &lt;NA&gt;</span></span>
-<span><span class="co">## S1_176   0.05274013        0 0.07406522             0 0.01688118  NA  &lt;NA&gt;</span></span></code></pre>
+<pre><code><span><span class="co">##         SP        N   DBH DBH_stump N_resprouts Cover   H        CR         SA</span></span>
+<span><span class="co">## T1_158 158 168.0000 37.55        NA          NA    NA 800 0.6534132 247.352395</span></span>
+<span><span class="co">## T2_179 179 384.0000 14.60        NA          NA    NA 660 0.6359169 145.939304</span></span>
+<span><span class="co">## S1_176 176 749.4923    NA        NA          NA  3.75  80 0.8032817   2.888099</span></span>
+<span><span class="co">##          LAI_live LAI_expanded LAI_dead LAI_nocomp LAI_mistletoe    Loading Age</span></span>
+<span><span class="co">## T1_158 0.82389823   0.82389823        0 1.25922339             0 0.32447403  NA</span></span>
+<span><span class="co">## T2_179 0.62107792   0.62107792        0 0.89735009             0 0.20102636  NA</span></span>
+<span><span class="co">## S1_176 0.05274013   0.05274013        0 0.07406522             0 0.01688118  NA</span></span>
+<span><span class="co">##        ObsID</span></span>
+<span><span class="co">## T1_158  &lt;NA&gt;</span></span>
+<span><span class="co">## T2_179  &lt;NA&gt;</span></span>
+<span><span class="co">## S1_176  &lt;NA&gt;</span></span></code></pre>
 <p>Elements starting with <code>params*</code> contain cohort-specific
 model parameters. Some of them were already presented in previous
 vignettes (<a href="https://emf-creaf.github.io/medfate/articles/runmodels/BasicWaterBalance.html"><em>Basic
@@ -286,9 +290,9 @@ storage carbon levels can be seen in <code>internalCarbon</code>:</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span><span class="op">$</span><span class="va">internalCarbon</span></span></code></pre></div>
 <pre><code><span><span class="co">##        sugarLeaf starchLeaf sugarSapwood starchSapwood</span></span>
-<span><span class="co">## T1_158 0.2571624 0.00925123    0.5607041      3.227198</span></span>
-<span><span class="co">## T2_179 0.5992700 0.00925123    1.0556603      3.100817</span></span>
-<span><span class="co">## S1_176 1.0730934 0.00925123    0.7825810      2.654773</span></span></code></pre>
+<span><span class="co">## T1_158 0.2571624 0.00925123    0.5607041      3.237931</span></span>
+<span><span class="co">## T2_179 0.5992700 0.00925123    1.0556603      3.237931</span></span>
+<span><span class="co">## S1_176 1.0730934 0.00925123    0.7825810      3.237931</span></span></code></pre>
 <p>and <code>internalAllocation</code> stores the carbon allocation
 targets:</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
@@ -301,10 +305,10 @@ targets:</p>
 <span><span class="co">## T1_158        25.8939444                  0        247.352395</span></span>
 <span><span class="co">## T2_179         8.8956473                  0        145.939304</span></span>
 <span><span class="co">## S1_176         0.5769286                  0          2.888099</span></span>
-<span><span class="co">##        fineRootBiomassTarget crownBudPercent</span></span>
-<span><span class="co">## T1_158            1822.74507             100</span></span>
-<span><span class="co">## T2_179            1099.98376             100</span></span>
-<span><span class="co">## S1_176              41.12508             100</span></span></code></pre>
+<span><span class="co">##        fineRootBiomassTarget crownBudPercent resproutingVigour</span></span>
+<span><span class="co">## T1_158            1822.74507             100                 1</span></span>
+<span><span class="co">## T2_179            1099.98376             100                 1</span></span>
+<span><span class="co">## S1_176              41.12508             100                 1</span></span></code></pre>
 <p>Additional <code>internal*</code> elements are
 <code>internalMortality</code>, used to keep track of dead individuals;
 and <code>internalRings</code>, which stores state variables used to
@@ -319,7 +323,7 @@ model sink limitations on wood formation.</p>
 <code><a href="../../reference/spwb.html">spwb()</a></code>:</p>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">G1</span><span class="op">&lt;-</span><span class="fu"><a href="../../reference/growth.html">growth</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">examplemeteo</span>, latitude <span class="op">=</span> <span class="fl">41.82592</span>, elevation <span class="op">=</span> <span class="fl">100</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Initial plant cohort biomass (g/m2): 14410.3</span></span>
+<pre><code><span><span class="co">## Initial plant cohort biomass (g/m2): 14426.6</span></span>
 <span><span class="co">## Initial plant water content (mm): 4.67289</span></span>
 <span><span class="co">## Initial soil water content (mm): 290.875</span></span>
 <span><span class="co">## Initial snowpack content (mm): 0</span></span>
@@ -327,21 +331,21 @@ model sink limitations on wood formation.</p>
 <span><span class="co">## </span></span>
 <span><span class="co">##  Year 2001:............</span></span>
 <span><span class="co">## </span></span>
-<span><span class="co">## Final plant cohort biomass (g/m2): 14663.6</span></span>
-<span><span class="co">## Change in plant cohort biomass (g/m2): 253.249</span></span>
+<span><span class="co">## Final plant cohort biomass (g/m2): 14663.4</span></span>
+<span><span class="co">## Change in plant cohort biomass (g/m2): 236.831</span></span>
 <span><span class="co">## Plant biomass balance result (g/m2): 0</span></span>
 <span><span class="co">## Plant biomass balance components:</span></span>
-<span><span class="co">##   Structural balance (g/m2) 53 Labile balance (g/m2) 140</span></span>
-<span><span class="co">##   Plant individual balance (g/m2) 193 Mortality loss (g/m2) 22</span></span>
+<span><span class="co">##   Structural balance (g/m2) 53 Labile balance (g/m2) 124</span></span>
+<span><span class="co">##   Plant individual balance (g/m2) 177 Mortality loss (g/m2) 22</span></span>
 <span><span class="co">## Final plant water content (mm): 4.69056</span></span>
-<span><span class="co">## Final soil water content (mm): 276.143</span></span>
+<span><span class="co">## Final soil water content (mm): 276.147</span></span>
 <span><span class="co">## Final snowpack content (mm): 0</span></span>
-<span><span class="co">## Change in plant water content (mm): 0.0176779</span></span>
-<span><span class="co">## Plant water balance result (mm): -0.00166477</span></span>
-<span><span class="co">## Change in soil water content (mm): -14.7314</span></span>
-<span><span class="co">## Soil water balance result (mm): -14.7388</span></span>
+<span><span class="co">## Change in plant water content (mm): 0.0176778</span></span>
+<span><span class="co">## Plant water balance result (mm): -0.00166391</span></span>
+<span><span class="co">## Change in soil water content (mm): -14.7282</span></span>
+<span><span class="co">## Soil water balance result (mm): -14.7355</span></span>
 <span><span class="co">## Change in snowpack water content (mm): 0</span></span>
-<span><span class="co">## Snowpack water balance result (mm): -1.42109e-14</span></span>
+<span><span class="co">## Snowpack water balance result (mm): 7.10543e-15</span></span>
 <span><span class="co">## Water balance components:</span></span>
 <span><span class="co">##   Precipitation (mm) 513 Rain (mm) 462 Snow (mm) 51</span></span>
 <span><span class="co">##   Interception (mm) 80 Net rainfall (mm) 383 Runon (mm) 0</span></span>
@@ -494,9 +498,9 @@ relationship:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../../reference/evaluation.html">evaluation_stats</a></span><span class="op">(</span><span class="va">G1</span>, <span class="va">exampleobs</span>, <span class="st">"BAI"</span>, cohort <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">cohorts</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, </span>
 <span>                 temporalResolution <span class="op">=</span> <span class="st">"month"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##            n         Bias     Bias.rel          MAE      MAE.rel            r </span></span>
-<span><span class="co">##  12.00000000  -0.03227555 -11.74146436   0.04069439  14.80413585   0.98832232 </span></span>
+<span><span class="co">##  12.00000000  -0.03228491 -11.74486782   0.04070059  14.80639403   0.98831578 </span></span>
 <span><span class="co">##          NSE      NSE.abs </span></span>
-<span><span class="co">##   0.94351071   0.82009357</span></span></code></pre>
+<span><span class="co">##   0.94349080   0.82006613</span></span></code></pre>
 <p>The observed data set is fake and the evaluation is unrealistically
 good. For illustrative purposes, we also compare diameter increment
 values, here drawing the observed and predicted time series
@@ -531,7 +535,7 @@ dynamics at regional scales. Geoscientific Model Development 16:
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Miquel De Cáceres, Nicolas Martin-StPaul, Víctor Granda, Antoine Cabon, Arsène Druel, Julien Ruffault.</p>
+  <p>Developed by Miquel De Cáceres, Nicolas Martin-StPaul, Víctor Granda, Antoine Cabon, María González, Margaux Didion-Gency, Arsène Druel, Julien Ruffault.</p>
 </div>
 
 <div class="pkgdown-footer-right">

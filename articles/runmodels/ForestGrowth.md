@@ -185,14 +185,18 @@ initial amount of *sapwood area*:
 x$above
 ```
 
-    ##         SP        N   DBH Cover   H        CR         SA   LAI_live
-    ## T1_158 158 168.0000 37.55    NA 800 0.6534132 247.352395 0.82389823
-    ## T2_179 179 384.0000 14.60    NA 660 0.6359169 145.939304 0.62107792
-    ## S1_176 176 749.4923    NA  3.75  80 0.8032817   2.888099 0.05274013
-    ##        LAI_expanded LAI_dead LAI_nocomp LAI_mistletoe    Loading Age ObsID
-    ## T1_158   0.82389823        0 1.25922339             0 0.32447403  NA  <NA>
-    ## T2_179   0.62107792        0 0.89735009             0 0.20102636  NA  <NA>
-    ## S1_176   0.05274013        0 0.07406522             0 0.01688118  NA  <NA>
+    ##         SP        N   DBH DBH_stump N_resprouts Cover   H        CR         SA
+    ## T1_158 158 168.0000 37.55        NA          NA    NA 800 0.6534132 247.352395
+    ## T2_179 179 384.0000 14.60        NA          NA    NA 660 0.6359169 145.939304
+    ## S1_176 176 749.4923    NA        NA          NA  3.75  80 0.8032817   2.888099
+    ##          LAI_live LAI_expanded LAI_dead LAI_nocomp LAI_mistletoe    Loading Age
+    ## T1_158 0.82389823   0.82389823        0 1.25922339             0 0.32447403  NA
+    ## T2_179 0.62107792   0.62107792        0 0.89735009             0 0.20102636  NA
+    ## S1_176 0.05274013   0.05274013        0 0.07406522             0 0.01688118  NA
+    ##        ObsID
+    ## T1_158  <NA>
+    ## T2_179  <NA>
+    ## S1_176  <NA>
 
 Elements starting with `params*` contain cohort-specific model
 parameters. Some of them were already presented in previous vignettes
@@ -257,9 +261,9 @@ x$internalCarbon
 ```
 
     ##        sugarLeaf starchLeaf sugarSapwood starchSapwood
-    ## T1_158 0.2571624 0.00925123    0.5607041      3.227198
-    ## T2_179 0.5992700 0.00925123    1.0556603      3.100817
-    ## S1_176 1.0730934 0.00925123    0.7825810      2.654773
+    ## T1_158 0.2571624 0.00925123    0.5607041      3.237931
+    ## T2_179 0.5992700 0.00925123    1.0556603      3.237931
+    ## S1_176 1.0730934 0.00925123    0.7825810      3.237931
 
 and `internalAllocation` stores the carbon allocation targets:
 
@@ -276,10 +280,10 @@ x$internalAllocation
     ## T1_158        25.8939444                  0        247.352395
     ## T2_179         8.8956473                  0        145.939304
     ## S1_176         0.5769286                  0          2.888099
-    ##        fineRootBiomassTarget crownBudPercent
-    ## T1_158            1822.74507             100
-    ## T2_179            1099.98376             100
-    ## S1_176              41.12508             100
+    ##        fineRootBiomassTarget crownBudPercent resproutingVigour
+    ## T1_158            1822.74507             100                 1
+    ## T2_179            1099.98376             100                 1
+    ## S1_176              41.12508             100                 1
 
 Additional `internal*` elements are `internalMortality`, used to keep
 track of dead individuals; and `internalRings`, which stores state
@@ -297,7 +301,7 @@ which has the same parameter names as
 G1<-growth(x, examplemeteo, latitude = 41.82592, elevation = 100)
 ```
 
-    ## Initial plant cohort biomass (g/m2): 14410.3
+    ## Initial plant cohort biomass (g/m2): 14426.6
     ## Initial plant water content (mm): 4.67289
     ## Initial soil water content (mm): 290.875
     ## Initial snowpack content (mm): 0
@@ -305,21 +309,21 @@ G1<-growth(x, examplemeteo, latitude = 41.82592, elevation = 100)
     ## 
     ##  Year 2001:............
     ## 
-    ## Final plant cohort biomass (g/m2): 14663.6
-    ## Change in plant cohort biomass (g/m2): 253.249
+    ## Final plant cohort biomass (g/m2): 14663.4
+    ## Change in plant cohort biomass (g/m2): 236.831
     ## Plant biomass balance result (g/m2): 0
     ## Plant biomass balance components:
-    ##   Structural balance (g/m2) 53 Labile balance (g/m2) 140
-    ##   Plant individual balance (g/m2) 193 Mortality loss (g/m2) 22
+    ##   Structural balance (g/m2) 53 Labile balance (g/m2) 124
+    ##   Plant individual balance (g/m2) 177 Mortality loss (g/m2) 22
     ## Final plant water content (mm): 4.69056
-    ## Final soil water content (mm): 276.143
+    ## Final soil water content (mm): 276.147
     ## Final snowpack content (mm): 0
-    ## Change in plant water content (mm): 0.0176779
-    ## Plant water balance result (mm): -0.00166477
-    ## Change in soil water content (mm): -14.7314
-    ## Soil water balance result (mm): -14.7388
+    ## Change in plant water content (mm): 0.0176778
+    ## Plant water balance result (mm): -0.00166391
+    ## Change in soil water content (mm): -14.7282
+    ## Soil water balance result (mm): -14.7355
     ## Change in snowpack water content (mm): 0
-    ## Snowpack water balance result (mm): -1.42109e-14
+    ## Snowpack water balance result (mm): 7.10543e-15
     ## Water balance components:
     ##   Precipitation (mm) 513 Rain (mm) 462 Snow (mm) 51
     ##   Interception (mm) 80 Net rainfall (mm) 383 Runon (mm) 0
@@ -542,9 +546,9 @@ evaluation_stats(G1, exampleobs, "BAI", cohort = rownames(x$cohorts)[1],
 ```
 
     ##            n         Bias     Bias.rel          MAE      MAE.rel            r 
-    ##  12.00000000  -0.03227555 -11.74146436   0.04069439  14.80413585   0.98832232 
+    ##  12.00000000  -0.03228491 -11.74486782   0.04070059  14.80639403   0.98831578 
     ##          NSE      NSE.abs 
-    ##   0.94351071   0.82009357
+    ##   0.94349080   0.82006613
 
 The observed data set is fake and the evaluation is unrealistically
 good. For illustrative purposes, we also compare diameter increment

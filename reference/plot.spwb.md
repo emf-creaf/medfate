@@ -162,6 +162,16 @@ The following plots are currently available for
 them also for
 [`pwb`](https://emf-creaf.github.io/medfate/reference/pwb.md)):
 
+- `"Temperature"`: Daily range of temperature (in Celsius).
+
+- `"RelativeHumidity"`: Daily range of relative humidity (in %).
+
+- `"Radiation"`: Solar radiation (in MJ/m2/day).
+
+- `"WindSpeed"`: Above-canopy wind speed (in m/s).
+
+- `"Precipitation"`: Precipitation (in mm).
+
 - `"PET_Precipitation"`: Potential evapotranspiration and Precipitation.
 
 - `"PET_NetRain"`: Potential evapotranspiration and Net rainfall.
@@ -227,7 +237,7 @@ The following plots are available for
 The following plots are available for
 [`spwb`](https://emf-creaf.github.io/medfate/reference/spwb.md) and
 [`pwb`](https://emf-creaf.github.io/medfate/reference/pwb.md) *only if*
-`transpirationMode = "Sperry"`:
+`transpirationMode = "Sperry"` or `transpirationMode = "Sureau"`:
 
 - `"SoilPlantConductance"`: Average instantaneous overall soil plant
   conductance (calculated as the derivative of the supply function).
@@ -281,6 +291,12 @@ The following plots are available for
 - `"PlantNetLWR"`: Plant cohort net long wave radiation.
 
 - `"NetLWRPerLeaf"`: Plant cohort net long wave radiation per leaf area.
+
+- `"TemperatureLayers"`: Mean daily above-canopy, inside-canopy and soil
+  temperatures.
+
+- `"TemperatureLayersRange"`: Above-canopy, inside-canopy and soil
+  temperature ranges.
 
 - `"AirTemperature"`: Minimum/maximum/mean daily temperatures above
   canopy.
@@ -382,13 +398,22 @@ simulation results:
 
 - `"StandDensity"`: Stand density of living trees.
 
+- `"StandStemDensity"`: Stand density of living tree stems (i.e.
+  accounting for resprouts).
+
 - `"SpeciesBasalArea"`: Basal area of living trees by species.
 
 - `"SpeciesDensity"`: Density of living trees by species.
 
+- `"SpeciesStemDensity"`: Density of living tree stems by species (i.e.
+  accounting for resprouts).
+
 - `"CohortBasalArea"`: Basal area of living trees by plant cohort.
 
 - `"CohortDensity"`: Density of living trees by plant cohort.
+
+- `"CohortStemDensity"`: Density of living tree stems by plant cohort
+  (i.e. accounting for resprouts).
 
 ## See also
 

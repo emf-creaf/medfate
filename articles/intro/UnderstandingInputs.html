@@ -29,7 +29,7 @@
 
     <a class="navbar-brand me-2" href="../../index.html">medfate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">5.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">5.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,7 +80,7 @@
                         <h4 data-toc-skip class="author">Miquel De
 Caceres</h4>
             
-            <h4 data-toc-skip class="date">2026-11-10</h4>
+            <h4 data-toc-skip class="date">2026-12-17</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/emf-creaf/medfate/blob/HEAD/vignettes/intro/UnderstandingInputs.Rmd" class="external-link"><code>vignettes/intro/UnderstandingInputs.Rmd</code></a></small>
       <div class="d-none name"><code>UnderstandingInputs.Rmd</code></div>
@@ -2181,41 +2181,44 @@ parameterization is obtained using function
 <span><span class="co">##  [49] "multiLayerBalance"                  "leafConductanceEstimation"         </span></span>
 <span><span class="co">##  [51] "rootConductivityEstimation"         "sapFluidityVariation"              </span></span>
 <span><span class="co">##  [53] "TPhase_gmin"                        "Q10_1_gmin"                        </span></span>
-<span><span class="co">##  [55] "Q10_2_gmin"                         "rootRadialConductance"             </span></span>
-<span><span class="co">##  [57] "averageFracRhizosphereResistance"   "thermalCapacityLAI"                </span></span>
-<span><span class="co">##  [59] "boundaryLayerSize"                  "cavitationRecoveryMaximumRate"     </span></span>
-<span><span class="co">##  [61] "sunlitShade"                        "numericParams"                     </span></span>
-<span><span class="co">##  [63] "leafCavitationEffects"              "stemCavitationEffects"             </span></span>
-<span><span class="co">##  [65] "stomatalSubmodel"                   "plantCapacitance"                  </span></span>
-<span><span class="co">##  [67] "cavitationFlux"                     "leafCuticularTranspiration"        </span></span>
-<span><span class="co">##  [69] "stemCuticularTranspiration"         "C_SApoInit"                        </span></span>
-<span><span class="co">##  [71] "C_LApoInit"                         "k_SSym"                            </span></span>
-<span><span class="co">##  [73] "fractionLeafSymplasm"               "gs_NightFrac"                      </span></span>
-<span><span class="co">##  [75] "JarvisPAR"                          "fTRBToLeaf"                        </span></span>
-<span><span class="co">##  [77] "subdailyCarbonBalance"              "allowDessication"                  </span></span>
-<span><span class="co">##  [79] "allowStarvation"                    "sinkLimitation"                    </span></span>
-<span><span class="co">##  [81] "treeDynamics"                       "shrubDynamics"                     </span></span>
-<span><span class="co">##  [83] "herbDynamics"                       "allocationStrategy"                </span></span>
-<span><span class="co">##  [85] "phloemConductanceFactor"            "nonSugarConcentration"             </span></span>
-<span><span class="co">##  [87] "equilibriumOsmoticConcentration"    "minimumRelativeStarchForGrowth"    </span></span>
-<span><span class="co">##  [89] "constructionCosts"                  "senescenceRates"                   </span></span>
-<span><span class="co">##  [91] "maximumRelativeGrowthRates"         "organogenesisEfficiencyModulator"  </span></span>
-<span><span class="co">##  [93] "elongationEfficiencyModulator"      "mortalityMode"                     </span></span>
-<span><span class="co">##  [95] "mortalityBaselineRate"              "mortalityRelativeSugarThreshold"   </span></span>
-<span><span class="co">##  [97] "mortalityRWCThreshold"              "recrTreeDBH"                       </span></span>
-<span><span class="co">##  [99] "recrTreeDensity"                    "ingrowthTreeDBH"                   </span></span>
-<span><span class="co">## [101] "ingrowthTreeDensity"                "decompositionAnnualBaseRates"      </span></span>
-<span><span class="co">## [103] "decompositionAnnualTurnoverRate"    "allowSeedBankDynamics"             </span></span>
-<span><span class="co">## [105] "allowRecruitment"                   "allowResprouting"                  </span></span>
-<span><span class="co">## [107] "recruitmentMode"                    "removeEmptyCohorts"                </span></span>
-<span><span class="co">## [109] "minimumTreeCohortDensity"           "minimumShrubCohortCover"           </span></span>
-<span><span class="co">## [111] "dynamicallyMergeCohorts"            "keepCohortsWithObsID"              </span></span>
-<span><span class="co">## [113] "seedRain"                           "seedProductionTreeHeight"          </span></span>
-<span><span class="co">## [115] "seedProductionShrubHeight"          "probRecr"                          </span></span>
-<span><span class="co">## [117] "minTempRecr"                        "minMoistureRecr"                   </span></span>
-<span><span class="co">## [119] "minFPARRecr"                        "recrAge"                           </span></span>
-<span><span class="co">## [121] "recrTreeHeight"                     "recrShrubCover"                    </span></span>
-<span><span class="co">## [123] "recrShrubHeight"</span></span></code></pre>
+<span><span class="co">##  [55] "Q10_2_gmin"                         "tempGamma"                         </span></span>
+<span><span class="co">##  [57] "tempKc"                             "tempKo"                            </span></span>
+<span><span class="co">##  [59] "tempVmax"                           "tempJmax"                          </span></span>
+<span><span class="co">##  [61] "tempWUEBald"                        "rootRadialConductance"             </span></span>
+<span><span class="co">##  [63] "averageFracRhizosphereResistance"   "thermalCapacityLAI"                </span></span>
+<span><span class="co">##  [65] "boundaryLayerSize"                  "cavitationRecoveryMaximumRate"     </span></span>
+<span><span class="co">##  [67] "sunlitShade"                        "numericParams"                     </span></span>
+<span><span class="co">##  [69] "leafCavitationEffects"              "stemCavitationEffects"             </span></span>
+<span><span class="co">##  [71] "stomatalSubmodel"                   "plantCapacitance"                  </span></span>
+<span><span class="co">##  [73] "cavitationFlux"                     "leafCuticularTranspiration"        </span></span>
+<span><span class="co">##  [75] "stemCuticularTranspiration"         "C_SApoInit"                        </span></span>
+<span><span class="co">##  [77] "C_LApoInit"                         "k_SSym"                            </span></span>
+<span><span class="co">##  [79] "fractionLeafSymplasm"               "gs_NightFrac"                      </span></span>
+<span><span class="co">##  [81] "JarvisPAR"                          "fTRBToLeaf"                        </span></span>
+<span><span class="co">##  [83] "subdailyCarbonBalance"              "allowDessication"                  </span></span>
+<span><span class="co">##  [85] "allowStarvation"                    "sinkLimitation"                    </span></span>
+<span><span class="co">##  [87] "treeDynamics"                       "shrubDynamics"                     </span></span>
+<span><span class="co">##  [89] "herbDynamics"                       "allocationStrategy"                </span></span>
+<span><span class="co">##  [91] "phloemConductanceFactor"            "nonSugarConcentration"             </span></span>
+<span><span class="co">##  [93] "equilibriumOsmoticConcentration"    "minimumRelativeStarchForGrowth"    </span></span>
+<span><span class="co">##  [95] "constructionCosts"                  "senescenceRates"                   </span></span>
+<span><span class="co">##  [97] "maximumRelativeGrowthRates"         "organogenesisEfficiencyModulator"  </span></span>
+<span><span class="co">##  [99] "elongationEfficiencyModulator"      "mortalityMode"                     </span></span>
+<span><span class="co">## [101] "mortalityBaselineRate"              "mortalityRelativeSugarThreshold"   </span></span>
+<span><span class="co">## [103] "mortalityRWCThreshold"              "recrTreeDBH"                       </span></span>
+<span><span class="co">## [105] "recrTreeDensity"                    "ingrowthTreeDBH"                   </span></span>
+<span><span class="co">## [107] "ingrowthTreeDensity"                "decompositionAnnualBaseRates"      </span></span>
+<span><span class="co">## [109] "decompositionAnnualTurnoverRate"    "allowSeedBankDynamics"             </span></span>
+<span><span class="co">## [111] "allowRecruitment"                   "allowResprouting"                  </span></span>
+<span><span class="co">## [113] "maxResproutsPerStump"               "recruitmentMode"                   </span></span>
+<span><span class="co">## [115] "removeEmptyCohorts"                 "minimumTreeCohortDensity"          </span></span>
+<span><span class="co">## [117] "minimumShrubCohortCover"            "dynamicallyMergeCohorts"           </span></span>
+<span><span class="co">## [119] "keepCohortsWithObsID"               "seedRain"                          </span></span>
+<span><span class="co">## [121] "seedProductionTreeHeight"           "seedProductionShrubHeight"         </span></span>
+<span><span class="co">## [123] "probRecr"                           "minTempRecr"                       </span></span>
+<span><span class="co">## [125] "minMoistureRecr"                    "minFPARRecr"                       </span></span>
+<span><span class="co">## [127] "recrAge"                            "recrTreeHeight"                    </span></span>
+<span><span class="co">## [129] "recrShrubCover"                     "recrShrubHeight"</span></span></code></pre>
 <p>Control parameters should normally be left to their default value
 until their effect on simulations is fully understood.</p>
 </div>
@@ -2252,7 +2255,7 @@ simulation function (in fact, <code><a href="../../reference/fordyn.html">fordyn
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Miquel De Cáceres, Nicolas Martin-StPaul, Víctor Granda, Antoine Cabon, Arsène Druel, Julien Ruffault.</p>
+  <p>Developed by Miquel De Cáceres, Nicolas Martin-StPaul, Víctor Granda, Antoine Cabon, María González, Margaux Didion-Gency, Arsène Druel, Julien Ruffault.</p>
 </div>
 
 <div class="pkgdown-footer-right">

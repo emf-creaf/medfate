@@ -85,27 +85,33 @@ fordyn(
 A list of class `fordyn` with the following elements:
 
 - `"StandSummary"`: A data frame with stand-level summaries (tree basal
-  area, tree density, shrub cover, etc.) at the beginning of the
-  simulation and after each simulated year.
+  area, tree density, tree stem density, shrub cover, etc.) at the
+  beginning of the simulation and after each simulated year. Tree
+  density (`TreeDensityLive`) counts individuals (i.e. stumps in the
+  case of resprouting trees), whereas stem density
+  (`TreeStemDensityLive`) also accounts for resprouts. Live tree basal
+  area (`TreeBasalAreaLive`) is calculated using stem density.
 
 - `"SpeciesSummary"`: A data frame with species-level summaries (tree
-  basal area, tree density, shrub cover, etc.) at the beginning of the
-  simulation and after each simulated year.
+  basal area, tree density, tree stem density, shrub cover, etc.) at the
+  beginning of the simulation and after each simulated year.
 
 - `"CohortSummary"`: A data frame with cohort-level summaries (tree
-  basal area, tree density, shrub cover, etc.) at the beginning of the
-  simulation and after each simulated year.
+  basal area, tree density, tree stem density, shrub cover, etc.) at the
+  beginning of the simulation and after each simulated year.
 
 - `"TreeTable"`: A data frame with tree-cohort data (species, density,
-  diameter, height, etc.) at the beginning of the simulation (if any)
-  and after each simulated year.
+  diameter, height, stump diameter and number of resprouts per stump,
+  etc.) at the beginning of the simulation (if any) and after each
+  simulated year.
 
 - `"DeadTreeTable"`: A data frame with dead tree-cohort data (species,
   density, diameter, height, etc.) at the beginning of the simulation
   and after each simulated year.
 
 - `"CutTreeTable"`: A data frame with cut tree data (species, density,
-  diameter, height, etc.) after each simulated year.
+  diameter, height, stump diameter and number of resprouts per stump,
+  etc.) after each simulated year.
 
 - `"ShrubTable"`: A data frame with shrub-cohort data (species, density,
   cover, height, etc.) at the beginning of the simulation and after each
@@ -255,43 +261,43 @@ fd$StandSummary
 #> 1    0              2              2               1               1
 #> 2    1              2              2               1               1
 #> 3    2              2              2               1               1
-#>   TreeDensityLive TreeBasalAreaLive DominantTreeHeight DominantTreeDiameter
-#> 1        552.0000          25.03330           800.0000             37.55000
-#> 2        551.3673          25.14821           802.6546             37.59933
-#> 3        550.7312          25.25832           805.2948             37.64852
-#>   QuadraticMeanTreeDiameter HartBeckingIndex ShrubCoverLive BasalAreaDead
-#> 1                  24.02949         53.20353       3.750000    0.00000000
-#> 2                  24.09840         53.05799       3.987443    0.03899827
-#> 3                  24.16504         52.91457       4.216257    0.03938715
-#>   ShrubCoverDead BasalAreaCut ShrubCoverCut
-#> 1    0.000000000            0             0
-#> 2    0.005927133            0             0
-#> 3    0.006292291            0             0
+#>   TreeDensityLive TreeStemDensityLive TreeBasalAreaLive DominantTreeHeight
+#> 1        552.0000            552.0000          25.03330           800.0000
+#> 2        551.3673            551.3673          25.14821           802.6545
+#> 3        550.7312            550.7312          25.25832           805.2954
+#>   DominantTreeDiameter QuadraticMeanTreeDiameter HartBeckingIndex
+#> 1             37.55000                  24.02949         53.20353
+#> 2             37.59932                  24.09839         53.05800
+#> 3             37.64853                  24.16504         52.91453
+#>   ShrubCoverLive BasalAreaDead ShrubCoverDead BasalAreaCut ShrubCoverCut
+#> 1       3.750000    0.00000000    0.000000000            0             0
+#> 2       3.987431    0.03899826    0.005927125            0             0
+#> 3       4.216252    0.03938716    0.006292274            0             0
 
 #Tree table by annual steps
 fd$TreeTable
 #>   Step Year Cohort          Species      DBH   Height        N Z50  Z95 Z100
 #> 1    0   NA T1_158 Pinus halepensis 37.55000 800.0000 168.0000 100  300   NA
 #> 2    0   NA T2_179     Quercus ilex 14.60000 660.0000 384.0000 300 1000   NA
-#> 3    1 2001 T1_158 Pinus halepensis 37.59933 802.6546 167.6997 100  300   NA
-#> 4    1 2001 T2_179     Quercus ilex 14.71875 661.8336 383.6676 300 1000   NA
-#> 5    2 2002 T1_158 Pinus halepensis 37.64852 805.2948 167.3978 100  300   NA
+#> 3    1 2001 T1_158 Pinus halepensis 37.59932 802.6545 167.6997 100  300   NA
+#> 4    1 2001 T2_179     Quercus ilex 14.71874 661.8336 383.6676 300 1000   NA
+#> 5    2 2002 T1_158 Pinus halepensis 37.64853 805.2954 167.3978 100  300   NA
 #> 6    2 2002 T2_179     Quercus ilex 14.83187 663.5735 383.3334 300 1000   NA
-#>   Age ObsID
-#> 1  NA  <NA>
-#> 2  NA  <NA>
-#> 3  NA    NA
-#> 4  NA    NA
-#> 5  NA    NA
-#> 6  NA    NA
+#>   DBHStump NResprouts Age ObsID
+#> 1       NA         NA  NA  <NA>
+#> 2       NA         NA  NA  <NA>
+#> 3       NA         NA  NA    NA
+#> 4       NA         NA  NA    NA
+#> 5       NA         NA  NA    NA
+#> 6       NA         NA  NA    NA
 
 #Dead tree table by annual steps
 fd$DeadTreeTable
 #>   Step Year Cohort          Species      DBH   Height         N N_starvation
-#> 1    1 2001 T1_158 Pinus halepensis 37.59933 802.6546 0.3002897            0
-#> 2    1 2001 T2_179     Quercus ilex 14.71875 661.8336 0.3324344            0
-#> 3    2 2002 T1_158 Pinus halepensis 37.64852 805.2948 0.3019451            0
-#> 4    2 2002 T2_179     Quercus ilex 14.83187 663.5735 0.3341709            0
+#> 1    1 2001 T1_158 Pinus halepensis 37.59932 802.6545 0.3002896            0
+#> 2    1 2001 T2_179     Quercus ilex 14.71874 661.8336 0.3324343            0
+#> 3    2 2002 T1_158 Pinus halepensis 37.64853 805.2954 0.3019450            0
+#> 4    2 2002 T2_179     Quercus ilex 14.83187 663.5735 0.3341708            0
 #>   N_dessication N_burnt N_resprouting_stumps Z50  Z95 Z100 Age ObsID
 #> 1             0       0                    0 100  300   NA  NA    NA
 #> 2             0       0                    0 300 1000   NA  NA    NA

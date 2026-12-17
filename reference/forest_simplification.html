@@ -9,7 +9,7 @@ Function forest_reduceToDominant performs a strongest simplification of plant co
 
     <a class="navbar-brand me-2" href="../index.html">medfate</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">5.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">5.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -97,6 +97,9 @@ Function <code>forest_reduceToDominant</code> performs a strongest simplificatio
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Tree DBH classes are defined in 5-cm intervals, whereas shrub/herb height classes are defined in 10-cm intervals.
+If <code>treeData</code> contains columns <code>DBHStump</code> and <code>NResprouts</code>, resprouting tree cohorts (non-missing values in both columns) are
+merged separately from the remaining tree cohorts, and their stump diameter (quadratic mean) and number of resprouts per stump are aggregated so that
+stump basal area and stem density are preserved.
 Tree DBH and shrub/herb height classes are defined up to a specific size (i.e. larger plants are not merged)
 corresponding to 52.5 cm and 90 cm, respectively.</p>
 <p>Function <code>forest_reduceToDominant</code> simplifies the input forest to the tree cohort of highest LAI, among those of the tree species with highest LAI.
@@ -131,7 +134,7 @@ The leaf area index of the whole tree layer will be attributed to the chosen coh
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Miquel De Cáceres, Nicolas Martin-StPaul, Víctor Granda, Antoine Cabon, Arsène Druel, Julien Ruffault.</p>
+  <p>Developed by Miquel De Cáceres, Nicolas Martin-StPaul, Víctor Granda, Antoine Cabon, María González, Margaux Didion-Gency, Arsène Druel, Julien Ruffault.</p>
 </div>
 
 <div class="pkgdown-footer-right">

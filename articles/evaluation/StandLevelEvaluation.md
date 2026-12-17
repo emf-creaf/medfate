@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This document presents **medfate** (**ver. 5.2.1**) model evaluation
+This document presents **medfate** (**ver. 5.3.0**) model evaluation
 results at stand-level, using data from a set of **7 experimental forest
 plots**. The main source of observed data are SAPFLUXNET database
 ([Poyatos et
@@ -129,9 +129,9 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Species            |    Al2As |
 |:-------------------|---------:|
-| Eucalyptus obliqua | 4869.026 |
-| Eucalyptus rubida  | 4869.026 |
-| Eucalyptus radiata | 4869.026 |
+| Eucalyptus obliqua | 4838.652 |
+| Eucalyptus rubida  | 4838.652 |
+| Eucalyptus radiata | 4838.652 |
 
 #### Custom control
 
@@ -167,8 +167,8 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| WOMBAT | sperry | 730 | -1.428597 | -41.34084 | 3.939007 | 113.9873 | 0.5214748 | -0.0934866 | 0.0379017 |
-| WOMBAT | sureau | 730 | -1.154098 | -33.39737 | 3.859558 | 111.6882 | 0.5272039 | -0.0655767 | 0.0573070 |
+| WOMBAT | sperry | 730 | -1.431456 | -41.42357 | 3.940473 | 114.0297 | 0.5211400 | -0.0944364 | 0.0375437 |
+| WOMBAT | sureau | 730 | -1.175192 | -34.00779 | 3.866884 | 111.9002 | 0.5267745 | -0.0690259 | 0.0555178 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-38-1.png)
 
@@ -178,8 +178,8 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| WOMBAT | sperry | 730 | -2.548271 | -44.20023 | 2.776971 | 48.16708 | 0.7273581 | -0.1820938 | -0.1081770 |
-| WOMBAT | sureau | 730 | -2.893796 | -50.19343 | 3.098756 | 53.74849 | 0.6982259 | -0.3956881 | -0.2365883 |
+| WOMBAT | sperry | 730 | -2.544260 | -44.13066 | 2.773065 | 48.09933 | 0.7280392 | -0.1787859 | -0.1066182 |
+| WOMBAT | sureau | 730 | -2.881064 | -49.97258 | 3.090111 | 53.59854 | 0.6993976 | -0.3862066 | -0.2331384 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-45-1.png)
 
@@ -190,8 +190,8 @@ evaluation. The following sub-sections are reported for each stand:
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
 | WOMBAT | granier | 730 | -2.3748524 | -43.06430 | 2.457119 | 44.55607 | 0.7457413 | -0.3613175 | -0.1745626 |
-| WOMBAT | sperry | 730 | -0.7192459 | -13.04242 | 1.411707 | 25.59914 | 0.7390668 | 0.4528057 | 0.3251696 |
-| WOMBAT | sureau | 730 | -0.9227422 | -16.73251 | 1.482332 | 26.87981 | 0.7519281 | 0.4112031 | 0.2914092 |
+| WOMBAT | sperry | 730 | -0.7168228 | -12.99848 | 1.410580 | 25.57870 | 0.7392506 | 0.4537672 | 0.3257085 |
+| WOMBAT | sureau | 730 | -0.9037318 | -16.38779 | 1.468438 | 26.62787 | 0.7562533 | 0.4225422 | 0.2980508 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-52-1.png)
 
@@ -202,8 +202,8 @@ evaluation. The following sub-sections are reported for each stand:
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
 | WOMBAT | granier | 1035 | -0.0597896 | -28.46473 | 0.0729993 | 34.75363 | 0.5339191 | -0.6611362 | -0.4258494 |
-| WOMBAT | sperry | 1035 | -0.0652402 | -31.05969 | 0.0755127 | 35.95021 | 0.5878526 | -0.7682443 | -0.4749420 |
-| WOMBAT | sureau | 1035 | -0.0622939 | -29.65699 | 0.0739775 | 35.21934 | 0.5504254 | -0.7051228 | -0.4449561 |
+| WOMBAT | sperry | 1035 | -0.0652751 | -31.07628 | 0.0755334 | 35.96007 | 0.5879680 | -0.7690960 | -0.4753464 |
+| WOMBAT | sureau | 1035 | -0.0624244 | -29.71911 | 0.0741003 | 35.27778 | 0.5510511 | -0.7085243 | -0.4473539 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-59-1.png)
 
@@ -213,12 +213,12 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Cohort | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| WOMBAT | T1_7425 | granier | 1035 | -0.1056988 | -27.507763 | 0.1201993 | 31.28146 | 0.9083485 | 0.6208399 | 0.4036119 |
-| WOMBAT | T1_7425 | sperry | 1035 | 0.0340388 | 8.858477 | 0.1359142 | 35.37120 | 0.9247038 | 0.3277914 | 0.3256402 |
-| WOMBAT | T1_7425 | sureau | 1035 | -0.0924958 | -24.071727 | 0.1460897 | 38.01934 | 0.9072630 | 0.4738413 | 0.2751528 |
-| WOMBAT | T2_7520 | granier | 1035 | -0.0796844 | -18.676560 | 0.1189804 | 27.88682 | 0.9024800 | 0.7349296 | 0.5443132 |
-| WOMBAT | T2_7520 | sperry | 1035 | -0.1522706 | -35.689436 | 0.1581740 | 37.07310 | 0.9337686 | 0.5582763 | 0.3942041 |
-| WOMBAT | T2_7520 | sureau | 1035 | -0.0372981 | -8.741981 | 0.1196180 | 28.03627 | 0.9409981 | 0.7340182 | 0.5418711 |
+| WOMBAT | T1_7943 | granier | 1035 | -0.1081110 | -27.959994 | 0.1222158 | 31.60783 | 0.9083485 | 0.6133956 | 0.3973897 |
+| WOMBAT | T1_7943 | sperry | 1035 | 0.0323046 | 8.354715 | 0.1360092 | 35.17512 | 0.9245394 | 0.3384062 | 0.3293784 |
+| WOMBAT | T1_7943 | sureau | 1035 | -0.0955374 | -24.708185 | 0.1475857 | 38.16906 | 0.9066925 | 0.4725072 | 0.2722984 |
+| WOMBAT | T2_8039 | granier | 1035 | -0.0823627 | -19.183883 | 0.1208118 | 28.13942 | 0.9024800 | 0.7301030 | 0.5401855 |
+| WOMBAT | T2_8039 | sperry | 1035 | -0.1543371 | -35.948122 | 0.1600963 | 37.28955 | 0.9338218 | 0.5532765 | 0.3906671 |
+| WOMBAT | T2_8039 | sureau | 1035 | -0.0407641 | -9.494749 | 0.1205193 | 28.07130 | 0.9407245 | 0.7369141 | 0.5412986 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-66-1.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-66-2.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-66-3.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-66-4.png)
 
@@ -307,8 +307,8 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| FRAPUE | sperry | 1096 | -2.788454 | -78.77299 | 4.506343 | 127.3029 | 0.5372910 | -0.1300551 | 0.0074406 |
-| FRAPUE | sureau | 1096 | -2.476774 | -69.96812 | 4.378719 | 123.6975 | 0.5083781 | -0.0929410 | 0.0355510 |
+| FRAPUE | sperry | 1096 | -2.791182 | -78.85006 | 4.507768 | 127.3431 | 0.5371472 | -0.1304664 | 0.0071267 |
+| FRAPUE | sureau | 1096 | -2.557034 | -72.23547 | 4.413460 | 124.6789 | 0.5094970 | -0.1116584 | 0.0278990 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-99-1.png)
 
@@ -318,8 +318,8 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| FRAPUE | sperry | 1096 | -0.3664675 | -11.51889 | 1.472239 | 46.27577 | 0.5749652 | 0.283938 | 0.2283197 |
-| FRAPUE | sureau | 1096 | -0.6041928 | -18.99113 | 1.493069 | 46.93050 | 0.6221842 | 0.289119 | 0.2174016 |
+| FRAPUE | sperry | 1096 | -0.3633037 | -11.41945 | 1.469753 | 46.19761 | 0.5751748 | 0.2848089 | 0.2296231 |
+| FRAPUE | sureau | 1096 | -0.5567072 | -17.49855 | 1.494153 | 46.96456 | 0.6220580 | 0.2957500 | 0.2168336 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-106-1.png)
 
@@ -329,9 +329,9 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| FRAPUE | granier | 1096 | -0.2338209 | -7.0875645 | 1.1177309 | 33.88058 | 0.6984496 | 0.4152787 | 0.2893788 |
-| FRAPUE | sperry | 1096 | 0.2610572 | 7.9131482 | 0.8559000 | 25.94398 | 0.8156334 | 0.6317470 | 0.4558434 |
-| FRAPUE | sureau | 1096 | -0.0019782 | -0.0599628 | 0.8430483 | 25.55442 | 0.8128794 | 0.6501605 | 0.4640141 |
+| FRAPUE | granier | 1096 | -0.2338208 | -7.087560 | 1.1177308 | 33.88058 | 0.6984496 | 0.4152789 | 0.2893789 |
+| FRAPUE | sperry | 1096 | 0.2654043 | 8.044916 | 0.8605155 | 26.08389 | 0.8144272 | 0.6286653 | 0.4529090 |
+| FRAPUE | sureau | 1096 | 0.1025776 | 3.109324 | 0.8465526 | 25.66065 | 0.8175679 | 0.6499710 | 0.4617862 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-113-1.png)
 
@@ -341,9 +341,9 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| FRAPUE | granier | 1021 | 0.1203452 | 75.55049 | 0.1309547 | 82.21090 | -0.0636748 | -11.81451 | -2.414055 |
-| FRAPUE | sperry | 1021 | 0.1368202 | 85.89316 | 0.1439937 | 90.39657 | 0.5572701 | -11.51199 | -2.753990 |
-| FRAPUE | sureau | 1021 | 0.1203675 | 75.56447 | 0.1336028 | 83.87336 | 0.2564172 | -11.20860 | -2.483094 |
+| FRAPUE | granier | 1021 | 0.1203453 | 75.55050 | 0.1309547 | 82.21091 | -0.0636747 | -11.81451 | -2.414056 |
+| FRAPUE | sperry | 1021 | 0.1369690 | 85.98656 | 0.1442537 | 90.55975 | 0.5555680 | -11.53127 | -2.760767 |
+| FRAPUE | sureau | 1021 | 0.1409162 | 88.46456 | 0.1455166 | 91.35259 | 0.5536627 | -12.15947 | -2.793691 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-120-1.png)
 
@@ -353,9 +353,9 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Cohort | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| FRAPUE | T1_2853 | granier | 1096 | -0.0894729 | -26.083081 | 0.1349603 | 39.34352 | 0.7351244 | 0.3533474 | 0.2544205 |
-| FRAPUE | T1_2853 | sperry | 1096 | 0.0283133 | 8.253885 | 0.1417679 | 41.32809 | 0.7853223 | 0.2306710 | 0.2168118 |
-| FRAPUE | T1_2853 | sureau | 1096 | -0.0123288 | -3.594093 | 0.1472332 | 42.92133 | 0.8185690 | 0.1404498 | 0.1866192 |
+| FRAPUE | T1_3094 | granier | 1096 | -0.0894729 | -26.083078 | 0.1349602 | 39.34352 | 0.7351244 | 0.3533474 | 0.2544205 |
+| FRAPUE | T1_3094 | sperry | 1096 | 0.0289603 | 8.442482 | 0.1423538 | 41.49888 | 0.7835174 | 0.2250589 | 0.2135752 |
+| FRAPUE | T1_3094 | sureau | 1096 | -0.0037179 | -1.083838 | 0.1473275 | 42.94879 | 0.8234513 | 0.1049354 | 0.1860986 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-127-1.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-127-2.png)
 
@@ -363,10 +363,10 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Cohort | WP | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| FRAPUE | T1_2853 | Midday | sperry | 28 | 0.0353417 | 1.132665 | 0.4883659 | 15.65163 | 0.7700777 | 0.2400240 | 0.1819789 |
-| FRAPUE | T1_2853 | Midday | sureau | 28 | 0.0390338 | 1.250993 | 0.7853605 | 25.17001 | 0.8077734 | -0.8191437 | -0.3154921 |
-| FRAPUE | T1_2853 | Predawn | sperry | 28 | -0.3364556 | -23.001998 | 0.5252864 | 35.91154 | 0.8582439 | 0.6428987 | 0.4475799 |
-| FRAPUE | T1_2853 | Predawn | sureau | 28 | -0.5537484 | -37.857360 | 0.7987570 | 54.60753 | 0.8889080 | 0.1231106 | 0.1599832 |
+| FRAPUE | T1_3094 | Midday | sperry | 28 | 0.0412514 | 1.322066 | 0.4843666 | 15.52346 | 0.7698202 | 0.2434778 | 0.1886779 |
+| FRAPUE | T1_3094 | Midday | sureau | 28 | 0.1192195 | 3.820865 | 0.8477280 | 27.16882 | 0.8117100 | -1.0690346 | -0.4199586 |
+| FRAPUE | T1_3094 | Predawn | sperry | 28 | -0.3285895 | -22.464231 | 0.5174199 | 35.37374 | 0.8625442 | 0.6559535 | 0.4558528 |
+| FRAPUE | T1_3094 | Predawn | sureau | 28 | -0.5678500 | -38.821422 | 0.7653019 | 52.32035 | 0.9062627 | 0.1020634 | 0.1951664 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-132-1.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-132-2.png)
 
@@ -456,8 +456,8 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| FRAHES | sperry | 1070 | -5.727179 | -390.0932 | 7.017742 | 477.9968 | 0.0350677 | -3.610564 | -1.612985 |
-| FRAHES | sureau | 1070 | -5.464969 | -372.2333 | 6.764545 | 460.7509 | 0.0382443 | -3.281673 | -1.518710 |
+| FRAHES | sperry | 1070 | -5.732929 | -390.4848 | 7.023230 | 478.3706 | 0.0349318 | -3.617777 | -1.615028 |
+| FRAHES | sureau | 1070 | -5.464891 | -372.2281 | 6.764574 | 460.7529 | 0.0382209 | -3.281878 | -1.518720 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-164-1.png)
 
@@ -467,8 +467,8 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| FRAHES | sperry | 1064 | 3.827485 | 161.8593 | 4.274919 | 180.7807 | 0.7301404 | -3.884944 | -0.8881039 |
-| FRAHES | sureau | 1064 | 3.130204 | 132.3722 | 3.564672 | 150.7453 | 0.7282712 | -2.227414 | -0.5744092 |
+| FRAHES | sperry | 1064 | 3.846183 | 162.6500 | 4.292906 | 181.5413 | 0.7310505 | -3.927479 | -0.8960482 |
+| FRAHES | sureau | 1064 | 3.130479 | 132.3838 | 3.564854 | 150.7530 | 0.7275653 | -2.228866 | -0.5744893 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-171-1.png)
 
@@ -478,9 +478,9 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| FRAHES | granier | 43 | -0.0796750 | -24.53607 | 0.0800778 | 24.66010 | 0.9290080 | -0.7511546 | -0.3820104 |
-| FRAHES | sperry | 43 | -0.1088291 | -33.51413 | 0.1088291 | 33.51413 | 0.8474224 | -1.9822748 | -0.8782110 |
-| FRAHES | sureau | 43 | -0.0950645 | -29.27530 | 0.0950645 | 29.27530 | 0.9009644 | -1.2882299 | -0.6406566 |
+| FRAHES | granier | 43 | -0.0733145 | -22.57736 | 0.0748747 | 23.05782 | 0.9241502 | -0.5958813 | -0.2922147 |
+| FRAHES | sperry | 43 | -0.1085137 | -33.41701 | 0.1085137 | 33.41701 | 0.8478213 | -1.9657533 | -0.8727681 |
+| FRAHES | sureau | 43 | -0.0942559 | -29.02628 | 0.0942559 | 29.02628 | 0.9008615 | -1.2546932 | -0.6267012 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-179-1.png)
 
@@ -490,9 +490,9 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| FRAHES | granier | 43 | -0.0297155 | -8.672327 | 0.0322366 | 9.408076 | 0.9340662 | 0.6221582 | 0.4049036 |
-| FRAHES | sperry | 43 | -0.0747924 | -21.827784 | 0.0747931 | 21.827977 | 0.8733004 | -0.9832441 | -0.3807022 |
-| FRAHES | sureau | 43 | -0.0522463 | -15.247813 | 0.0522463 | 15.247813 | 0.9379617 | 0.0926402 | 0.0355181 |
+| FRAHES | granier | 43 | -0.0206988 | -6.040845 | 0.0286476 | 8.36065 | 0.9190748 | 0.7031703 | 0.4711572 |
+| FRAHES | sperry | 43 | -0.0735400 | -21.462257 | 0.0736687 | 21.49982 | 0.8729621 | -0.9539070 | -0.3599452 |
+| FRAHES | sureau | 43 | -0.0500454 | -14.605496 | 0.0501734 | 14.64284 | 0.9375376 | 0.1466529 | 0.0737847 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-185-1.png)
 
@@ -502,9 +502,9 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| FRAHES | granier | 43 | -0.0018129 | -0.5408908 | 0.0147495 | 4.400515 | 0.9191030 | 0.6864542 | 0.4803363 |
-| FRAHES | sperry | 43 | -0.0644969 | -19.2426400 | 0.0729113 | 21.753072 | 0.8156978 | -7.2070200 | -1.5688545 |
-| FRAHES | sureau | 43 | -0.0377715 | -11.2691271 | 0.0468131 | 13.966675 | 0.9475137 | -2.3118763 | -0.6493466 |
+| FRAHES | granier | 43 | 0.0064332 | 1.919332 | 0.0156938 | 4.682239 | 0.8820598 | 0.6820972 | 0.4470670 |
+| FRAHES | sperry | 43 | -0.0640638 | -19.113426 | 0.0729081 | 21.752112 | 0.8163246 | -7.1806658 | -1.5687411 |
+| FRAHES | sureau | 43 | -0.0364483 | -10.874355 | 0.0459324 | 13.703929 | 0.9495164 | -2.1692021 | -0.6183186 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-191-1.png)
 
@@ -514,9 +514,9 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| FRAHES | granier | 43 | -0.0181828 | -5.61103 | 0.0305763 | 9.435528 | 0.8245197 | -7.797841 | -2.083737 |
-| FRAHES | sperry | 43 | -0.0800237 | -24.69446 | 0.0895263 | 27.626869 | 0.7023842 | -82.454268 | -8.029066 |
-| FRAHES | sureau | 43 | -0.0596654 | -18.41211 | 0.0698058 | 21.541328 | 0.8405228 | -51.652192 | -6.040178 |
+| FRAHES | granier | 43 | -0.0101924 | -3.145267 | 0.0252677 | 7.797342 | 0.7620111 | -4.427329 | -1.548342 |
+| FRAHES | sperry | 43 | -0.0794609 | -24.520788 | 0.0896072 | 27.651843 | 0.7034423 | -82.242959 | -8.037228 |
+| FRAHES | sureau | 43 | -0.0583930 | -18.019470 | 0.0691968 | 21.353391 | 0.8447336 | -50.418732 | -5.978756 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-197-1.png)
 
@@ -526,9 +526,9 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| FRAHES | granier | 43 | -0.0068055 | -2.300378 | 0.0090345 | 3.053820 | 0.5126269 | -12.482725 | -2.782743 |
-| FRAHES | sperry | 43 | -0.0042129 | -1.424030 | 0.0058803 | 1.987647 | 0.4514602 | -4.524014 | -1.462084 |
-| FRAHES | sureau | 43 | -0.0049546 | -1.674744 | 0.0068244 | 2.306755 | 0.4403733 | -6.372462 | -1.857360 |
+| FRAHES | granier | 43 | 0.0019371 | 0.6547895 | 0.0029087 | 0.983199 | 0.3635613 | -0.4059024 | -0.2178813 |
+| FRAHES | sperry | 43 | 0.0035808 | 1.2103636 | 0.0038715 | 1.308625 | 0.2942035 | -1.3574477 | -0.6209837 |
+| FRAHES | sureau | 43 | 0.0032666 | 1.1041699 | 0.0037655 | 1.272809 | 0.0851456 | -1.2412673 | -0.5766196 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-203-1.png)
 
@@ -538,9 +538,9 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Cohort | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| FRAHES | T1_1395 | granier | 559 | -0.2027990 | -40.085466 | 0.2689451 | 53.15998 | 0.8011775 | 0.1320789 | 0.1716450 |
-| FRAHES | T1_1395 | sperry | 559 | -0.0278057 | -5.496101 | 0.2447624 | 48.38000 | 0.6569234 | 0.3618496 | 0.2461281 |
-| FRAHES | T1_1395 | sureau | 559 | -0.0885053 | -17.494059 | 0.2058597 | 40.69045 | 0.7549163 | 0.4985803 | 0.3659490 |
+| FRAHES | T1_1509 | granier | 559 | -0.1881947 | -37.19877 | 0.2665649 | 52.68951 | 0.7774383 | 0.1586925 | 0.1789760 |
+| FRAHES | T1_1509 | sperry | 559 | -0.0258111 | -5.10185 | 0.2449513 | 48.41734 | 0.6575855 | 0.3611909 | 0.2455463 |
+| FRAHES | T1_1509 | sureau | 559 | -0.0885088 | -17.49474 | 0.2064577 | 40.80865 | 0.7527233 | 0.4956929 | 0.3641072 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-210-1.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-210-2.png)
 
@@ -633,8 +633,8 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| FONBLA | sperry | 1004 | -2.647380 | -54.00666 | 4.179046 | 85.25272 | 0.6494219 | 0.0612005 | 0.0968037 |
-| FONBLA | sureau | 1004 | -2.752923 | -56.15976 | 4.230436 | 86.30109 | 0.6405641 | 0.0350834 | 0.0856970 |
+| FONBLA | sperry | 1004 | -3.027751 | -61.76625 | 4.401005 | 89.78070 | 0.6575276 | -0.0212091 | 0.0488328 |
+| FONBLA | sureau | 1004 | -2.846327 | -58.06520 | 4.285984 | 87.43426 | 0.6398097 | 0.0134732 | 0.0736918 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-243-1.png)
 
@@ -644,8 +644,8 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| FONBLA | sperry | 1026 | -0.6182866 | -21.08741 | 1.490807 | 50.84577 | 0.4709131 | -0.0635334 | 0.0143975 |
-| FONBLA | sureau | 1026 | -0.5880806 | -20.05720 | 1.755006 | 59.85661 | 0.3279738 | -0.3886882 | -0.1602699 |
+| FONBLA | sperry | 1026 | -0.3336197 | -11.37850 | 1.412869 | 48.18760 | 0.4802245 | -0.0358942 | 0.0659241 |
+| FONBLA | sureau | 1026 | -0.5300741 | -18.07882 | 1.752157 | 59.75943 | 0.3357015 | -0.3949125 | -0.1583861 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-250-1.png)
 
@@ -656,8 +656,8 @@ evaluation. The following sub-sections are reported for each stand:
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
 | FONBLA | granier | 1760 | -0.1477678 | -33.15614 | 0.1477992 | 33.16317 | 0.9106894 | -0.3352652 | -0.1563538 |
-| FONBLA | sperry | 1760 | -0.1454930 | -32.64571 | 0.1462775 | 32.82174 | 0.8941807 | -0.3594269 | -0.1444487 |
-| FONBLA | sureau | 1760 | -0.1397354 | -31.35382 | 0.1409238 | 31.62047 | 0.8791511 | -0.2788332 | -0.1025622 |
+| FONBLA | sperry | 1760 | -0.1514660 | -33.98593 | 0.1514843 | 33.99005 | 0.9251928 | -0.4090696 | -0.1851859 |
+| FONBLA | sureau | 1760 | -0.1407200 | -31.57474 | 0.1417401 | 31.80363 | 0.8816509 | -0.2881569 | -0.1089485 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-258-1.png)
 
@@ -668,11 +668,11 @@ evaluation. The following sub-sections are reported for each stand:
 | Site | Cohort | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
 | FONBLA | T2_2851 | granier | 300 | 0.1541951 | 74.971499 | 0.1731620 | 84.19343 | 0.5507077 | -3.0829734 | -0.7498912 |
-| FONBLA | T2_2851 | sperry | 300 | 0.0312223 | 15.180677 | 0.1234621 | 60.02874 | 0.3457555 | -1.1520577 | -0.2476481 |
-| FONBLA | T2_2851 | sureau | 300 | 0.0077858 | 3.785546 | 0.1413387 | 68.72054 | 0.2052223 | -1.5554610 | -0.4283000 |
+| FONBLA | T2_2851 | sperry | 300 | 0.0312223 | 15.180671 | 0.1234621 | 60.02875 | 0.3457555 | -1.1520579 | -0.2476482 |
+| FONBLA | T2_2851 | sureau | 300 | 0.0077756 | 3.780579 | 0.1413507 | 68.72638 | 0.2051767 | -1.5556976 | -0.4284214 |
 | FONBLA | T3_3094 | granier | 309 | 0.0053793 | 1.858406 | 0.0659809 | 22.79459 | 0.8714204 | 0.7529461 | 0.5504859 |
-| FONBLA | T3_3094 | sperry | 309 | 0.1250562 | 43.203483 | 0.1806541 | 62.41101 | 0.7473737 | -0.7185427 | -0.2307581 |
-| FONBLA | T3_3094 | sureau | 309 | 0.0511181 | 17.659882 | 0.1203943 | 41.59291 | 0.7944753 | 0.0100109 | 0.1797792 |
+| FONBLA | T3_3094 | sperry | 309 | 0.1250579 | 43.204064 | 0.1806557 | 62.41160 | 0.7473701 | -0.7185791 | -0.2307696 |
+| FONBLA | T3_3094 | sureau | 309 | 0.0514648 | 17.779664 | 0.1204600 | 41.61562 | 0.7941999 | 0.0083920 | 0.1793313 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-265-1.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-265-2.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-265-3.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-265-4.png)
 
@@ -681,13 +681,13 @@ evaluation. The following sub-sections are reported for each stand:
 | Site | Cohort | WP | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
 | FONBLA | T2_2851 | Midday | sperry | 3 | 1.4902646 | 55.86165 | 1.4902646 | 55.86165 | 0.9247263 | -43.3036657 | -6.9677515 |
-| FONBLA | T2_2851 | Midday | sureau | 3 | 1.8407245 | 68.99842 | 1.8407245 | 68.99842 | 0.7930637 | -65.7988895 | -8.8414971 |
+| FONBLA | T2_2851 | Midday | sureau | 3 | 1.8407196 | 68.99823 | 1.8407196 | 68.99823 | 0.7930693 | -65.7985144 | -8.8414709 |
 | FONBLA | T2_2851 | Predawn | sperry | 3 | 1.6704950 | 85.88663 | 1.6704950 | 85.88663 | 0.9532199 | -14.4585393 | -3.6982672 |
-| FONBLA | T2_2851 | Predawn | sureau | 3 | 1.6985609 | 87.32961 | 1.6985609 | 87.32961 | 0.9132951 | -15.0418571 | -3.7772026 |
+| FONBLA | T2_2851 | Predawn | sureau | 3 | 1.6985604 | 87.32959 | 1.6985604 | 87.32959 | 0.9132948 | -15.0418468 | -3.7772013 |
 | FONBLA | T3_3094 | Midday | sperry | 3 | -0.4733308 | -17.34518 | 0.4733308 | 17.34518 | 0.9916006 | -0.8989851 | -0.4622347 |
-| FONBLA | T3_3094 | Midday | sureau | 3 | 1.0199678 | 37.37667 | 1.0199678 | 37.37667 | 0.9228577 | -8.6299996 | -2.1509302 |
+| FONBLA | T3_3094 | Midday | sureau | 3 | 1.0198951 | 37.37401 | 1.0198951 | 37.37401 | 0.9228515 | -8.6298463 | -2.1507056 |
 | FONBLA | T3_3094 | Predawn | sperry | 3 | -0.7899985 | -52.04968 | 0.7899985 | 52.04968 | 1.0000000 | -1.7998101 | -0.7849338 |
-| FONBLA | T3_3094 | Predawn | sureau | 3 | 0.4432434 | 29.20344 | 0.5490569 | 36.17505 | 0.9533009 | -0.4212948 | -0.2405470 |
+| FONBLA | T3_3094 | Predawn | sureau | 3 | 0.4432163 | 29.20166 | 0.5490810 | 36.17664 | 0.9532997 | -0.4213155 | -0.2406014 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-270-1.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-270-2.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-270-3.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-270-4.png)
 
@@ -790,7 +790,7 @@ evaluation. The following sub-sections are reported for each stand:
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
 | ISRYAT | sperry | 365 | -0.8788734 | -40.19103 | 1.261291 | 57.67903 | 0.1782012 | -0.8103869 | -0.3438670 |
-| ISRYAT | sureau | 365 | -0.5375392 | -24.58176 | 1.106279 | 50.59034 | 0.2526533 | -0.4905915 | -0.1787073 |
+| ISRYAT | sureau | 365 | -0.5375392 | -24.58176 | 1.106279 | 50.59034 | 0.2526532 | -0.4905917 | -0.1787073 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-309-1.png)
 
@@ -802,7 +802,7 @@ evaluation. The following sub-sections are reported for each stand:
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
 | ISRYAT | granier | 365 | 0.7852077 | 39.87074 | 0.9546434 | 48.47423 | 0.7986507 | 0.2714493 | 0.2705153 |
 | ISRYAT | sperry | 365 | 0.3967600 | 20.14641 | 1.1316269 | 57.46097 | 0.5857537 | 0.2635628 | 0.1352745 |
-| ISRYAT | sureau | 365 | 0.9155601 | 46.48968 | 1.3632933 | 69.22437 | 0.5841474 | -0.0101899 | -0.0417520 |
+| ISRYAT | sureau | 365 | 0.9155601 | 46.48968 | 1.3632933 | 69.22437 | 0.5841474 | -0.0101898 | -0.0417519 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-316-1.png)
 
@@ -814,7 +814,7 @@ evaluation. The following sub-sections are reported for each stand:
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
 | ISRYAT | granier | 300 | 0.0654786 | 55.63602 | 0.0657311 | 55.85052 | 0.9232642 | -0.5728669 | -0.3761978 |
 | ISRYAT | sperry | 300 | 0.0870181 | 73.93771 | 0.0872426 | 74.12843 | 0.8428786 | -1.7802831 | -0.8265788 |
-| ISRYAT | sureau | 300 | 0.0697643 | 59.27742 | 0.0699810 | 59.46156 | 0.9092877 | -0.7521905 | -0.4651766 |
+| ISRYAT | sureau | 300 | 0.0697643 | 59.27742 | 0.0699810 | 59.46156 | 0.9092877 | -0.7521904 | -0.4651765 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-323-1.png)
 
@@ -826,7 +826,7 @@ evaluation. The following sub-sections are reported for each stand:
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
 | ISRYAT | granier | 300 | -0.0111614 | -4.702687 | 0.0198749 | 8.374000 | 0.8550025 | 0.6392384 | 0.3642076 |
 | ISRYAT | sperry | 300 | 0.0044639 | 1.880796 | 0.0206214 | 8.688499 | 0.7579224 | 0.5456027 | 0.3403295 |
-| ISRYAT | sureau | 300 | -0.0109288 | -4.604690 | 0.0240689 | 10.141056 | 0.8098069 | 0.4656420 | 0.2300447 |
+| ISRYAT | sureau | 300 | -0.0109288 | -4.604691 | 0.0240689 | 10.141056 | 0.8098069 | 0.4656420 | 0.2300447 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-329-1.png)
 
@@ -836,9 +836,9 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Cohort | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| ISRYAT | T1_358 | granier | 309 | -0.1293704 | -28.84138 | 0.1889870 | 42.13209 | 0.7138692 | 0.3538445 | 0.3064075 |
-| ISRYAT | T1_358 | sperry | 309 | -0.2432924 | -54.23876 | 0.2513558 | 56.03639 | 0.4099058 | -0.4042978 | 0.0775103 |
-| ISRYAT | T1_358 | sureau | 309 | -0.1433723 | -31.96293 | 0.2286875 | 50.98280 | 0.4347559 | -0.0224582 | 0.1607042 |
+| ISRYAT | T1_391 | granier | 309 | -0.1293704 | -28.84138 | 0.1889870 | 42.13209 | 0.7138692 | 0.3538445 | 0.3064075 |
+| ISRYAT | T1_391 | sperry | 309 | -0.2432924 | -54.23876 | 0.2513558 | 56.03639 | 0.4099058 | -0.4042978 | 0.0775103 |
+| ISRYAT | T1_391 | sureau | 309 | -0.1433723 | -31.96292 | 0.2286875 | 50.98280 | 0.4347559 | -0.0224582 | 0.1607041 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-336-1.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-336-2.png)
 
@@ -928,9 +928,9 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Cohort | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| MITRA | T1_397 | granier | 1060 | -0.6207926 | -59.95775 | 0.6332131 | 61.15734 | 0.8473664 | -1.1440275 | -0.6813127 |
-| MITRA | T1_397 | sperry | 1060 | -0.1918802 | -18.53228 | 0.2968685 | 28.67233 | 0.8986766 | 0.4070701 | 0.2117521 |
-| MITRA | T1_397 | sureau | 1060 | -0.2839823 | -27.42774 | 0.4363361 | 42.14246 | 0.8325488 | -0.1404814 | -0.1585633 |
+| MITRA | T1_431 | granier | 1060 | -0.6207926 | -59.95775 | 0.6332131 | 61.15734 | 0.8473664 | -1.1440275 | -0.6813127 |
+| MITRA | T1_431 | sperry | 1060 | -0.1918802 | -18.53228 | 0.2968685 | 28.67233 | 0.8986766 | 0.4070701 | 0.2117521 |
+| MITRA | T1_431 | sureau | 1060 | -0.2817111 | -27.20838 | 0.4357574 | 42.08657 | 0.8337063 | -0.1372899 | -0.1570268 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-373-1.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-373-2.png)
 
@@ -1021,9 +1021,9 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| PRADES | granier | 1219 | 0.0199586 | 10.475019 | 0.0301835 | 15.84142 | 0.9303086 | 0.7599263 | 0.4947706 |
-| PRADES | sperry | 1219 | 0.0148339 | 7.785388 | 0.0312449 | 16.39851 | 0.8838056 | 0.7359234 | 0.4770035 |
-| PRADES | sureau | 1219 | 0.0065667 | 3.446423 | 0.0226402 | 11.88242 | 0.9208780 | 0.8381908 | 0.6210347 |
+| PRADES | granier | 1219 | 0.0197937 | 10.388462 | 0.0300629 | 15.77815 | 0.9307095 | 0.7618726 | 0.4967886 |
+| PRADES | sperry | 1219 | -0.0103288 | -5.420946 | 0.0250003 | 13.12108 | 0.9099812 | 0.8070553 | 0.5815304 |
+| PRADES | sureau | 1219 | 0.0042544 | 2.232875 | 0.0224052 | 11.75909 | 0.9199922 | 0.8424277 | 0.6249682 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-409-1.png)
 
@@ -1033,12 +1033,12 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Cohort | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| PRADES | T1_363 | granier | 1157 | -0.0043746 | -1.665938 | 0.1270240 | 48.37381 | 0.7302004 | 0.4656068 | 0.3522200 |
-| PRADES | T1_363 | sperry | 1157 | 0.0421311 | 16.044542 | 0.1432898 | 54.56820 | 0.7415870 | 0.4591805 | 0.2692701 |
-| PRADES | T1_363 | sureau | 1157 | 0.0361113 | 13.752047 | 0.1359713 | 51.78116 | 0.7675229 | 0.3541442 | 0.3065917 |
-| PRADES | T2_397 | granier | 908 | 0.0721493 | 43.603566 | 0.0931496 | 56.29516 | 0.8183491 | -0.0170765 | 0.0808354 |
-| PRADES | T2_397 | sperry | 908 | 0.0914808 | 55.286598 | 0.1396746 | 84.41263 | 0.6229719 | -2.3696833 | -0.3782553 |
-| PRADES | T2_397 | sureau | 908 | 0.1190648 | 71.957031 | 0.1538703 | 92.99183 | 0.7275772 | -2.3070224 | -0.5183331 |
+| PRADES | T1_396 | granier | 1157 | -0.0006283 | -0.2392618 | 0.1282901 | 48.85597 | 0.7290643 | 0.4555556 | 0.3457632 |
+| PRADES | T1_396 | sperry | 1157 | 0.0213492 | 8.1302907 | 0.1404282 | 53.47846 | 0.7295948 | 0.4790616 | 0.2838629 |
+| PRADES | T1_396 | sureau | 1157 | 0.0348184 | 13.2596715 | 0.1363978 | 51.94356 | 0.7650504 | 0.3498242 | 0.3044169 |
+| PRADES | T2_431 | granier | 908 | 0.0711907 | 43.0242248 | 0.0924315 | 55.86115 | 0.8183738 | -0.0013280 | 0.0879218 |
+| PRADES | T2_431 | sperry | 908 | 0.1554434 | 93.9425385 | 0.2264016 | 136.82629 | 0.7037619 | -6.6352568 | -1.2340444 |
+| PRADES | T2_431 | sureau | 908 | 0.1260171 | 76.1587151 | 0.1589423 | 96.05709 | 0.7481035 | -2.5896668 | -0.5683814 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-416-1.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-416-2.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-416-3.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-416-4.png)
 
@@ -1046,13 +1046,13 @@ evaluation. The following sub-sections are reported for each stand:
 
 | Site | Cohort | WP | Mode | n | Bias | Bias.rel | MAE | MAE.rel | r | NSE | NSE.abs |
 |:---|:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|---:|
-| PRADES | T1_363 | Midday | sperry | 13 | 0.5885578 | 34.340919 | 0.5885578 | 34.34092 | 0.9121766 | -2.6417276 | -1.5323753 |
-| PRADES | T1_363 | Midday | sureau | 13 | 0.0888753 | 5.185659 | 0.3949806 | 23.04616 | 0.9029029 | -1.3152136 | -0.6994745 |
-| PRADES | T1_363 | Predawn | sperry | 13 | 0.4692731 | 39.229585 | 0.4692731 | 39.22959 | 0.9613028 | -0.3288866 | -0.3254942 |
-| PRADES | T1_363 | Predawn | sureau | 13 | -0.1631710 | -13.640521 | 0.4898085 | 40.94627 | 0.9320368 | -0.4516470 | -0.3834978 |
-| PRADES | T2_397 | Midday | sperry | 9 | 0.1122334 | 3.898389 | 1.5159695 | 52.65669 | 0.3250149 | -1.6220804 | -0.7821531 |
-| PRADES | T2_397 | Midday | sureau | 9 | 0.8945900 | 31.073284 | 1.1700434 | 40.64106 | 0.9454767 | -0.4202776 | -0.3754870 |
-| PRADES | T2_397 | Predawn | sperry | 9 | 0.2126902 | 10.068083 | 1.9255653 | 91.15016 | 0.2119137 | -2.5439148 | -1.1179864 |
-| PRADES | T2_397 | Predawn | sureau | 9 | 0.3476729 | 16.457734 | 0.9446796 | 44.71814 | 0.9387045 | 0.2572971 | -0.0390811 |
+| PRADES | T1_396 | Midday | sperry | 13 | 0.6068000 | 35.405302 | 0.6068000 | 35.40530 | 0.9340058 | -2.7778535 | -1.6108653 |
+| PRADES | T1_396 | Midday | sureau | 13 | 0.0790109 | 4.610095 | 0.3950797 | 23.05194 | 0.9060737 | -1.2890515 | -0.6999008 |
+| PRADES | T1_396 | Predawn | sperry | 13 | 0.4800099 | 40.127141 | 0.4800099 | 40.12714 | 0.9577229 | -0.3207430 | -0.3558209 |
+| PRADES | T1_396 | Predawn | sureau | 13 | -0.1758831 | -14.703205 | 0.4903177 | 40.98883 | 0.9342564 | -0.4560361 | -0.3849359 |
+| PRADES | T2_431 | Midday | sperry | 9 | -1.3108461 | -45.531800 | 1.7478669 | 60.71157 | 0.7199570 | -2.9471320 | -1.0547685 |
+| PRADES | T2_431 | Midday | sureau | 9 | 0.8629472 | 29.974181 | 1.1853819 | 41.17384 | 0.9463863 | -0.4116881 | -0.3935188 |
+| PRADES | T2_431 | Predawn | sperry | 9 | -1.5566010 | -73.684563 | 1.9838829 | 93.91074 | 0.7581399 | -3.3405642 | -1.1821317 |
+| PRADES | T2_431 | Predawn | sureau | 9 | 0.3103323 | 14.690150 | 0.9683908 | 45.84055 | 0.9426924 | 0.2519774 | -0.0651618 |
 
 ![](StandLevelEvaluation_files/figure-html/unnamed-chunk-421-1.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-421-2.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-421-3.png)![](StandLevelEvaluation_files/figure-html/unnamed-chunk-421-4.png)
