@@ -365,3 +365,42 @@ test_that("growth of resprouting trees is consistent between daily and subdaily 
   expect_lte(grow_day(FALSE, prop_LAI = 0.999)$LAI_ratio_end, 1 + 1e-6)
   expect_lte(grow_day(TRUE, prop_LAI = 0.999)$LAI_ratio_end, 1 + 1e-6)
 })
+
+test_that("stump reserves support the growth of resprouting trees",{
+  # Stump section increases storage capacity of resprouting trees only
+  L <- c(1000, 500)
+  V <- c(0.7, 0.3)
+  capacity <- function(SA, ...) carbon_sapwoodStarchCapacity(SA, 160, L, V, 0.7, 0.2, ...)
+  expect_gt(capacity(10, DBH = 1, N_resprouts = 15, DBH_stump = 15), capacity(10, DBH = 1, N_resprouts = 15))
+  expect_equal(capacity(10, DBH = 15, DBH_stump = 15), capacity(10))
+  # Sapwood area is used when larger than the stump section
+  expect_equal(capacity(200, DBH = 5, N_resprouts = 15, DBH_stump = 10), capacity(200, DBH = 5, N_resprouts = 15))
+  
+  f <- emptyforest(ntree = 2, addcolumns = c("DBHStump", "NResprouts"))
+  f$treeData$Species <- "Quercus pubescens"
+  f$treeData$N <- 700
+  f$treeData$DBH <- c(13, 1)
+  f$treeData$Height <- c(700, 160)
+  f$treeData$DBHStump <- c(NA, 13)
+  f$treeData$NResprouts <- c(NA, 20)
+  f$treeData$Z50 <- 300
+  f$treeData$Z95 <- 1500
+  x <- growthInput(f, examplesoil, SpParamsMED, control)
+  x$above$LAI_expanded[2] <- 0
+  # Resprouts produce leaves in the second year
+  meteo <- rbind(examplemeteo, examplemeteo[1:200,])
+  meteo$dates <- seq(as.Date("2001-01-01"), by = "day", length.out = nrow(meteo))
+  g <- growth(x, meteo, latitude = 41.82592, elevation = 100)
+  expect_gt(g$Plants$LAI[nrow(examplemeteo) + 200, 2], g$Plants$LAI[200, 2])
+  
+  # Biomass balance is closed when resprouts self-thin (winter days, without growth)
+  for(d in 1:5) {
+    ini <- carbon_carbonCompartments(x, "g_m2")$TotalBiomass[2]
+    n_ini <- x$above$N_resprouts[2]
+    gd <- growth_day(x, as.character(examplemeteo$dates[d]), unlist(examplemeteo[d,-1]),
+                     latitude = 41.82592, elevation = 100, slope = 0, aspect = 0)
+    expect_lt(x$above$N_resprouts[2], n_ini)
+    fin <- carbon_carbonCompartments(x, "g_m2")$TotalBiomass[2]
+    expect_lt(abs((fin - ini) - gd$PlantBiomassBalance$CohortBiomassBalance[2]), 1e-5)
+  }
+})

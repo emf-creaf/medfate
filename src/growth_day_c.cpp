@@ -1410,7 +1410,7 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
       Lj[l] = x.belowLayers.L(j,l);
     }
     double newVolumeSapwood = sapwoodStorageVolume_c(SA[j], H[j], Lj, Vj, WoodDensity[j], x.paramsAnatomy.conduit2sapwood[j], 
-                                                     x.above.DBH[j], x.above.N_resprouts[j]);
+                                                     x.above.DBH[j], x.above.N_resprouts[j], x.above.DBH_stump[j]);
     double newVolumeLeaves = leafStorageVolume_c(LAI_expanded[j],  N[j], SLA[j], LeafDensity[j]);
     if(newVolumeLeaves > 0.0) {
       sugarLeaf[j] = std::max(0.0, sugarLeaf[j]*(Volume_leaves[j]/newVolumeLeaves));
@@ -1624,7 +1624,6 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
               // Rcpp::Rcout << Nr_new<<"\n";
               double f = (Nr - Nr_new)/Nr; // Fraction of stems lost
               double N_surv = N[j] - Ndead_day; // Stumps that remain alive
-              CarbonCompartments& ccIni = GROWTHcomm.initialFinalCC.ccIni_g_ind;
               std::vector<double> Lj(nlayers), Vj(nlayers);
               for(int l=0;l<nlayers;l++) {
                 Lj[l] = x.belowLayers.L(j,l);
@@ -1641,7 +1640,14 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
               addCoarseRootLitter_c(x.cohorts.SpeciesName[j], (N_surv/10000.0)*belowWoodLoss*x.paramsGrowth.WoodC[j], x.internalLitter);
               // Biomass of lost stems (g dry / ind), for the plant biomass balance 
               // (leaves and twigs of lost stems are not included because they remain in the cohort as dead leaves)
-              ResproutThinningLoss[j] = f*(AbovegroundWoodBiomass[j] + ccIni.FineRootBiomass[j] + ccIni.LabileBiomass[j]) + belowWoodLoss;
+              // Labile carbon is lost with the storage volume of lost stems and their leaves, but stump reserves are kept
+              double storageBefore = sapwoodStorageVolume_c(SA[j], H[j], Lj, Vj, WoodDensity[j], x.paramsAnatomy.conduit2sapwood[j], 
+                                                            DBH[j], Nr, x.above.DBH_stump[j]);
+              double storageAfter = sapwoodStorageVolume_c(SA[j]*(1.0 - f), H[j], Lj, Vj, WoodDensity[j], x.paramsAnatomy.conduit2sapwood[j], 
+                                                           DBH[j], Nr_new, x.above.DBH_stump[j]);
+              double labileLoss = glucoseMolarMass*((sugarSapwood[j] + starchSapwood[j])*(storageBefore - storageAfter) + 
+                                                    (sugarLeaf[j] + starchLeaf[j])*f*leafStorageVolume_c(LAI_expanded[j], N[j], SLA[j], LeafDensity[j]));
+              ResproutThinningLoss[j] = f*(AbovegroundWoodBiomass[j] + fineRootBiomass[j]) + labileLoss + belowWoodLoss;
               // Aboveground wood of lost stems goes to standing deadwood (g C / m2)
               double stem_wood_C = (N_surv/10000.0)*f*AbovegroundWoodBiomass[j]*x.paramsGrowth.WoodC[j];
               if(!std::isnan(stem_wood_C)) {

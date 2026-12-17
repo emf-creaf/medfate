@@ -228,7 +228,7 @@ r_lai <- recovery_year(august_df, "Thinned, resprouting", "LAI", thinning_step)
 txt <- function(r) if (is.na(r)) "is not recovered during the simulation" else paste("is recovered after", r, "years")
 ```
 
-With resprouting, August LAI increases fast during the first three years, because the established root system of stumps supports a fast development of leaf area, and slowly afterwards, because resprouting vigour was limited by the shade of remaining trees. The value before thinning `r txt(r_lai)`. Without resprouting, it reaches `r round(value_at(august_df, "Thinned, no resprouting", n_years, "LAI"), 1)` at the end of the simulation, compared to `r round(value_at(august_df, "Thinned, no resprouting", thinning_step, "LAI"), 1)` before thinning.
+With resprouting, August LAI increases fast during the first two years, because the established root system and the starch reserves of stumps support a fast development of leaf area, and slowly afterwards, because resprouting vigour was limited by the shade of remaining trees. The value before thinning `r txt(r_lai)`. Without resprouting, it reaches `r round(value_at(august_df, "Thinned, no resprouting", n_years, "LAI"), 1)` at the end of the simulation, compared to `r round(value_at(august_df, "Thinned, no resprouting", thinning_step, "LAI"), 1)` before thinning.
 
 Daily values show the years around the intervention in more detail:
 
@@ -243,7 +243,7 @@ ggplot(daily_zoom, aes(Date, LAI, colour = Scenario)) +
   labs(x = NULL, y = expression("Daily LAI "(m^2 %.% m^-2))) + theme_report
 ```
 
-Thinning removes half of the LAI at the end of the year. Resprouts start without leaves and develop most of their leaf area during the first three growing seasons.
+Thinning removes half of the LAI at the end of the year. Resprouts start without leaves and develop most of their leaf area during the first two growing seasons.
 
 ### Stem density
 
@@ -356,4 +356,4 @@ These simulations illustrate the behaviour of the model and are not a prediction
 + Weather is the same every year, without extreme droughts or climate change.
 + Recruitment from seeds is deactivated.
 + The browsing of resprouts is not considered, nor is the selection of resprouts, a common practice in coppices.
-+ The fast recovery of LAI results from allowing stumps to support the leaf area of a tree of the stump diameter. It should be compared with observations before drawing conclusions on management.
++ The fast recovery of LAI results from allowing stumps to support the leaf area of a tree of the stump diameter, and to store starch in their whole section. It should be compared with observations before drawing conclusions on management.

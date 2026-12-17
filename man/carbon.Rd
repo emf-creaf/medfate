@@ -60,7 +60,8 @@ carbon_sapwoodStarchCapacity(
   woodDensity,
   conduit2sapwood,
   DBH = NA_real_,
-  N_resprouts = NA_real_
+  N_resprouts = NA_real_,
+  DBH_stump = NA_real_
 )
 
 carbon_carbonCompartments(x, biomassUnits = "g_m2")
@@ -113,7 +114,7 @@ carbon_abovegroundHeartwoodStructuralBiomass(
 \item{N_resprouts}{Number of resprout stems per individual (stump) of resprouting trees. \code{NA} for non-resprouting trees (a single stem is assumed).
 When not missing, aboveground sapwood area is limited by the sum of cross-sectional areas of resprouts.}
 
-\item{DBH_stump}{Stump diameter (cm) of resprouting trees, used for the belowground wood section. \code{NA} for non-resprouting trees (\code{DBH} is used instead).}
+\item{DBH_stump}{Stump diameter (cm) of resprouting trees, used for the belowground wood section and the belowground storage volume. \code{NA} for non-resprouting trees (\code{DBH} is used instead).}
 
 \item{conduit2sapwood}{Proportion of sapwood corresponding to conducive elements (vessels or tracheids) as opposed to parenchymatic tissue.}
 
@@ -146,7 +147,7 @@ Values returned for each function are:
 \itemize{
 \item{\code{carbon_leafStarchCapacity}: Capacity of storing starch in the leaf compartment (mol gluc/ind.).}
 \item{\code{carbon_leafStructuralBiomass}: Leaf structural biomass (g dry/ind.)}
-\item{\code{carbon_sapwoodStarchCapacity}: Capacity of storing starch in the sapwood compartment (mol gluc/ind.).}
+\item{\code{carbon_sapwoodStarchCapacity}: Capacity of storing starch in the sapwood compartment (mol gluc/ind.). For resprouting trees (i.e. when both \code{DBH_stump} and \code{N_resprouts} are not missing), the belowground part is at least that of the stump section.}
 \item{\code{carbon_sapwoodStructuralBiomass}: Sapwood structural biomass (g dry/ind.)}
 \item{\code{carbon_sapwoodStructuralLivingBiomass}: Living sapwood (parenchyma) structural biomass (g dry/ind.)}
 \item{\code{carbon_sugarConcentration}: Sugar concentration (mol gluc/l)}

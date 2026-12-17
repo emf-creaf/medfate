@@ -95,9 +95,9 @@ double heartwoodStructuralBiomass_c(double DBH, double SA, double H, const std::
                                     double woodDensity, double DBH_stump, double N_resprouts);
 
 double sapwoodStorageVolume_c(double SA, double H, const std::vector<double>& L, const std::vector<double>& V, 
-                            double woodDensity, double conduit2sapwood, double DBH, double N_resprouts);
+                            double woodDensity, double conduit2sapwood, double DBH, double N_resprouts, double DBH_stump);
 double sapwoodStarchCapacity_c(double SA, double H, const std::vector<double>& L, const std::vector<double>& V, 
-                             double woodDensity, double conduit2sapwood, double DBH, double N_resprouts);
+                             double woodDensity, double conduit2sapwood, double DBH, double N_resprouts, double DBH_stump);
 
 double sugarStarchDynamicsLeaf_c(double sugarConc, double starchConc, double eqSugarConc);
 double sugarStarchDynamicsStem_c(double sugarConc, double starchConc, double eqSugarConc);

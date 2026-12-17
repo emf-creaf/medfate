@@ -40,7 +40,7 @@ double sugarStarchDynamics_c(double sugarConc, double starchConc,
 //' @param LAI Leaf area index.
 //' @param N Density (ind·ha-1).
 //' @param DBH Tree diameter (cm). For resprouting trees, diameter of each resprout stem.
-//' @param DBH_stump Stump diameter (cm) of resprouting trees, used for the belowground wood section. \code{NA} for non-resprouting trees (\code{DBH} is used instead).
+//' @param DBH_stump Stump diameter (cm) of resprouting trees, used for the belowground wood section and the belowground storage volume. \code{NA} for non-resprouting trees (\code{DBH} is used instead).
 //' @param N_resprouts Number of resprout stems per individual (stump) of resprouting trees. \code{NA} for non-resprouting trees (a single stem is assumed). 
 //' When not missing, aboveground sapwood area is limited by the sum of cross-sectional areas of resprouts.
 //' @param SLA Specific leaf area (mm2/mg = m2/kg).
@@ -62,7 +62,7 @@ double sugarStarchDynamics_c(double sugarConc, double starchConc,
 //' \itemize{
 //'   \item{\code{carbon_leafStarchCapacity}: Capacity of storing starch in the leaf compartment (mol gluc/ind.).}
 //'   \item{\code{carbon_leafStructuralBiomass}: Leaf structural biomass (g dry/ind.)}
-//'   \item{\code{carbon_sapwoodStarchCapacity}: Capacity of storing starch in the sapwood compartment (mol gluc/ind.).}
+//'   \item{\code{carbon_sapwoodStarchCapacity}: Capacity of storing starch in the sapwood compartment (mol gluc/ind.). For resprouting trees (i.e. when both \code{DBH_stump} and \code{N_resprouts} are not missing), the belowground part is at least that of the stump section.}
 //'   \item{\code{carbon_sapwoodStructuralBiomass}: Sapwood structural biomass (g dry/ind.)}
 //'   \item{\code{carbon_sapwoodStructuralLivingBiomass}: Living sapwood (parenchyma) structural biomass (g dry/ind.)}
 //'   \item{\code{carbon_sugarConcentration}: Sugar concentration (mol gluc/l)}
@@ -307,12 +307,18 @@ double heartwoodVolume(double DBH, double SA, double H, const std::vector<double
  *  H - cm
  *  Z - mm
  *  woodDensity - g/cm3
+ *  
+ * For resprouting trees (DBH_stump and N_resprouts not NA), reserves are stored in the whole stump section 
+ * belowground, if larger than the sapwood area of resprouts.
  */
 double sapwoodStorageVolume_c(double SA, double H, const std::vector<double>& L, const std::vector<double>& V, 
                             double woodDensity, double conduit2sapwood,
-                            double DBH, double N_resprouts) { 
+                            double DBH, double N_resprouts, double DBH_stump) { 
   double woodPorosity = (1.0- (woodDensity/1.54));
-  return((1.0 - conduit2sapwood)*sapwoodVolume_c(SA,H,L,V, DBH, N_resprouts)*woodPorosity);
+  double SAbelow = SA;
+  if(!std::isnan(DBH_stump) && !std::isnan(N_resprouts)) SAbelow = std::max(SA, pow(DBH_stump/2.0, 2.0)*M_PI);
+  double volume = abovegroundSapwoodVolume_c(SA, H, DBH, N_resprouts) + belowgroundSapwoodVolume_c(SAbelow, L, V);
+  return((1.0 - conduit2sapwood)*volume*woodPorosity);
 }
 
 
@@ -377,8 +383,8 @@ double heartwoodStructuralBiomass_c(double DBH, double SA, double H, const std::
  *  woodDensity - g/cm3
  */
 double sapwoodStarchCapacity_c(double SA, double H, const std::vector<double>& L, const std::vector<double>& V, 
-                               double woodDensity, double conduit2sapwood, double DBH, double N_resprouts) {
-  return(0.5*1000.0*sapwoodStorageVolume_c(SA,H,L,V,woodDensity,conduit2sapwood, DBH, N_resprouts)*starchDensity/starchMolarMass);
+                               double woodDensity, double conduit2sapwood, double DBH, double N_resprouts, double DBH_stump) {
+  return(0.5*1000.0*sapwoodStorageVolume_c(SA,H,L,V,woodDensity,conduit2sapwood, DBH, N_resprouts, DBH_stump)*starchDensity/starchMolarMass);
 }
 
 
@@ -438,9 +444,9 @@ void fillCarbonCompartments_c(CarbonCompartments& cc, ModelInput& x, const std::
       cc.HeartwoodStructuralBiomass[j] = 0.0;
     }
     cc.LeafStorageVolume[j] = leafStorageVolume_c(LAI_expanded[j],  N[j], SLA[j], LeafDensity[j]);
-    cc.SapwoodStorageVolume[j] = sapwoodStorageVolume_c(SA[j], H[j], Lj, Vj, WoodDensity[j], conduit2sapwood[j], DBH[j], N_resprouts[j]);
+    cc.SapwoodStorageVolume[j] = sapwoodStorageVolume_c(SA[j], H[j], Lj, Vj, WoodDensity[j], conduit2sapwood[j], DBH[j], N_resprouts[j], DBH_stump[j]);
     cc.LeafStarchCapacity[j] = leafStarchCapacity_c(LAI_expanded[j],  N[j], SLA[j], LeafDensity[j]);
-    cc.SapwoodStarchCapacity[j] =  sapwoodStarchCapacity_c(SA[j], H[j], Lj, Vj, WoodDensity[j], conduit2sapwood[j], DBH[j], N_resprouts[j]);
+    cc.SapwoodStarchCapacity[j] =  sapwoodStarchCapacity_c(SA[j], H[j], Lj, Vj, WoodDensity[j], conduit2sapwood[j], DBH[j], N_resprouts[j], DBH_stump[j]);
     cc.LeafStarchMaximumConcentration[j] = cc.LeafStarchCapacity[j]/cc.LeafStorageVolume[j];
     cc.SapwoodStarchMaximumConcentration[j] = cc.SapwoodStarchCapacity[j]/cc.SapwoodStorageVolume[j];
     if(cc.LeafStorageVolume[j]==0.0) cc.LeafStarchMaximumConcentration[j] = 0.0;

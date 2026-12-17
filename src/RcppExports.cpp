@@ -373,8 +373,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // sapwoodStarchCapacity
-double sapwoodStarchCapacity(double SA, double H, NumericVector L, NumericVector V, double woodDensity, double conduit2sapwood, double DBH, double N_resprouts);
-RcppExport SEXP _medfate_sapwoodStarchCapacity(SEXP SASEXP, SEXP HSEXP, SEXP LSEXP, SEXP VSEXP, SEXP woodDensitySEXP, SEXP conduit2sapwoodSEXP, SEXP DBHSEXP, SEXP N_resproutsSEXP) {
+double sapwoodStarchCapacity(double SA, double H, NumericVector L, NumericVector V, double woodDensity, double conduit2sapwood, double DBH, double N_resprouts, double DBH_stump);
+RcppExport SEXP _medfate_sapwoodStarchCapacity(SEXP SASEXP, SEXP HSEXP, SEXP LSEXP, SEXP VSEXP, SEXP woodDensitySEXP, SEXP conduit2sapwoodSEXP, SEXP DBHSEXP, SEXP N_resproutsSEXP, SEXP DBH_stumpSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -386,7 +386,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type conduit2sapwood(conduit2sapwoodSEXP);
     Rcpp::traits::input_parameter< double >::type DBH(DBHSEXP);
     Rcpp::traits::input_parameter< double >::type N_resprouts(N_resproutsSEXP);
-    rcpp_result_gen = Rcpp::wrap(sapwoodStarchCapacity(SA, H, L, V, woodDensity, conduit2sapwood, DBH, N_resprouts));
+    Rcpp::traits::input_parameter< double >::type DBH_stump(DBH_stumpSEXP);
+    rcpp_result_gen = Rcpp::wrap(sapwoodStarchCapacity(SA, H, L, V, woodDensity, conduit2sapwood, DBH, N_resprouts, DBH_stump));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -6139,7 +6140,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_medfate_sapwoodStructuralBiomass", (DL_FUNC) &_medfate_sapwoodStructuralBiomass, 7},
     {"_medfate_belowgroundHeartwoodStructuralBiomass", (DL_FUNC) &_medfate_belowgroundHeartwoodStructuralBiomass, 6},
     {"_medfate_heartwoodStructuralBiomass", (DL_FUNC) &_medfate_heartwoodStructuralBiomass, 8},
-    {"_medfate_sapwoodStarchCapacity", (DL_FUNC) &_medfate_sapwoodStarchCapacity, 8},
+    {"_medfate_sapwoodStarchCapacity", (DL_FUNC) &_medfate_sapwoodStarchCapacity, 9},
     {"_medfate_carbonCompartments", (DL_FUNC) &_medfate_carbonCompartments, 2},
     {"_medfate_sugarStarchDynamicsLeaf_c", (DL_FUNC) &_medfate_sugarStarchDynamicsLeaf_c, 3},
     {"_medfate_sugarStarchDynamicsStem_c", (DL_FUNC) &_medfate_sugarStarchDynamicsStem_c, 3},

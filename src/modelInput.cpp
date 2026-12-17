@@ -1105,6 +1105,8 @@ DataFrame internalCarbonDataFrame(DataFrame above,
   NumericVector SA = above["SA"];
   NumericVector N_resprouts(numCohorts, NA_REAL);
   if(above.containsElementNamed("N_resprouts")) N_resprouts = above["N_resprouts"];
+  NumericVector DBH_stump(numCohorts, NA_REAL);
+  if(above.containsElementNamed("DBH_stump")) DBH_stump = above["DBH_stump"];
 
   // NumericVector sugar(numCohorts,0.0);
   // NumericVector starch(numCohorts,0.0);
@@ -1115,11 +1117,11 @@ DataFrame internalCarbonDataFrame(DataFrame above,
   // NumericVector longtermStorage(numCohorts,0.0);
   for(int c=0;c<numCohorts;c++){
     double lvol = leafStorageVolume_c(LAI_expanded[c],  N[c], SLA[c], LeafDensity[c]);
-    double svol = sapwoodStorageVolume(SA[c], H[c], L(c,_), V(c,_),WoodDensity[c], conduit2sapwood[c], DBH[c], N_resprouts[c]);
+    double svol = sapwoodStorageVolume(SA[c], H[c], L(c,_), V(c,_),WoodDensity[c], conduit2sapwood[c], DBH[c], N_resprouts[c], DBH_stump[c]);
     
     // 70% in starch storage for sapwood and 1% in leaves
     if(LAI_expanded[c]>0.0) starchLeaf[c] = (0.01/(lvol))*leafStarchCapacity_c(LAI_expanded[c], N[c], SLA[c], LeafDensity[c]);
-    starchSapwood[c] = (0.7/(svol))*sapwoodStarchCapacity(SA[c], H[c], L(c,_), V(c,_), WoodDensity[c], conduit2sapwood[c], DBH[c], N_resprouts[c]);
+    starchSapwood[c] = (0.7/(svol))*sapwoodStarchCapacity(SA[c], H[c], L(c,_), V(c,_), WoodDensity[c], conduit2sapwood[c], DBH[c], N_resprouts[c], DBH_stump[c]);
     // starch[c] = starchLeaf[c]+starchSapwood[c];
     
     //Sugar storage from PI0
