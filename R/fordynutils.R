@@ -120,6 +120,7 @@
   for(v in c("leafAreaTarget", "leafAreaPreformed", "leafAreaSenescence", "sapwoodAreaTarget", "fineRootBiomassTarget")) {
     if(v %in% names(xo$internalAllocation)) xo$internalAllocation[[v]][iconv] <- xo$internalAllocation[[v]][iconv]/nr
   }
+  if("resproutingVigour" %in% names(xo$internalAllocation)) xo$internalAllocation$resproutingVigour[iconv] <- 1
   return(list(forest = forest, xo = xo))
 }
 .nextYearForest<-function(forest, xo, SpParams, control,
@@ -132,6 +133,12 @@
   planted_forest <- .checkForestColumns(planted_forest)
   recr_forest <- .checkForestColumns(recr_forest)
   resp_forest <- .checkForestColumns(resp_forest)
+  
+  #Vigour of new resprouting cohorts: square root of the proportion of PAR reaching the ground under remaining plants
+  resprouting_vigour <- 1
+  if((nrow(resp_forest$treeData) > 0) && ((nrow(forest$treeData) + nrow(forest$shrubData)) > 0)) {
+    resprouting_vigour <- sqrt(light_PARground(forest, SpParams)/100)
+  }
   
   #Determine offsets
   treeOffset <- 0
@@ -341,14 +348,26 @@
   xi$internalCarbon[repl_vec,] <- xo$internalCarbon[sel_vec,, drop=FALSE]
   xi$internalAllocation[repl_vec,] <- xo$internalAllocation[sel_vec,, drop=FALSE]
   
+  # 5.3 Set vigour of new resprouting trees (the last ones among trees)
+  ntree <- nrow(forest$treeData)
+  if(nrow(resp_forest$treeData) > 0) {
+    xi$internalAllocation$resproutingVigour[(ntree - nrow(resp_forest$treeData) + 1):ntree] <- resprouting_vigour
+  }
+  
   # This causes loss of cohort identity and reinitizalization of vegetation state variables
   # except for cohorts with ObsID when control variable 'keepCohortsWithObsID = TRUE'
   if(control$dynamicallyMergeCohorts) {
-    merged_forest <- forest_mergeTrees(forest, byDBHclass = TRUE, keepCohortsWithObsID = control$keepCohortsWithObsID)
+    merged_forest <- forest
+    merged_forest$treeData$ResproutingVigour <- xi$internalAllocation$resproutingVigour[seq_len(ntree)]
+    merged_forest <- forest_mergeTrees(merged_forest, byDBHclass = TRUE, keepCohortsWithObsID = control$keepCohortsWithObsID)
     merged_forest <- forest_mergeShrubs(merged_forest, byHeightclass = TRUE, keepCohortsWithObsID = control$keepCohortsWithObsID)
+    merged_vigour <- merged_forest$treeData$ResproutingVigour
+    merged_forest$treeData$ResproutingVigour <- NULL
     # Only replace growth input if merging caused a reduction in woody cohorts
     if((nrow(merged_forest$treeData) < nrow(forest$treeData)) || (nrow(merged_forest$shrubData) < nrow(forest$shrubData))) {
       xi_merged <- growthInput(merged_forest, xo$soil, SpParams, control)
+      # Resprouting vigour cannot be initialized from the forest object
+      xi_merged$internalAllocation$resproutingVigour[seq_along(merged_vigour)] <- merged_vigour
       if(control$keepCohortsWithObsID && ("ObsID" %in% names(xi$above))) { # Try to copy values from spared cohorts into new growth input
         # Determine sel_vec for spared cohorts
         sel_vec <- rep(FALSE, nrow(xi$above))

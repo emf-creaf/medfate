@@ -517,6 +517,11 @@ ModelInput::ModelInput(Rcpp::List x) : WaterBalanceModelInput(x){
     internalAllocation.sapwoodAreaTarget = Rcpp::as< std::vector<double> >(internalAllocationDF["sapwoodAreaTarget"]);
     internalAllocation.fineRootBiomassTarget = Rcpp::as< std::vector<double> >(internalAllocationDF["fineRootBiomassTarget"]);
     if(internalAllocationDF.containsElementNamed("crownBudPercent")) internalAllocation.crownBudPercent = Rcpp::as< std::vector<double> >(internalAllocationDF["crownBudPercent"]);
+    if(internalAllocationDF.containsElementNamed("resproutingVigour")) {
+      internalAllocation.resproutingVigour = Rcpp::as< std::vector<double> >(internalAllocationDF["resproutingVigour"]);
+    } else {
+      internalAllocation.resproutingVigour = std::vector<double>(internalAllocationDF.nrow(), 1.0);
+    }
   }
   
   //Internal snag variables

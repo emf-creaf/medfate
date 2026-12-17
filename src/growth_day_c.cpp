@@ -416,9 +416,10 @@ void updateStructuralVariables_c(ModelInput& x,
       if(!std::isnan(DBH[j]) && N[j]>0.0) {
         double stemsPerInd = Nstems[j]/N[j]; // Number of stems per individual (N_resprouts for resprouting trees, 1 otherwise)
         double leafBiomassNoComp = stemsPerInd*Afbt[j]*pow(std::min(100.0,DBH[j]), Bfbt[j])*exp(-0.0001*std::min(10000.0,Nstems[j]));//Correct for high density packing (per individual)
-        // For resprouting trees, the established root system can support the crown of a tree with the stump diameter
+        // For resprouting trees, the established root system can support the crown of a tree with the stump diameter, 
+        // if resprouting vigour was not limited by shading when resprouts appeared
         if(!std::isnan(x.above.DBH_stump[j]) && !std::isnan(x.above.N_resprouts[j])) {
-          double leafBiomassStump = Afbt[j]*pow(std::min(100.0,x.above.DBH_stump[j]), Bfbt[j])*exp(-0.0001*std::min(10000.0,N[j]));
+          double leafBiomassStump = x.internalAllocation.resproutingVigour[j]*Afbt[j]*pow(std::min(100.0,x.above.DBH_stump[j]), Bfbt[j])*exp(-0.0001*std::min(10000.0,N[j]));
           leafBiomassNoComp = std::max(leafBiomassNoComp, leafBiomassStump);
         }
         LAI_nocomp[j] = x.paramsAnatomy.SLA[j]*leafBiomassNoComp*N[j]/10000.0; //LAI without competition effect
@@ -924,9 +925,9 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
           double deltaSAsink = NA_REAL;
           
           if(!std::isnan(DBH[j])) { //Trees
-            // For resprouting trees, the stump diameter replaces DBH in determining cambium growth capacity
+            // For resprouting trees, the stump diameter (limited by resprouting vigour) replaces DBH in determining cambium growth capacity
             double DBHcambium = DBH[j];
-            if(isResprout) DBHcambium = x.above.DBH_stump[j];
+            if(isResprout) DBHcambium = std::max(DBH[j], x.internalAllocation.resproutingVigour[j]*x.above.DBH_stump[j]);
             deltaSAsink = (3.141592*DBHcambium*x.paramsGrowth.RGRcambiummax[j]*(rcambiumcell/rcellmax));
             if(!sinkLimitation) deltaSAsink = 3.141592*DBHcambium*x.paramsGrowth.RGRcambiummax[j]; //Deactivates temperature and turgor limitation
           } else { // Shrubs
@@ -1612,9 +1613,9 @@ void growthDay_private_c(GROWTH_RESULT& GROWTHres, GROWTHCommunicationStructures
           bool isResprout = !std::isnan(x.above.DBH_stump[j]) && !std::isnan(x.above.N_resprouts[j]);
           if(isResprout) {
             // Self-thinning of resprouts: the number of resprouts per stump decreases towards the ratio between 
-            // stump diameter and resprout DBH (DBH_stump/DBH), until one when DBH reaches DBH_stump
+            // stump diameter and resprout DBH (DBH_stump/DBH) multiplied by resprouting vigour, until one stem remains
             double Nr = x.above.N_resprouts[j];
-            double Nr_target = std::max(1.0, pow(x.above.DBH_stump[j]/DBH[j], 1.0));
+            double Nr_target = std::max(1.0, x.internalAllocation.resproutingVigour[j]*x.above.DBH_stump[j]/DBH[j]);
             if(Nr > Nr_target) {
               double Nr_new = Nr - std::min(Nr - Nr_target, 0.01*Nr); //A maximum of 1% per day, to avoid massive self-thinning
               

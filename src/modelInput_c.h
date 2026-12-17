@@ -308,6 +308,7 @@ struct InternalAllocation {
   std::vector<double> sapwoodAreaTarget;
   std::vector<double> fineRootBiomassTarget;
   std::vector<double> crownBudPercent;
+  std::vector<double> resproutingVigour;
 };
 
 struct InternalSnags {

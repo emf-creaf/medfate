@@ -25,7 +25,7 @@
 #' but not after carbon starvation or baseline mortality (unspecific mortality causes). 
 #' Resprouting tree cohorts have a density (\code{N}) equal to the number of surviving stumps, a stump diameter (\code{DBHStump}) equal to the diameter of 
 #' the dead or cut trees (or their stump diameter, if they were already resprouts) and a number of resprouts per stump (\code{NResprouts}) that is proportional to stump perimeter 
-#' (with a maximum given by control parameter \code{maxResproutsPerStump}) and to the percentage of photosynthetically active radiation (PAR) reaching the ground 
+#' (with a maximum given by control parameter \code{maxResproutsPerStump}) and to the square root of the proportion of photosynthetically active radiation (PAR) reaching the ground 
 #' under the remaining plants (see \code{\link{light_PARground}}), with a minimum of one resprout per stump. 
 #' Resprout diameter is given by \code{RecrTreeDBH} and resprout height is the product of resprout diameter and a height-to-diameter ratio of 160 (for all species).}
 #' }
@@ -432,11 +432,11 @@ regeneration_resprouting <- function(forest, internalMortality, SpParams, contro
     PARperc <- 100
   }
   # Number of resprouts per stump: resprouting vigor depends on cm of stump perimeter (at most control$maxResproutsPerStump) 
-  # and decreases with shading by remaining plants, with at least one resprout per stump
+  # and decreases with shading by remaining plants (square root of the proportion of PAR at the ground), with at least one resprout per stump
   maxResproutsPerStump <- control$maxResproutsPerStump
   if(is.null(maxResproutsPerStump)) maxResproutsPerStump <- 100 # Control lists from previous versions
   N_resprouts <- pmin(maxResproutsPerStump, 2.0*pi*(DBH_stump/2)*1.82)
-  N_resprouts <- pmax(1, N_resprouts*(PARperc/100))
+  N_resprouts <- pmax(1, N_resprouts*sqrt(PARperc/100))
   
   # Surviving stumps after mortality (fire + dessication)
   N_resprouting_stumps <- internalMortality$N_resprouting_stumps

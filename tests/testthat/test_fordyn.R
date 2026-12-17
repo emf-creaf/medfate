@@ -207,9 +207,9 @@ test_that("number of resprouts per stump decreases with shading by remaining pla
   unshaded <- pi*exampleforest$treeData$DBH[2]*1.82
   # No remaining plants: stumps are not shaded
   expect_equal(resprout(f_open)$NResprouts, unshaded)
-  # Remaining plants: proportional to PAR at the ground
+  # Remaining plants: proportional to the square root of PAR at the ground
   expect_equal(resprout(exampleforest)$NResprouts, 
-               unshaded*light_PARground(exampleforest, SpParamsMED)/100)
+               unshaded*sqrt(light_PARground(exampleforest, SpParamsMED)/100))
   expect_lt(resprout(f_dense)$NResprouts, resprout(exampleforest)$NResprouts)
   # The density of stumps does not depend on shading
   expect_equal(resprout(f_dense)$N, resprout(f_open)$N)
@@ -218,8 +218,110 @@ test_that("number of resprouts per stump decreases with shading by remaining pla
   control_max$maxResproutsPerStump <- 10
   expect_equal(resprout(f_open, control_max)$NResprouts, 10)
   expect_equal(resprout(exampleforest, control_max)$NResprouts, 
-               max(1, 10*light_PARground(exampleforest, SpParamsMED)/100))
-  control_max$maxResproutsPerStump <- 2
-  expect_lt(2*light_PARground(f_dense, SpParamsMED)/100, 1)
+               max(1, 10*sqrt(light_PARground(exampleforest, SpParamsMED)/100)))
+  control_max$maxResproutsPerStump <- 1.5
+  expect_lt(1.5*sqrt(light_PARground(f_dense, SpParamsMED)/100), 1)
   expect_equal(resprout(f_dense, control_max)$NResprouts, 1)
+})
+
+# Cuts half of the trees with DBH > 5 cm every year
+cut_half_large <- function(x, args, verbose = FALSE) {
+  list(action = "thinning", N_tree_cut = ifelse(x$treeData$DBH > 5, x$treeData$N*0.5, 0),
+       Cover_shrub_cut = rep(0, nrow(x$shrubData)),
+       planted_forest = emptyforest(), management_args = args)
+}
+
+test_that("resprouting vigour is the square root of the proportion of light at the creation of resprouting cohorts",{
+  control_resp <- control
+  control_resp$allowRecruitment <- FALSE
+  control_resp$dynamicallyMergeCohorts <- FALSE
+  run <- function(ctl) fordyn(exampleforest, examplesoil, SpParamsMED, meteo_01_02[c(1:10, 366:375),], ctl,
+                              latitude = 41.82592, elevation = 100, management_function = cut_half_large)
+  fd <- run(control_resp)
+  # First cut
+  x1 <- fd$GrowthResults[[2]]$growthInput
+  isResprout <- !is.na(x1$above$DBH_stump)
+  expect_equal(sum(isResprout), 1)
+  f <- exampleforest
+  f$treeData[, c("N", "DBH", "Height")] <- x1$above[1:2, c("N", "DBH", "H")]
+  f$shrubData[, c("Cover", "Height")] <- x1$above[nrow(x1$above), c("Cover", "H")]
+  expect_equal(x1$internalAllocation$resproutingVigour[isResprout], sqrt(light_PARground(f, SpParamsMED)/100), tolerance = 1e-3)
+  expect_true(all(x1$internalAllocation$resproutingVigour[!isResprout] == 1))
+  # Second cut: the previous cohort keeps its vigour, the new one has more light
+  x2 <- fd$NextInputObject
+  resp <- which(!is.na(x2$above$DBH_stump))
+  vigour <- x2$internalAllocation$resproutingVigour[resp]
+  expect_length(vigour, 2)
+  expect_equal(vigour[1], x1$internalAllocation$resproutingVigour[isResprout])
+  expect_gt(vigour[2], vigour[1])
+  # When resprouting cohorts are merged, vigour is averaged using stump density
+  control_resp$dynamicallyMergeCohorts <- TRUE
+  x2m <- run(control_resp)$NextInputObject
+  respm <- which(!is.na(x2m$above$DBH_stump))
+  expect_length(respm, 1)
+  expect_equal(x2m$internalAllocation$resproutingVigour[respm], weighted.mean(vigour, x2$above$N[resp]))
+  expect_false("ResproutingVigour" %in% names(run(control_resp)$NextForestObject$treeData))
+})
+
+test_that("resprouting vigour limits leaf area target and resprout number in growth",{
+  f <- emptyforest(ntree = 2, addcolumns = c("DBHStump", "NResprouts"))
+  f$treeData$Species <- "Quercus ilex"
+  f$treeData$N <- c(300, 500)
+  f$treeData$DBH <- c(20, 1)
+  f$treeData$Height <- c(900, 160)
+  f$treeData$DBHStump <- c(NA, 15)
+  f$treeData$NResprouts <- c(NA, 15)
+  f$treeData$Z50 <- 300
+  f$treeData$Z95 <- 1500
+  x <- growthInput(f, examplesoil, SpParamsMED, control)
+  expect_equal(x$internalAllocation$resproutingVigour, c(1, 1))
+  run <- function(x, days = 1:2) growth(x, examplemeteo[days,], latitude = 41.82592, elevation = 100)$growthOutput
+  x_low <- x
+  x_low$internalAllocation$resproutingVigour <- c(1, 0.5)
+  full <- run(x)
+  low <- run(x_low)
+  expect_equal(low$internalAllocation$leafAreaTarget[2]/full$internalAllocation$leafAreaTarget[2], 0.5, tolerance = 1e-2)
+  expect_equal(low$internalAllocation$leafAreaTarget[1], full$internalAllocation$leafAreaTarget[1], tolerance = 1e-3)
+  expect_equal(low$internalAllocation$resproutingVigour, c(1, 0.5))
+  # Self-thinning proceeds towards vigour*DBHStump/DBH
+  low <- run(x_low, 1:120)
+  full <- run(x, 1:120)
+  expect_equal(low$above$N_resprouts[2], 0.5*15/low$above$DBH[2], tolerance = 1e-2)
+  expect_equal(full$above$N_resprouts[2], 15/full$above$DBH[2], tolerance = 1e-2)
+  # Sapwood growth capacity is limited by vigour (first day with growth, with complete foliage in both cases)
+  first_SAgrowth <- function(x) {
+    x$above$LAI_expanded[2] <- x$above$LAI_live[2] <- 2
+    g <- growth(x, examplemeteo[1:150,], latitude = 41.82592, elevation = 100)$GrowthMortality$SAgrowth[,2]
+    unname(g[g > 0][1])
+  }
+  expect_equal(first_SAgrowth(x_low)/first_SAgrowth(x), 0.5, tolerance = 0.05)
+  # Vigour is kept when modifying parameters
+  x_mod <- modifyInputParams(x_low, c("T1_179/Al2As" = 3000), FALSE)
+  expect_equal(x_mod$internalAllocation$resproutingVigour, c(1, 0.5))
+  # Input objects without vigour behave as having full vigour, and it is added to those of older versions
+  x_old <- x
+  x_old$internalAllocation$resproutingVigour <- NULL
+  expect_equal(run(x_old)$internalAllocation$leafAreaTarget, run(x)$internalAllocation$leafAreaTarget)
+  x_old$version <- "5.2.1"
+  ia <- run(x_old)$internalAllocation
+  expect_equal(ia$resproutingVigour, c(1, 1))
+  expect_equal(row.names(ia), row.names(x$internalAllocation))
+})
+
+test_that("resprouting vigour is reset when resprouts become regular trees",{
+  f <- emptyforest(ntree = 1, addcolumns = c("DBHStump", "NResprouts"))
+  f$treeData$Species <- "Quercus ilex"
+  f$treeData$N <- 500
+  f$treeData$DBH <- 10
+  f$treeData$Height <- 500
+  f$treeData$DBHStump <- 10
+  f$treeData$NResprouts <- 1
+  f$treeData$Z50 <- 300
+  f$treeData$Z95 <- 1500
+  f <- medfate:::.checkForestColumns(f)
+  x <- growthInput(f, examplesoil, SpParamsMED, control)
+  x$internalAllocation$resproutingVigour <- 0.5
+  conv <- medfate:::.convertMatureResprouts(f, x)
+  expect_true(is.na(conv$xo$above$DBH_stump))
+  expect_equal(conv$xo$internalAllocation$resproutingVigour, 1)
 })

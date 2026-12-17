@@ -2966,6 +2966,7 @@ light_cohortAbsorbedSWRFraction <- function(z, x, SpParams, gdd = NA_real_) {
 #'       \item{\code{sapwoodAreaTarget}: Target sapwood area (cm2) per individual.}
 #'       \item{\code{fineRootBiomassTarget}: Target fine root biomass (g dry) per individual.}
 #'       \item{\code{crownBudPercent}: Percentage of the crown with buds available, related to availability of branches and dormant buds.}
+#'       \item{\code{resproutingVigour}: Factor (between 0 and 1) multiplying the leaf biomass that the stump of a resprouting tree can support, the stump diameter determining sapwood growth capacity and the number of resprouts per stump towards which self-thinning proceeds. In simulations with \code{\link{fordyn}} it is the square root of the proportion of photosynthetically active radiation reaching the ground when the resprouting cohort is created. It is equal to one, without effect, for the remaining cohorts.}
 #'     }
 #'   }
 #'   \item{\code{internalCarbon}: A data frame with the concentration (mol·gluc·l-1) of metabolic and storage carbon compartments for leaves and sapwood.}

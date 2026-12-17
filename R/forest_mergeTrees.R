@@ -79,6 +79,9 @@ forest_mergeTrees<-function(x, byDBHclass = TRUE, keepCohortsWithObsID = FALSE) 
       if("NResprouts" %in% names(x)) { # Preserves stem density
         y$NResprouts <- as.numeric(tapply(x$N*x$NResprouts, x$Species, FUN = sum))/Nsp
       }
+      if("ResproutingVigour" %in% names(x)) { # Internal use in fordyn
+        y$ResproutingVigour <- as.numeric(tapply(x$N*x$ResproutingVigour, x$Species, FUN = sum))/Nsp
+      }
       return(y)
     }
     return(x)
@@ -117,6 +120,7 @@ forest_mergeTrees<-function(x, byDBHclass = TRUE, keepCohortsWithObsID = FALSE) 
     if("ObsID" %in% names(x)) y$ObsID <- x$ObsID[nosel]
     if("DBHStump" %in% names(x)) y$DBHStump <- x$DBHStump[nosel]
     if("NResprouts" %in% names(x)) y$NResprouts <- x$NResprouts[nosel]
+    if("ResproutingVigour" %in% names(x)) y$ResproutingVigour <- x$ResproutingVigour[nosel]
     if(sum(sel0a)>0) y <- rbind(y, mergeTreesSize(x[sel0a,, drop = FALSE]))
     if(sum(sel0b)>0) y <- rbind(y, mergeTreesSize(x[sel0b,, drop = FALSE]))
     if(sum(sel1a)>0) y <- rbind(y, mergeTreesSize(x[sel1a,, drop = FALSE]))

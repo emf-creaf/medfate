@@ -29,8 +29,9 @@ The reader is assumed to be familiar with vignette [*Forest dynamics*](https://e
 When trees are cut, `fordyn()` creates a new cohort of resprouting trees at the end of the year:
 
 + **Stumps**. The density of the new cohort (`N`) is the density of cut trees multiplied by the species resprouting survival after clipping (parameter `RespClip`). An individual is therefore a *stump*, not a stem.
-+ **Resprouts**. Each stump has a diameter (`DBHStump`) and a number of stems (`NResprouts`) that is proportional to stump perimeter, up to `control$maxResproutsPerStump`, and to the percentage of light (PAR) reaching the ground under the remaining plants. Stumps therefore produce fewer resprouts when thinning is light. Resprouts have an initial diameter of 1 cm by default.
-+ **Self-thinning of resprouts**. The number of resprouts per stump decreases, by at most 1% per day, towards the ratio `DBHStump/DBH`. This ratio does not depend on light, so that the initial differences caused by shading are soon lost. When resprouts reach the diameter of the stump, the cohort becomes a regular tree cohort.
++ **Resprouts**. Each stump has a diameter (`DBHStump`) and a number of stems (`NResprouts`) that is proportional to stump perimeter, up to `control$maxResproutsPerStump`, and to the square root of the proportion of light (PAR) reaching the ground under the remaining plants. Stumps therefore produce fewer resprouts when thinning is light. Resprouts have an initial diameter of 1 cm by default.
++ **Resprouting vigour**. The square root of the proportion of light reaching the ground when the cohort is created is stored as `resproutingVigour` (in element `internalAllocation` of the growth input object) and kept for the life of the cohort. Stumps can support the leaf area of a tree of the stump diameter, multiplied by their vigour, which also limits their sapwood growth.
++ **Self-thinning of resprouts**. The number of resprouts per stump decreases, by at most 1% per day, towards the ratio `DBHStump/DBH` multiplied by resprouting vigour. When resprouts reach the diameter of the stump, the cohort becomes a regular tree cohort.
 
 As a result, *tree density* (trees and stumps) differs from *stem density* (`N` x `NResprouts` in resprouting cohorts). Basal area is calculated from stem density.
 
@@ -224,9 +225,10 @@ plot_lines(august_df, "LAI", expression("August LAI "(m^2 %.% m^-2)), scenario_c
 
 ```{r, echo = FALSE}
 r_lai <- recovery_year(august_df, "Thinned, resprouting", "LAI", thinning_step)
+txt <- function(r) if (is.na(r)) "is not recovered during the simulation" else paste("is recovered after", r, "years")
 ```
 
-With resprouting, August LAI recovers its value before thinning in `r r_lai` years, because the established root system of stumps supports a fast development of leaf area. Without resprouting, it reaches `r round(value_at(august_df, "Thinned, no resprouting", n_years, "LAI"), 1)` at the end of the simulation, compared to `r round(value_at(august_df, "Thinned, no resprouting", thinning_step, "LAI"), 1)` before thinning.
+With resprouting, August LAI increases fast during the first three years, because the established root system of stumps supports a fast development of leaf area, and slowly afterwards, because resprouting vigour was limited by the shade of remaining trees. The value before thinning `r txt(r_lai)`. Without resprouting, it reaches `r round(value_at(august_df, "Thinned, no resprouting", n_years, "LAI"), 1)` at the end of the simulation, compared to `r round(value_at(august_df, "Thinned, no resprouting", thinning_step, "LAI"), 1)` before thinning.
 
 Daily values show the years around the intervention in more detail:
 
@@ -255,7 +257,7 @@ plot_lines(structure_df, "StemDensity", "Stem density (stems/ha, log scale)", sc
 sd_at <- function(step) format(round(value_at(structure_df, "Thinned, resprouting", step, "StemDensity"), -2), big.mark = ",")
 ```
 
-Resprouting increases stem density to `r sd_at(thinning_step)` stems/ha just after thinning. Self-thinning reduces it to `r sd_at(thinning_step + 1)` stems/ha in one year, and more slowly afterwards, as the decrease depends on the diameter growth of resprouts. At the end of the simulation there are still `r sd_at(n_years)` stems/ha, more than in the unmanaged stand. Tree density, which counts stumps, hardly changes:
+Resprouting increases stem density to `r sd_at(thinning_step)` stems/ha just after thinning. Self-thinning reduces it to `r sd_at(thinning_step + 1)` stems/ha in one year, and more slowly afterwards, as the decrease depends on the diameter growth of resprouts. At the end of the simulation there are `r sd_at(n_years)` stems/ha, compared to `r format(round(value_at(structure_df, "Unmanaged", n_years, "StemDensity"), -2), big.mark = ",")` stems/ha in the unmanaged stand. Tree density, which counts stumps, hardly changes:
 
 ```{r, echo = FALSE}
 sel <- c(thinning_step - 1, thinning_step, thinning_step + 1, thinning_step + 10, n_years)
@@ -275,10 +277,9 @@ plot_lines(structure_df, "BasalArea", expression("Basal area "(m^2 %.% ha^-1)), 
 ```{r, echo = FALSE}
 r_ba <- recovery_year(structure_df, "Thinned, resprouting", "BasalArea", thinning_step - 1)
 r_ba_no <- recovery_year(structure_df, "Thinned, no resprouting", "BasalArea", thinning_step - 1)
-txt <- function(r) if (is.na(r)) "is not recovered during the simulation" else paste("is recovered after", r, "years")
 ```
 
-Basal area recovers much more slowly than LAI. With resprouting, the value before thinning `r txt(r_ba)`; without resprouting, it `r txt(r_ba_no)`.
+Basal area increases steadily after thinning, without the fast initial phase of LAI. With resprouting, the value before thinning `r txt(r_ba)`; without resprouting, it `r txt(r_ba_no)`.
 
 The basal area just after thinning includes all the resprouts created, each with a diameter of 1 cm. The decrease during the following year corresponds to the self-thinning of resprouts, not to the mortality of remaining trees.
 
@@ -346,7 +347,7 @@ knitr::kable(int_tab, digits = c(0, 0, 0, 0, 1), format.args = list(big.mark = "
                            "Final stem density (stems/ha)", "Final basal area (m2/ha)"))
 ```
 
-LAI recovers in a few years regardless of thinning intensity, whereas the time needed to recover basal area increases strongly with intensity. After the clear-cut, however, LAI slowly decreases once recovered, while it keeps increasing at lower intensities. Heavier thinning also results in a larger number of stems of smaller size.
+The recovery of LAI does not depend only on the amount of leaf area removed. After the clear-cut, stumps are not shaded and their full vigour results in a fast recovery, although LAI slowly decreases afterwards. After partial thinning, remaining trees limit the vigour of resprouts, so that LAI recovers slowly, especially when a large part of the stand is removed but the remaining trees still shade the stumps. In contrast, the time needed to recover basal area increases with thinning intensity.
 
 ## Limitations
 
