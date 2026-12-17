@@ -1119,7 +1119,7 @@ DataFrame internalCarbonDataFrame(DataFrame above,
     
     // 70% in starch storage for sapwood and 1% in leaves
     if(LAI_expanded[c]>0.0) starchLeaf[c] = (0.01/(lvol))*leafStarchCapacity_c(LAI_expanded[c], N[c], SLA[c], LeafDensity[c]);
-    starchSapwood[c] = (0.7/(svol))*sapwoodStarchCapacity(SA[c], H[c], L, V(c,_), WoodDensity[c], conduit2sapwood[c], DBH[c], N_resprouts[c]);
+    starchSapwood[c] = (0.7/(svol))*sapwoodStarchCapacity(SA[c], H[c], L(c,_), V(c,_), WoodDensity[c], conduit2sapwood[c], DBH[c], N_resprouts[c]);
     // starch[c] = starchLeaf[c]+starchSapwood[c];
     
     //Sugar storage from PI0

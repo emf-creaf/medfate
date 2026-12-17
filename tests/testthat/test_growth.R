@@ -197,3 +197,11 @@ test_that("growth can be run disabling output",{
                                       slope=0, aspect=0, modifyInput = FALSE), "growth_day")
   
 })
+
+test_that("initial sapwood starch is 70% of storage capacity for all cohorts",{
+  for(control in list(control_granier, control_sperry, control_sureau)) {
+    x <- growthInput(exampleforest, examplesoil, SpParamsMED, control)
+    cc <- carbon_carbonCompartments(x, "g_ind")
+    expect_equal(x$internalCarbon$starchSapwood/cc$SapwoodStarchMaximumConcentration, rep(0.7, nrow(x$above)))
+  }
+})
