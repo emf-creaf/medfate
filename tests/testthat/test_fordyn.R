@@ -121,3 +121,71 @@ test_that("fordyn can be run using dates as columns",{
                          latitude = 41.82592, elevation = 100), "fordyn")
 })
 
+
+test_that("leaf area of cut trees is removed in fordyn management",{
+  control_man <- control
+  control_man$allowRecruitment <- FALSE
+  control_man$allowResprouting <- FALSE
+  lai_vars <- c("LAI_live", "LAI_expanded", "LAI_dead", "LAI_nocomp")
+  # Cuts a given proportion of each tree cohort
+  cut_function <- function(x, args, verbose = FALSE) {
+    list(action = "thinning", N_tree_cut = x$treeData$N*args$prop,
+         Cover_shrub_cut = rep(0, nrow(x$shrubData)),
+         planted_forest = emptyforest(), management_args = args)
+  }
+  run_cut <- function(prop, ctl = control_man) {
+    fordyn(exampleforest, examplesoil, SpParamsMED, meteo_01_02[c(1:10, 366:375),], ctl,
+           latitude = 41.82592, elevation = 100,
+           management_function = cut_function, management_args = list(prop = prop))
+  }
+  # Partial cut: LAI decreases as density, so that leaf area per individual is kept
+  prop <- c(0.5, 0.2)
+  fd <- run_cut(prop)
+  before <- fd$GrowthResults[[1]]$growthOutput$above
+  after <- fd$GrowthResults[[2]]$growthInput$above
+  expect_equal(row.names(after), row.names(before))
+  expect_equal(after$N[1:2], before$N[1:2]*(1 - prop))
+  for(v in lai_vars) expect_equal(after[[v]][1:2], before[[v]][1:2]*(1 - prop))
+  expect_equal(after[3, lai_vars], before[3, lai_vars]) # Shrubs were not cut
+  # No cut: LAI is not modified
+  fd <- run_cut(c(0, 0))
+  expect_equal(fd$GrowthResults[[2]]$growthInput$above[, lai_vars], 
+               fd$GrowthResults[[1]]$growthOutput$above[, lai_vars])
+  # Complete cut of a cohort that is kept in the simulation
+  control_keep <- control_man
+  control_keep$removeEmptyCohorts <- FALSE
+  fd <- run_cut(c(1, 0), control_keep)
+  expect_equal(fd$GrowthResults[[2]]$growthInput$above$LAI_live[1], 0)
+  expect_false(anyNA(fd$GrowthResults[[2]]$Stand$LAI))
+})
+
+test_that("shrub clearing reduces shrub density and leaf area in fordyn management",{
+  control_man <- control
+  control_man$allowRecruitment <- FALSE
+  control_man$allowResprouting <- FALSE
+  shrub_vars <- c("N", "Cover", "LAI_live", "LAI_expanded", "LAI_dead", "LAI_nocomp")
+  # Clears a given proportion of shrub cover the first year only
+  clear_function <- function(x, args, verbose = FALSE) {
+    list(action = "clearing", N_tree_cut = rep(0, nrow(x$treeData)),
+         Cover_shrub_cut = x$shrubData$Cover*args$prop,
+         planted_forest = emptyforest(), management_args = list(prop = 0))
+  }
+  run_clear <- function(prop, ctl = control_man) {
+    fordyn(exampleforest, examplesoil, SpParamsMED, meteo_01_02[c(1:10, 366:375),], ctl,
+           latitude = 41.82592, elevation = 100,
+           management_function = clear_function, management_args = list(prop = prop))
+  }
+  fd <- run_clear(0.6)
+  before <- fd$GrowthResults[[1]]$growthOutput$above
+  after <- fd$GrowthResults[[2]]$growthInput$above
+  for(v in shrub_vars) expect_equal(after[[v]][3], before[[v]][3]*0.4)
+  expect_equal(after[1:2, c("N", "LAI_live")], before[1:2, c("N", "LAI_live")]) # Trees were not cut
+  # Cover is not recovered the following year
+  expect_lt(fd$ShrubTable$Cover[fd$ShrubTable$Step == 2], before$Cover[3]*0.5)
+  # Complete clearing of a cohort that is kept in the simulation
+  control_keep <- control_man
+  control_keep$removeEmptyCohorts <- FALSE
+  fd <- run_clear(1, control_keep)
+  expect_equal(fd$GrowthResults[[2]]$growthInput$above$LAI_live[3], 0)
+  expect_false(anyNA(fd$GrowthResults[[2]]$Stand$LAI))
+})

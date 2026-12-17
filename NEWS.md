@@ -10,6 +10,8 @@
 * In growth simulations of resprouting trees, the stump section area and stump diameter replace sapwood area and DBH in leaf and sapwood growth sinks, and leaf area target is at least that of a tree with the stump diameter
 * Self-thinning of resprouts in growth simulations: the number of resprouts per stump decreases (at most 1% per day) towards the ratio between stump diameter and resprout DBH, until a single stem remains when DBH reaches the stump diameter. Sapwood area, leaf area and fine roots of lost stems are removed, with their biomass going to dead leaves, snags and litter
 * New plot types `"StandStemDensity"`, `"SpeciesStemDensity"` and `"CohortStemDensity"` for `fordyn()` results, showing the density of tree stems (i.e. accounting for resprouts)
+* Bug fix: In `fordyn()`, the leaf area of cut trees is now removed when management actions reduce tree density
+* Bug fix: In `fordyn()`, shrub clearing now reduces shrub density and leaf area in addition to cover, so that cover is not recovered the following year
 * Bug fix: Plot types `"CrownFoliageCompleteness"` and `"LFMC"` now work for `fordyn()` results
 * Bug fix: Plot types for sunlit and shade leaves (e.g. `"TempMin_SL"` or `"GSWMax_SH"`) now work for `fordyn()` results
 * Bug fix: Plots of `fordyn()` results with `bySpecies = TRUE` now work when species have more than one cohort

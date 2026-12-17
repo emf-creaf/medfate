@@ -252,10 +252,23 @@ fordyn<-function(forest, soil, SpParams,
       management_result <- do.call(management_function, list(x = forest, args= management_args, verbose = FALSE))
       if(verboseDyn) cat(paste0(" & management [", management_result$action,"]"))
       # Update forest and xo objects
+      N_before_cut <- forest$treeData$N
       forest$treeData$N <- pmax(0,forest$treeData$N - management_result$N_tree_cut)
       xo$above$N[isTree] <- forest$treeData$N
+      Cover_before_cut <- forest$shrubData$Cover
       forest$shrubData$Cover <- pmax(0,forest$shrubData$Cover - management_result$Cover_shrub_cut)
       xo$above$Cover[isShrub] <- forest$shrubData$Cover
+      # Shrub density decreases as cover (otherwise growth() would recover the cover before clearing)
+      prop_trees <- ifelse(N_before_cut > 0, forest$treeData$N/N_before_cut, 0)
+      prop_shrubs <- ifelse(Cover_before_cut > 0, forest$shrubData$Cover/Cover_before_cut, 0)
+      xo$above$N[isShrub] <- xo$above$N[isShrub]*prop_shrubs
+      # Leaf area of cut plants is removed from the stand (leaf area per individual of remaining plants does not change)
+      for(v in c("LAI_live", "LAI_expanded", "LAI_dead", "LAI_nocomp", "LAI_mistletoe")) {
+        if(v %in% names(xo$above)) {
+          xo$above[[v]][isTree] <- xo$above[[v]][isTree]*prop_trees
+          xo$above[[v]][isShrub] <- xo$above[[v]][isShrub]*prop_shrubs
+        }
+      }
       # Update cut tables
       cutTreeTableYear <- .createCutTreeTable(iYear, year, xo, management_result$N_tree_cut)
       cutShrubTableYear <- .createCutShrubTable(iYear, year, xo, management_result$Cover_shrub_cut)
